@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Lake Roosevelt Regatta</title>
-<meta name="claude:search" content="A 3D boat racing game on a life-size Lake Roosevelt, the reservoir behind Grand Coulee Dam in Washington State, built from USGS elevation data. Pick a boat and one of five shoreline races, including Jones Bay, Whitestone Rock and the Kettle Falls bridges. Race rivals, run a time trial, cruise, or play a goofy race with crates, thrown apples and a leaping sturgeon. Floating ramps, one to four players on a split screen. Also: speedboat, hydroplane, kart-style item racer.">
+<meta name="claude:search" content="A 3D boat racing game on a life-size Lake Roosevelt, the reservoir behind Grand Coulee Dam in Washington State, built from USGS elevation data. Pick a boat and one of five shoreline races, including Jones Bay, Whitestone Rock and the Kettle Falls bridges. Race rivals, run a time trial, cruise, or play a goofy race with crates, thrown apples and a leaping sturgeon. Floating ramps, one to four players on a split screen, or up to six on different devices. Also: speedboat, hydroplane, kart-style item racer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,700;1,800&family=Barlow:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -38,6 +38,10 @@ button[aria-pressed=true] small{color:#c9dcdc!important}
 #go:hover{background:#b92c15}
 #menu .fine{font-size:14px;line-height:1.35;color:#45595d}
 .panel{display:grid;gap:12px;align-content:start}
+#room{display:grid;gap:7px}#room button{border:2px solid #1f4a5433;text-align:center}#room a{color:var(--lake)}#room .big2{background:var(--deep);color:#fff}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}#room form{display:grid;grid-template-columns:1fr auto;gap:6px}#room input{font:800 22px "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;text-align:center;border:2px solid #1f4a5466;border-radius:4px;background:#fff;color:var(--ink);min-height:44px;padding:4px;user-select:text;-webkit-user-select:text}#room input::placeholder{color:#6b7c7f;text-transform:none}
+.code{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;font:600 20px "Barlow Condensed","Arial Narrow",sans-serif}.code b{font-size:34px;font-weight:800;color:var(--red);margin-left:4px;user-select:text;-webkit-user-select:text}#room ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:5px}#room li{display:flex;align-items:center;gap:8px;border-left:8px solid var(--pc);background:#fff6;border-radius:4px;padding:3px 6px;font:600 17px "Barlow Condensed","Arial Narrow",sans-serif}#room li img{width:32px;height:32px;border-radius:4px}
+.guest #courses,.guest #modes,.guest #speeds,.guest #times{opacity:.7;pointer-events:none}#go:disabled{background:#6b5a50;cursor:default}#card li.them{background:#14606e33}
 #pads{border-top:2px solid #1f4a5422;padding-top:7px}.pad{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.pad+.pad{margin-top:4px}.pad small{display:block;font-size:13px}.pad button{border:2px solid #1f4a5433;font-size:16px;min-height:38px;padding:5px 10px}
 #tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:3px solid var(--deep)}#tabs button{text-align:center;font-size:21px;color:#45595d;border-radius:4px 4px 0 0}#tabs [aria-selected=true]{background:var(--deep);color:#fff}
 #more summary{cursor:pointer;font:600 19px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none}#more summary::-webkit-details-marker{display:none}#more summary::before{content:"+";font-size:26px;width:14px;color:var(--red)}#more[open] summary::before{content:"\2212"}#more summary span{font:500 14px/1.3 Barlow,sans-serif;color:#45595d}#more summary:focus-visible{outline:3px solid var(--red)}#more .row+.row{margin-top:6px}
@@ -55,6 +59,7 @@ button[aria-pressed=true] small{color:#c9dcdc!important}
   <h1>Lake Roosevelt Regatta</h1>
   <div id="tabs" role="tablist"><button id="tab-race" role="tab" aria-controls="p-race">Race</button><button id="tab-crew" role="tab" aria-controls="p-crew">1 player</button></div>
   <div class="panel" id="p-race" role="tabpanel" aria-labelledby="tab-race">
+    <p class="fine" id="ghost" hidden>The host picks the race.</p>
     <div id="pick"><svg id="map" role="img" aria-label="Map of Lake Roosevelt with the chosen course in red"></svg><div id="courses"></div></div>
     <div class="seg four" id="modes"></div>
     <details id="more"><summary>Options<span id="sum"></span></summary>
@@ -65,6 +70,8 @@ button[aria-pressed=true] small{color:#c9dcdc!important}
     <p class="fine" id="credit"></p>
   </div>
   <div class="panel" id="p-crew" role="tabpanel" aria-labelledby="tab-crew" hidden>
+    <div class="row"><h2>Where</h2><div class="seg two" id="where"></div></div>
+    <div id="room" hidden></div>
     <div class="row" id="prow"><h2>Players</h2><div class="seg four" id="players"></div></div>
     <div id="cards"></div>
     <div><h2 id="dhead">Driver</h2><div class="seg drv" id="drivers"></div></div>
@@ -145,4 +152,5 @@ button[aria-pressed=true] small{color:#c9dcdc!important}
 <script src="game.js"></script>
 <script src="items.js"></script>
 <script src="air.js"></script>
+<script src="net.js"></script>
 </body></html>

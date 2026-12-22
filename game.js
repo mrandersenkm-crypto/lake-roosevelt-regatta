@@ -10,10 +10,10 @@ const leg=()=>({a:REG.k==='jones'?3:6,b:PN-13});
 let pick={c:0,m:0,s:0,p:0,v:1,t:0,ds:[0,1,2,3],bs:[0,1,2,0]},best={},sel=0,tab='race';try{const o=JSON.parse(localStorage.lrr||'{}');Object.assign(pick,o);
   if(!o.ds&&o.d!=null){pick.ds=[...new Set([o.d,o.d2??1,0,1,2,3,4,5])].slice(0,4);pick.bs=[o.b||0,o.b2??1,2,0]}for(const k of['d','d2','b','b2'])delete pick[k];pick.p=Math.min(3,Math.max(0,pick.p|0));best=JSON.parse(localStorage.lrrBest||'{}')}catch(e){}
 if(!COURSES[pick.c])pick.c=0;
-const save=()=>{try{localStorage.lrr=JSON.stringify(pick);localStorage.lrrBest=JSON.stringify(best)}catch(e){}};
+const save=()=>{try{if(!NET.guest())localStorage.lrr=JSON.stringify(pick);localStorage.lrrBest=JSON.stringify(best)}catch(e){}};
 const fmt=t=>{const m=t/60|0,s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 let state='load',T=0,clock=0,raceT=0,count=0,gates=[],logs=[],houses=[],camMode=0,you,boats=[],humans=[],placed=-1,finishS=0;
-const np=()=>touch?1:pick.p+1,two=()=>np()>1,name=b=>b.human?(two()?'Player '+(b.hi+1):'You'):b.driver!=null?CHARS[b.driver].name:NAMES[b.n];
+const np=()=>touch||NET.on||NET.mode?1:pick.p+1,two=()=>np()>1,name=b=>b.human?(two()?'Player '+(b.hi+1):'You'):b.driver!=null?CHARS[b.driver].name:NAMES[b.n];
 /* `you` is always the player being handled; each() and withYou() switch it. */
 function withYou(b,f){const o=you;you=b;try{return f()}finally{you=o}}
 const each=f=>{for(const h of humans)withYou(h,f)},nearH=(x,z,r)=>humans.some(h=>Math.hypot(h.x-x,h.z-z)<r);
@@ -35,11 +35,11 @@ function setCourse(ci){const C=leg(),r=rng(ci*31+5);for(const g of gates)scene.r
   A0=A0||arch('LAKE ROOSEVELT REGATTA');A1=A1||arch('FINISH');for(const[a,s]of[[A0,C.a*STEP],[A1,finishS]]){const p=along(s);a.position.set(p.x,0,p.z);a.rotation.y=p.h;a.visible=race&&state!=='menu'}
   placed=ci+'/'+pick.m}
 const rnd2=r=>(r()-.5)*2;
-function grid(){const inMenu=state==='menu',hc=np(),n=rivals()?6:hc;humans=inMenu?[boats[sel]]:boats.slice(0,hc);const B=document.body.classList;B.toggle('split',hc===2);B.toggle('quad',hc>2);B.toggle('three',hc===3);HUDS.forEach((e,i)=>e.root.hidden=i>=hc);$('spare').hidden=hc!==3;
-  {const L=pick.ds.slice(0,hc),q=rng(run*31+7),O=CHARS.map((_,i)=>[q(),i]).filter(e=>!L.includes(e[1])).sort((x,y)=>x[0]-y[0]);L.push(...O.map(e=>e[1]));boats.forEach((b,i)=>{b.driver=i<L.length?L[i]:null})}
-  boats.forEach((b,i)=>{b.human=i<hc;b.hi=i;b.el=HUDS[i];const on=inMenu?i===sel:i<n;b.mesh.visible=b.wake.m.visible=on;b.active=on;b.fit(b.human?pick.bs[i]:(pick.bs[0]+i)%3);const slot=inMenu?5:b.human?n-hc+i:i-hc;b.put(leg().a*STEP-14-(slot>>1)*15,n>1||inMenu?(slot%2?9:-9):0);
-    b.skill=b.human?1:[1,.975,.96,.945,.93,.91][i-hc+1];b.lane=b.human?0:[0,-9,8,-3,12,-14][i];Object.assign(b,{auto:false,seenAt:-1,shake:0,snap:true,ch:0,cy:0,fov:64});b.track(true)})}
-function reset(first){sel=Math.min(sel,np()-1);you=boats[state==='menu'?sel:0];placed=-1;SPD=SPEEDS[pick.v][1];setCourse(pick.c);setSky(pick.s);grid();clock=raceT=0;newBest=0;clearItems();if(goofy()&&state!=='menu')layCrates();streamLand(humans,state==='menu'?(first?40:8):350)}
+function grid(){const inMenu=state==='menu',far=NET.on&&!inMenu,hc=far?NET.grid.length:np(),n=rivals()?6:hc,pv=NET.on?NET.me:sel;humans=inMenu?[boats[pv]]:far?[boats[NET.slot]]:boats.slice(0,hc);const B=document.body.classList;const lc=far?1:hc;B.toggle('split',lc===2);B.toggle('quad',lc>2);B.toggle('three',lc===3);HUDS.forEach((e,i)=>e.root.hidden=i>=lc);$('spare').hidden=lc!==3;
+  {const L=far?NET.grid.map(r=>r.d):pick.ds.slice(0,hc),q=rng(run*31+7),O=CHARS.map((_,i)=>[q(),i]).filter(e=>!L.includes(e[1])).sort((x,y)=>x[0]-y[0]);L.push(...O.map(e=>e[1]));boats.forEach((b,i)=>{b.driver=i<L.length?L[i]:null});if(inMenu)boats[pv].driver=pick.ds[sel]}
+  boats.forEach((b,i)=>{b.human=inMenu?i===pv:far?i===NET.slot:i<hc;b.player=far&&i<hc&&!b.human;b.remote=far&&!b.human&&(b.player||!NET.host);b.net=null;b.pt=null;b.hop=b.det=0;b.hi=far?0:i;b.el=HUDS[b.hi]||HUDS[0];const on=inMenu?i===pv:i<n;b.mesh.visible=b.wake.m.visible=on;b.active=on;b.fit(inMenu?pick.bs[i===pv?sel:0]:far?i<hc?NET.grid[i].b:(NET.grid[0].b+i)%3:b.human?pick.bs[i]:(pick.bs[0]+i)%3);const slot=inMenu?5:i<hc?n-hc+i:i-hc;b.put(leg().a*STEP-14-(slot>>1)*15,n>1||inMenu?(slot%2?9:-9):0);
+    b.skill=i<hc?1:[1,.975,.96,.945,.93,.91][i-hc+1];b.lane=b.human?0:[0,-9,8,-3,12,-14][i];Object.assign(b,{auto:false,seenAt:-1,shake:0,snap:true,ch:0,cy:0,fov:64});b.track(true)})}
+function reset(first){sel=Math.min(sel,np()-1);you=boats[state==='menu'?NET.on?NET.me:sel:NET.on?NET.slot:0];placed=-1;SPD=SPEEDS[pick.v][1];setCourse(pick.c);setSky(pick.s);grid();clock=raceT=0;newBest=0;clearItems();if(goofy()&&state!=='menu')layCrates();streamLand(humans,state==='menu'?(first?40:8):350)}
 
 /* ---------- input ---------- */
 const K=[{},{},{},{}],pad={l:0,r:0,b:0};let touch=matchMedia('(pointer:coarse)').matches;if(touch)document.body.classList.add('coarse');
@@ -98,16 +98,16 @@ function rescue(){const p=along(you.s,lineOff(you.s));const s=you.s;Object.assig
 
 /* ---------- rivals ---------- */
 function drive(b,dt,t){const v=Math.max(0,b.v),look=b.s+26+v*.75/Math.pow(SPD,.5);let o=lineOff(look)+b.lane*(gates.length?1:0);for(const f of ferries){const d=f.rs-b.s;if(d<-15||d>400)continue;const fo=f.off(f.o);if(d<230&&Math.abs(o-fo)<40)o=fo+(o>=fo?1:-1)*44}
-  const mid=along(look),hw=Math.max(5,-sd(mid.x,mid.z)-15);o=clamp(o,-hw,hw);const p=along(look,o);if(sd(p.x,p.z)>-14)Object.assign(p,along(look,o*.4));let a=Math.atan2(-(p.x-b.x),-(p.z-b.z))-b.h;a=Math.atan2(Math.sin(a),Math.cos(a));let gap=b.s-Math.max(...humans.map(h=>h.s));const rub=b.human?1:clamp(1-gap/2600,.9,1.09);const k=b.skill;b.skill=k*rub;const th=Math.abs(a)>.9?.45:1;
+  const mid=along(look),hw=Math.max(5,-sd(mid.x,mid.z)-15);o=clamp(o,-hw,hw);const p=along(look,o);if(sd(p.x,p.z)>-14)Object.assign(p,along(look,o*.4));let a=Math.atan2(-(p.x-b.x),-(p.z-b.z))-b.h;a=Math.atan2(Math.sin(a),Math.cos(a));let gap=b.s-Math.max(...boats.filter(h=>h.active&&(h.human||h.player)).map(h=>h.s));const rub=b.human?1:clamp(1-gap/2600,.9,1.09);const k=b.skill;b.skill=k*rub;const th=Math.abs(a)>.9?.45:1;
   if(b.boost<.95)b.boost+=dt*.035;const go=!b.human&&b.boost>.75;b.bst=go||(b.bst&&b.boost>.1);b.step(dt,th,clamp(a*2.6,-1,1),b.bst&&Math.abs(a)<.25&&!b.human,t);b.skill=k}
 
 /* ---------- one step of the race ---------- */
 function rank(){return 1+boats.filter(b=>b.active&&b!==you&&(b.done?(!you.done||b.done<you.done):!you.done&&b.s>you.s)).length}
-function sim(dt){T+=dt;U.uT.value=T;updateMarks(humans,T);
-  if(state==='count'){const c=count;count-=dt;if(Math.ceil(c)!==Math.ceil(count)||c===3.6){}const n=Math.ceil(count);if(n!==sim.n){sim.n=n;if(n<=3&&n>0){each(()=>big(n));beep(330,.16)}if(n<=0){each(()=>big('Go'));beep(660,.45);state='race'}}
+function sim(dt){const far=NET.on&&(state==='race'||state==='count');if(!far)T+=dt;else if(netTime(dt)){U.uT.value=T;boats.forEach(b=>b.active&&b.step(dt,0,0,false,T));return}U.uT.value=T;updateMarks(humans,T);
+  if(state==='count'){const c=count;if(!far)count-=dt;if(Math.ceil(c)!==Math.ceil(count)||c===3.6){}const n=Math.ceil(count);if(n!==sim.n){sim.n=n;if(n<=3&&n>0){each(()=>big(n));beep(330,.16)}if(n<=0){each(()=>big('Go'));beep(660,.45);state='race';raceT=far?-count:0}}
     boats.forEach(b=>b.active&&b.step(dt,0,0,false,T));return}
-  if(state==='race'){raceT+=dt;clock=raceT}
-  for(const b of boats){if(!b.active)continue;if(b.human&&!b.auto){if(lever()&&state!=='menu'){const k=K[b.hi],d=(k.u?1:0)-(k.d?1:0);if(d){const o=b.lev;b.lev=clamp(o+d*1.5*dt,-.6,1);if(o*b.lev<0||(o&&!b.lev))b.lev=0,b.det=T+.25;else if(b.det>T)b.lev=0}}
+  if(state==='race'){if(!far)raceT+=dt;clock=raceT}
+  for(const b of boats){if(!b.active)continue;if(b.remote){netDrive(b,dt);continue}if(b.human&&!b.auto){if(lever()&&state!=='menu'){const k=K[b.hi],d=(k.u?1:0)-(k.d?1:0);if(d){const o=b.lev;b.lev=clamp(o+d*1.5*dt,-.6,1);if(o*b.lev<0||(o&&!b.lev))b.lev=0,b.det=T+.25;else if(b.det>T)b.lev=0}}
       const[th,st,bo]=state==='race'?controls(b.hi):[0,0,false];b.th=th;aim(b);if(b.air&&b.fly)b.airT+=dt;else{if(b.airT>.75){b.boost=clamp(b.boost+b.airT*.14);withYou(b,()=>note(b.airT.toFixed(1)+' seconds in the air'))}b.airT=0}b.step(dt,th,st,bo,T);b.boost=clamp(b.boost+(b.drift>6?dt*.07:0)+(b.on?0:dt*.04));
       b.stuck=state==='race'&&th>.2&&Math.abs(b.v)<3&&!(b.fish>0||b.spin>0)?b.stuck+dt:0;b.touch=Math.max(0,(b.touch||0)-dt);if(!(Math.abs(b.s-b.from)<45)||b.touch<=0){b.from=b.s;b.pin=0}else if(th>0&&pick.m!==2)b.pin+=dt;
       if(b.stuck>3||b.pin>6){b.stuck=b.pin=0;withYou(b,rescue)}}else if(b.done&&(b.s>finishS+190||b.s>(PN-6)*STEP))b.step(dt,0,.25,false,T);else drive(b,dt,T);
@@ -125,7 +125,7 @@ function playerSim(dt){
   if(pick.m!==2&&!you.done&&you.s>=finishS)finish()}
 let run=0,newBest=0;
 function finish(){const mine=run;you.done=clock;you.auto=true;beep(523,.2);setTimeout(()=>beep(659,.2),160);setTimeout(()=>beep(784,.6),320);const pos=rank(),key=bestKey(pick.c),old=best[key];if(!old||clock<old){best[key]=newBest=clock;save()}
-  const place=rivals()||two();big(!place?'Finish':pos===1?(two()?'1st':'You win'):ord(pos));if(humans.some(h=>!h.done))return;
+  const place=rivals()||two()||NET.on&&NET.grid.length>1;big(!place?'Finish':pos===1?(two()||NET.on?'1st':'You win'):NET.on&&pos===1?'1st':ord(pos));if(NET.on){shout({t:'s',n:NET.n,S:[packed(you)]});if(NET.grid.length>1)note('Waiting for the others to finish');return}if(humans.some(h=>!h.done))return;
   setTimeout(()=>{if(state!=='race'||run!==mine)return;state='over';const L=boats.filter(b=>b.active).map(b=>({b,t:b.done||raceT+(finishS-b.s)/(b.t.top*SPD*.93)})).sort((a,b)=>a.t-b.t),w=L.findIndex(r=>r.b.human),W=L[w].b;
     let h='<h2>'+(two()?name(W)+(w===0?' wins':' finishes ahead'):!place?fmt(W.done):w===0?'You win':ord(w+1)+' place')+'</h2>';
     if(place)h+='<ol>'+L.map((r,i)=>`<li class="${r.b.human?'me':''}"><span>${i+1}.</span><span>${name(r.b)}, ${r.b.t.name.toLowerCase()}</span><span>${fmt(r.t)}</span></li>`).join('')+'</ol>';
@@ -141,36 +141,36 @@ const big=s=>{const e=you.el.big;e.textContent=s;show(e,s==='Go'?700:typeof s===
 const toast=(a,b)=>{const e=you.el.toast;e.textContent=b;const t=document.createElement('b');t.textContent=a;e.prepend(t);e.style.opacity=1;show(e,two()?4500:6500,()=>e.style.opacity=0)};
 const note=s=>{const e=you.el.note;e.textContent=s;e.style.opacity=1;show(e,goofy()?1700:1000,()=>e.style.opacity=0)};
 function card(h,btn){$('card').innerHTML=h+'<div></div>';const d=$('card').lastChild;for(const[n,f,p]of btn){const b=document.createElement('button');b.textContent=n;if(p)b.className='p';b.onclick=f;d.append(b)}$('over').hidden=false;d.firstChild.focus()}
-let was='race';function pause(){if(state!=='race'&&state!=='count')return;was=state;state='pause';card('<h2>Paused</h2>'+(two()?humans.map((_,i)=>'<p><b>Player '+(i+1)+'.</b> '+how(i)+'.</p>').join('')+'<p>C changes every camera and M is for sound.</p>':'<p>Arrows or WASD to drive, Space to boost, C for camera, R to return to the channel, M for sound.'+(goofy()?' F or Enter to throw at the marked boat, Q to mark a different one.':'')+'</p>'),[['Resume',resume,1],['Restart',start],['Menu',menu]])}
+let was='race';function pause(){if(state!=='race'&&state!=='count')return;if(NET.on){netPause();return}was=state;state='pause';card('<h2>Paused</h2>'+(two()?humans.map((_,i)=>'<p><b>Player '+(i+1)+'.</b> '+how(i)+'.</p>').join('')+'<p>C changes every camera and M is for sound.</p>':'<p>Arrows or WASD to drive, Space to boost, C for camera, R to return to the channel, M for sound.'+(goofy()?' F or Enter to throw at the marked boat, Q to mark a different one.':'')+'</p>'),[['Resume',resume,1],['Restart',start],['Menu',menu]])}
 function resume(){$('over').hidden=true;state=was}
-function menu(){state='menu';$('over').hidden=true;$('hud').hidden=true;$('menu').hidden=false;reset();ui()}
-function start(){run++;save();state='';$('over').hidden=true;$('menu').hidden=true;$('hud').hidden=false;$('go').blur();audio();reset();sim.n=9;if(pick.m===2){state='race';each(()=>toast('Cruise','No gates and no clock. Explore the coves and shoreline.'))}else{state='count';count=3.6;each(()=>{if(two()){const c=uses(you.hi);toast(name(you),padNo(you.hi)>=0&&MAPS[pads()[padNo(you.hi)].id]?'Use the buttons you chose.':c[0]+' to drive, '+c[1]+' to boost'+(goofy()?', '+c[2]+' to throw.':'.'))}else if(goofy())toast('Goofy race',touch?'Slide the lever up to go. Hit crates for items, then tap a boat to throw at it.':'Hit crates for items. F throws at the marked boat. Q marks a different one.');else if(lever())toast('Throttle lever',touch?'Slide the lever up to go. It stays where you leave it.':'The up and down arrows move the lever. It stays where you leave it.')})}}
+function menu(){state='menu';hideTags();$('over').hidden=true;$('hud').hidden=true;$('menu').hidden=false;if(NET.guest())settle();else{reset();ui()}}
+function start(){run=NET.on?NET.seed:run+1;save();state='';$('over').hidden=true;$('menu').hidden=true;$('hud').hidden=false;$('go').blur();audio();reset();sim.n=9;if(pick.m===2&&!NET.on){state='race';each(()=>toast('Cruise','No gates and no clock. Explore the coves and shoreline.'))}else{state='count';count=3.6;each(()=>{if(two()){const c=uses(you.hi);toast(name(you),padNo(you.hi)>=0&&MAPS[pads()[padNo(you.hi)].id]?'Use the buttons you chose.':c[0]+' to drive, '+c[1]+' to boost'+(goofy()?', '+c[2]+' to throw.':'.'))}else if(goofy())toast('Goofy race',touch?'Slide the lever up to go. Hit crates for items, then tap a boat to throw at it.':'Hit crates for items. F throws at the marked boat. Q marks a different one.');else if(lever())toast('Throttle lever',touch?'Slide the lever up to go. It stays where you leave it.':'The up and down arrows move the lever. It stays where you leave it.')})}}
 const humans4=n=>[0,1,2,3].slice(0,n),CREDIT='Land and photos: USGS. Trees: Meta and WRI.';
-function ui(){const seg=(id,L,on)=>{$(id).innerHTML=L.map((n,i)=>`<button data-i="${i}" aria-pressed="${on===i}">${n}</button>`).join('')},n=np(),many=n>1;sel=Math.min(sel,n-1);
-  for(const t of['race','crew']){$('tab-'+t).setAttribute('aria-selected',tab===t);$('p-'+t).hidden=tab!==t}$('tab-crew').textContent=touch?'Driver and boat':n+(many?' players':' player');
+function ui(){const seg=(id,L,on)=>{$(id).innerHTML=L.map((n,i)=>`<button data-i="${i}" aria-pressed="${on===i}">${n}</button>`).join('')},n=np(),many=n>1;sel=Math.min(sel,n-1);roomUI();
+  for(const t of['race','crew']){$('tab-'+t).setAttribute('aria-selected',tab===t);$('p-'+t).hidden=tab!==t}$('tab-crew').textContent=NET.on?'Room '+NET.code+': '+NET.R.length:NET.mode?'Different devices':touch?'Driver and boat':n+(many?' players':' player');
   $('courses').innerHTML=COURSES.map((c,i)=>`<button data-i="${i}" aria-pressed="${pick.c===i}">${i+1}. ${c.name}${pick.c===i?`<small>${c.note}${best[bestKey(i)]?'. Best '+fmt(best[bestKey(i)]):''}</small>`:''}</button>`).join('');
   seg('modes',MODES,pick.m);seg('times',SKY.map(s=>s.name),pick.s);seg('speeds',SPEEDS.map(s=>s[0]),pick.v);seg('throttle',THROTTLE,pick.t);$('trow').hidden=touch;
   $('sum').textContent=[SPEEDS[pick.v][0]+' boats',SKY[pick.s].name.toLowerCase()+' light'].concat(touch?[]:pick.t?'lever throttle':[]).join(', ');
-  seg('players',['1','2','3','4'],pick.p);$('prow').hidden=$('pads').hidden=touch;$('menu').classList.toggle('many',many);$('cards').hidden=!many;$('cards').innerHTML=many?humans4(n).map(i=>`<button data-i="${i}" aria-pressed="${sel===i}" style="--pc:${PAINT[i][0]}"><img alt="" src="${FACES[pick.ds[i]]}"><span>Player ${i+1}<small>${CHARS[pick.ds[i]].name}, ${BOATS[pick.bs[i]].name.toLowerCase()}</small><small>${padNo(i)>=0?'Controller '+(padNo(i)+1):KEYS[i][0]}</small></span></button>`).join(''):'';
+  seg('players',['1','2','3','4'],pick.p);$('pads').hidden=touch;$('prow').hidden=touch||!!NET.mode||NET.on;$('menu').classList.toggle('many',many);$('cards').hidden=!many;$('cards').innerHTML=many?humans4(n).map(i=>`<button data-i="${i}" aria-pressed="${sel===i}" style="--pc:${PAINT[i][0]}"><img alt="" src="${FACES[pick.ds[i]]}"><span>Player ${i+1}<small>${CHARS[pick.ds[i]].name}, ${BOATS[pick.bs[i]].name.toLowerCase()}</small><small>${padNo(i)>=0?'Controller '+(padNo(i)+1):KEYS[i][0]}</small></span></button>`).join(''):'';
   const who=many?`Player ${sel+1}: `:'';$('dhead').textContent=many?who+'driver':'Driver';$('bhead').textContent=many?who+'boat':'Boat';
-  $('drivers').innerHTML=CHARS.map((c,i)=>{const o=pick.ds.slice(0,n).indexOf(i),x=many&&o>=0&&o!==sel;return`<button data-i="${i}" aria-pressed="${pick.ds[sel]===i}"${x?` class="taken" title="Player ${o+1} has ${c.name}. Choosing ${c.name} swaps the two."`:''}><img alt="" src="${FACES[i]}">${x?`<em style="--pc:${PAINT[o][0]}">${o+1}</em>`:''}${c.name}</button>`}).join('');
+  $('drivers').innerHTML=CHARS.map((c,i)=>{const o=NET.on?NET.R.findIndex(r=>r.d===i):pick.ds.slice(0,n).indexOf(i),x=NET.on?o>=0&&o!==NET.me:many&&o>=0&&o!==sel;return`<button data-i="${i}" aria-pressed="${pick.ds[sel]===i}"${x?` class="taken" title="Player ${o+1} has ${c.name}.${NET.on?'':` Choosing ${c.name} swaps the two.`}"`:''}><img alt="" src="${FACES[i]}">${x?`<em style="--pc:${PAINT[o][0]}">${o+1}</em>`:''}${c.name}</button>`}).join('');
   $('boats').innerHTML=BOATS.map((b,i)=>`<button data-i="${i}" aria-pressed="${pick.bs[sel]===i}">${b.name}<small>${b.note}</small><span class="bar">Speed<span class="stat"><i style="width:${b.bars[0]*100}%"></i></span></span><span class="bar">Turning<span class="stat"><i style="width:${b.bars[1]*100}%"></i></span></span></button>`).join('');
-  if(!busy)$('go').innerHTML=['Start race','Start time trial','Start cruise','Start goofy race'][pick.m]+`<small>${COURSES[pick.c].name}${many?', '+n+' players':''}</small>`;
+  if(!busy)$('go').innerHTML=['Start race','Start time trial','Start cruise','Start goofy race'][pick.m]+`<small>${COURSES[pick.c].name}${many?', '+n+' players':NET.on?', '+NET.R.length+(NET.R.length>1?' players':' player'):''}</small>`;if(!busy)$('go').disabled=NET.guest();if(NET.guest()&&!busy)$('go').innerHTML=`Waiting for the host<small>${COURSES[pick.c].name}</small>`;
   $('help').textContent=touch?(goofy()?'Slide the lever to set your speed. Hit crates for items, then tap a boat to throw at it.':'Slide the lever to set your speed. Steer between red and green buoys to fill the boost.'):many?`Player ${sel+1}: ${how(sel)}.`+(n>2?' Many keyboards miss keys when several people press at once.':''):'Arrows or WASD to drive, Space to boost.'+(goofy()?' F throws at the marked boat, Q marks another, or click a boat.':'');
   $('credit').textContent=(goofy()?'Hit crates for items to throw. ':pick.m===2?'':'Go between red and green buoys to fill the boost. ')+CREDIT;
   const q=REGIONS[pick.c].route,pts=q.reduce((a,v,i)=>a+v+(i%2?' ':','),'');let d='M';for(let i=0;i<LAKE.length;i+=2)d+=LAKE[i]+' '+LAKE[i+1]+'L';d=d.slice(0,-1)+'Z';
   const lab=(x,z,t,a)=>`<text x="${x}" y="${z}" text-anchor="${a}">${t}</text>`;
   $('map').setAttribute('viewBox','-47400 -60000 84600 116400');$('map').innerHTML=`<path d="${d}" fill="#14606e" stroke="#14606e" stroke-width="900"/><polyline points="${pts}" fill="none" stroke="#d9381e" stroke-width="2700" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${q[0]}" cy="${q[1]}" r="2300" fill="#fff" stroke="#d9381e" stroke-width="1100"/><g font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="600" font-size="9900" fill="#152a2e">${lab(-45000,33000,'Dam','start')}${lab(16700,-35000,'Kettle Falls','end')}</g>`}
-const choose=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;f(i);save();ui();const c=$(id).children[i];if(c)c.focus();if(id==='courses')go2();else if(!busy)reset()});
+const choose=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(NET.guest()&&/courses|modes|times|speeds/.test(id))return;f(i);changed();save();ui();const c=$(id).children[i];if(c)c.focus();if(id==='courses')go2();else if(!busy)reset()});
 choose('courses',i=>{if(pick.c!==i)pick.s=COURSES[i].sky;pick.c=i});choose('modes',i=>pick.m=i);choose('times',i=>pick.s=i);choose('speeds',i=>pick.v=i);choose('throttle',i=>pick.t=i);
 choose('players',i=>{if(i>pick.p&&i)sel=i;pick.p=i});choose('cards',i=>sel=i);choose('boats',i=>pick.bs[sel]=i);
-choose('drivers',i=>{const o=pick.ds.indexOf(i);if(o>=0)pick.ds[o]=pick.ds[sel];pick.ds[sel]=i}); // a driver someone else has is swapped
+choose('drivers',i=>{if(NET.on){if(!NET.R.some((r,j)=>r.d===i&&j!==NET.me))pick.ds[0]=i;return}const o=pick.ds.indexOf(i);if(o>=0)pick.ds[o]=pick.ds[sel];pick.ds[sel]=i}); // a driver someone else has is swapped
 for(const t of['race','crew'])$('tab-'+t).onclick=()=>{tab=t;ui();$('menu').scrollTop=0};$('tabs').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){tab=tab==='race'?'crew':'race';ui();$('tab-'+tab).focus()}});
 /* load the chosen region, then show it behind the menu */
 let busy=false,want=0,failed=false;async function go2(){const n=++want,mine=()=>n===want,go=$('go');busy=true;failed=false;go.disabled=true;go.textContent='Loading';await new Promise(r=>setTimeout(r,20));if(!mine())return; // a newer choice replaces this one
-  try{if(!await loadRegion(pick.c,mine))return;reset(true)}catch(e){console.error(e);if(!mine())return;failed=true}busy=false;go.disabled=false;ui();if(failed)go.textContent='Could not load. Try again'}
-$('go').onclick=()=>failed?go2():start();$('bpause').onclick=()=>state==='pause'?resume():pause();$('bcam').onclick=e=>{camMode=(camMode+1)%3;e.target.blur()};$('bsnd').onclick=e=>{toggleSound();e.target.blur()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(AC)AC.suspend()}else if(AC&&!muted)AC.resume()});
+  try{if(!await loadRegion(pick.c,mine))return;reset(true)}catch(e){console.error(e);if(!mine())return;failed=true}busy=false;go.disabled=NET.guest();ui();if(failed)go.textContent='Could not load. Try again'}
+$('go').onclick=()=>failed?go2():NET.on?begin():start();$('bpause').onclick=()=>state==='pause'?resume():pause();$('bcam').onclick=e=>{camMode=(camMode+1)%3;e.target.blur()};$('bsnd').onclick=e=>{toggleSound();e.target.blur()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!NET.on)pause();if(AC)AC.suspend()}else if(AC&&!muted)AC.resume()});
 
 /* ---------- sound ---------- */
 let AC,E={},muted=false;
@@ -201,7 +201,7 @@ function camera(dt){const V=pane(state==='menu'?0:you.hi);cam.aspect=V.w/V.h;con
 
 /* ---------- heads-up display ---------- */
 function hud(){const H=you.el,mini=H.g;const mph=Math.round(Math.max(0,you.v)*2.237);H.speed.innerHTML=mph+' <small>mph</small>';H.boost.firstElementChild.style.transform=`scaleX(${you.boost})`;{const q=clamp(((lever()?you.lev:you.th)+.6)/1.6);H.lev.firstElementChild.style.bottom=`calc(var(--p) + ${q}*(100% - 2*var(--p)))`;H.lev.classList.toggle('back',(lever()?you.lev:you.th)<-.02)}H.lockt.textContent=you.lock&&!you.auto?'Aiming at '+name(you.lock):'';const mi=mileAt(you.s).toFixed(1);
-  H.pos.innerHTML=rivals()?`${rank()}<small>/6</small>`:'';H.clock.innerHTML=(pick.m!==2?fmt(you.done||clock):'')+`<small>${two()?`<b>${name(you)}</b>, `:`Mile ${mi} from the dam`}${pick.m===2?two()?'mile '+mi:'':(two()?'':', ')+Math.max(0,(finishS-you.s)/MILE).toFixed(1)+(two()?' miles':'')+' to go'}</small>`;
+  H.pos.innerHTML=rivals()?`${rank()}<small>/${boats.filter(b=>b.active).length}</small>`:'';H.clock.innerHTML=(pick.m!==2?fmt(you.done||clock):'')+`<small>${two()?`<b>${name(you)}</b>, `:`Mile ${mi} from the dam`}${pick.m===2?two()?'mile '+mi:'':(two()?'':', ')+Math.max(0,(finishS-you.s)/MILE).toFixed(1)+(two()?' miles':'')+' to go'}</small>`;
   if(!SHOREP){const shoreP=SHOREP=new Path2D();for(const s of REG.rings){for(let i=0;i<s.length;i+=2)shoreP[i?'lineTo':'moveTo'](s[i],s[i+1]);shoreP.closePath()}}
   const k=.11;mini.setTransform(1,0,0,1,0,0);mini.fillStyle='#d6bc82';mini.fillRect(0,0,300,300);mini.setTransform(k,0,0,k,150-you.x*k,150-you.z*k);mini.fillStyle='#14606e';mini.fill(SHOREP,'evenodd');
   for(let i=you.gate;i<Math.min(gates.length,you.gate+4);i++)for(const[b,c]of[[gates[i].L,REG.down?'#ff5a45':'#4fd184'],[gates[i].R,REG.down?'#4fd184':'#ff5a45']]){mini.fillStyle=c;mini.beginPath();mini.arc(b.position.x,b.position.z,30,0,7);mini.fill()}
@@ -224,7 +224,7 @@ function size(){R.setPixelRatio(ratio);R.setSize(innerWidth,innerHeight,false);}
 addEventListener('resize',size);
 function update(dt){if(state!=='pause'){const n=Math.max(1,Math.ceil(dt/.017));for(let i=0;i<n;i++)sim(dt/n);
     for(const b of boats)if(b.active)b.draw(dt,b.human?2:nearH(b.x,b.z,160)?1:0);stepSpray(dt);if(goofy())drawItems(dt);
-    moveAir();
+    moveAir();netTick(dt);
     gates.forEach((g,i)=>{for(const b of[g.L,g.R]){const v=humans.some(h=>Math.abs(g.s-h.s)<1500);b.visible=v;if(v){b.position.y=wave(b.position.x,b.position.z,T)*.9;b.rotation.set(Math.sin(T*1.3+i)*.07,0,Math.cos(T*1.1+i)*.07)}}});
     for(const l of logs){const v=nearH(l.x,l.z,900);l.g.visible=v;if(!v)continue;if(l.hit){l.x+=l.vx*dt;l.z+=l.vz*dt;l.vx*=1-dt*2;l.vz*=1-dt*2}l.g.position.set(l.x,wave(l.x,l.z,T)+.12,l.z)}
     for(const h of houses){h.g.visible=nearH(h.o.x,h.o.z,1500);h.g.position.y=wave(h.o.x,h.o.z,T)*.5;h.g.rotation.z=Math.sin(T*.9+h.h)*.02}}
@@ -234,7 +234,7 @@ function draw(dt){R.setScissorTest(humans.length>1);humans.forEach((p,i)=>withYo
     const g=gates[you.gate],on=g&&state!=='menu'&&!you.auto&&g.s-you.s<700;beacon.forEach((m,k)=>{m.visible=!!on;if(on){const b=k?g.R:g.L;m.position.set(b.position.x,30,b.position.z)}});
     drawStreaks(you);drawLock(you);
     R.setViewport(x,Y,w,h);R.setScissor(x,Y,w,h);R.render(scene,cam)}))}
-function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000;last=t;const dt=clamp(raw,.001,.05);update(dt);if(state!=='menu'&&frames%4===0){each(hud);if(humans.length===3&&frames%12===0)board()}draw(dt);
+function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000;last=t;const dt=clamp(raw,.001,NET.on?.12:.05);update(dt);if(state!=='menu'&&frames%4===0){each(hud);if(humans.length===3&&frames%12===0)board()}draw(dt);
   frames++;if(raw<.5){slow+=raw;if(frames%90===0){const a=slow/90;slow=0;if(a>.026&&ratio>.7){ratio=Math.max(.7,ratio*.82);dens=Math.max(.45,dens*.8);size()}}}}
-setTimeout(async()=>{try{drawFaces();size();buildWater();$('loadmsg').textContent='Loading the lake';await loadRegion(pick.c);boats=NAMES.map((_,i)=>new Boat(i));you=boats[0];boats.forEach(b=>b.fit(b.n%3));state='menu';updateMarks([{x:PX(0),z:PZ(0)}],0);reset(true);$('load').remove();$('menu').hidden=false;ui();setTimeout(()=>loadAhead(()=>state==='menu'&&!busy),900);if(!window.TEST)requestAnimationFrame(frame)}
-  catch(e){console.error(e);$('loadmsg').textContent='This browser could not start 3D graphics. Try Chrome, Edge or Safari with hardware acceleration on.'}},40);
+addEventListener('DOMContentLoaded',()=>setTimeout(async()=>{try{drawFaces();size();buildWater();$('loadmsg').textContent='Loading the lake';await loadRegion(pick.c);boats=NAMES.map((_,i)=>new Boat(i));you=boats[0];boats.forEach(b=>b.fit(b.n%3));state='menu';updateMarks([{x:PX(0),z:PZ(0)}],0);reset(true);$('load').remove();$('menu').hidden=false;ui();setTimeout(()=>loadAhead(()=>state==='menu'&&!busy),900);if(!window.TEST)requestAnimationFrame(frame)}
+  catch(e){console.error(e);$('loadmsg').textContent='This browser could not start 3D graphics. Try Chrome, Edge or Safari with hardware acceleration on.'}},40));

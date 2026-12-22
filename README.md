@@ -1,6 +1,6 @@
 # Lake Roosevelt Regatta
 
-A 3D boat racing game on a life-size Lake Roosevelt, the reservoir behind Grand Coulee Dam in Washington State. It has five courses, ten drivers, three boats, and split screen for one to four players on one computer.
+A 3D boat racing game on a life-size Lake Roosevelt, the reservoir behind Grand Coulee Dam in Washington State. It has five courses, ten drivers, three boats, split screen for one to four players on one computer, and races for up to six people on different devices.
 
 Play it at https://mrandersenkm-crypto.github.io/lake-roosevelt-regatta/
 
@@ -15,7 +15,13 @@ One player can use the arrow keys or WASD, with Space to boost. With more player
 | 3 | IJKL | U | O | Y | H |
 | 4 | Number pad 8456 | 0 | + | 9 | 7 |
 
-C changes the camera, M turns sound on or off, and P pauses. Game controllers work too: connect one, press any button on it, and check it on the Players tab. If its buttons do the wrong things, use Set buttons there. Phones and tablets are one player.
+C changes the camera, M turns sound on or off, and P pauses. Game controllers work too: connect one, press any button on it, and check it on the Players tab. If its buttons do the wrong things, use Set buttons there. A phone or tablet has one player.
+
+## Racing from different devices
+
+On the Players tab, choose Different devices. One person starts a room and shares the four-letter code or the link, and the others join. The host picks the race and starts it. Everyone needs the same version of the page, so reload if a device is refused.
+
+Devices connect directly to each other using PeerJS and its free public server, which only introduces them (and relays the connection when a network needs it). Nothing about the race is stored. Players' devices can see each other's internet addresses, as with any direct connection. School and office networks may block it.
 
 ## Running it on your own computer
 
@@ -23,4 +29,4 @@ There is nothing to build, but the page has to come from a web server. In this f
 
 ## Sources
 
-Land shape and ground color: USGS. Tree cover: Meta and World Resources Institute canopy height map. 3D drawing: three.js.
+Land shape and ground color: USGS. Tree cover: Meta and World Resources Institute canopy height map. 3D drawing: three.js. Connections between devices: PeerJS (MIT license).

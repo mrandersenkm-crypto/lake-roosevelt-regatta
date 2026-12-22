@@ -41,25 +41,30 @@ function layCrates(){const S=[];let p=leg().a*STEP+60;for(const g of gates){S.pu
 /* ---------- getting hit ---------- */
 function say(b,by,what){if(b.human)withYou(b,()=>{you.taken++;note(by&&by!==b?name(by)+' got you with '+what:'You hit '+what);you.shake=.9;you.streak=0});if(by&&by.human&&by!==b)withYou(by,()=>{you.hits++;note('You got '+name(b)+' with '+what)})}
 const tell=(b,m)=>{if(b&&b.human)withYou(b,()=>note(m))};
-function strike(b,kind,by,dir=1){if(!b.active||b.inv>T||b.surge>0)return false;const near=nearH(b.x,b.z,200);let dur=1.5;
+function strike(b,kind,by,dir=1,id=null,told=false){if(!b.active||b.remote&&!told||!told&&(b.inv>T||b.surge>0))return false;if(!told)tellAll({k:'hit',i:b.n,w:kind,by:by?by.n:-1,d:dir,id});const near=nearH(b.x,b.z,200);let dur=1.5;
   if(kind==='apples'){dur=.6;const k=dir*15;b.vx+=-b.fz*k-b.vx*.3;b.vz+=b.fx*k-b.vz*.3;b.spin=b.spin0=.6;b.turns=1;bits(b.x,b.y,b.z,'#e8492f',7);if(near)splat()}
   if(kind==='cooler'){b.spin=b.spin0=1.5;b.turns=2;b.vx*=.6;b.vz*=.6;b.vy+=4;bits(b.x,b.y,b.z,'#bfe6f2',14);if(near){thud(22);slide(700,240,.7)}}
   if(kind==='net'){b.slow=dur=3;if(near)slide(300,120,.5)}
   if(kind==='tube'){b.vy=13;b.air=true;b.y+=.5;dur=1.4;if(near)boing()}
-  if(kind==='fish'){dur=2.6;b.fish=2.6;b.vx*=.35;b.vz*=.35;b.vy-=5;const f=b.fishM=MAKE.fish();f.position.set(0,1.9,.3);f.rotation.y=Math.PI/2;b.mesh.add(f);splash(b.x,b.z,50,1.4);if(near){thud(30);splat()}}
+  if(kind==='fish'){dur=2.6;b.fish=2.6;if(b.fishM)b.mesh.remove(b.fishM);b.vx*=.35;b.vz*=.35;b.vy-=5;const f=b.fishM=MAKE.fish();f.position.set(0,1.9,.3);f.rotation.y=Math.PI/2;b.mesh.add(f);splash(b.x,b.z,50,1.4);if(near){thud(30);splat()}}
   if(kind==='wave'){dur=.8;const k=dir*20;b.vx+=-b.fz*k;b.vz+=b.fx*k;b.vy+=6;b.spin=b.spin0=.8;b.turns=1}
   b.inv=T+dur+(b.human?5:2.2);say(b,by,ITEMS[kind].by);return true}
 
+/* tell the other devices what was thrown, and show what they threw */
+function sent(b,k,tgt){if(!NET.on)return;const s=G.shots[G.shots.length-1];s.id=NET.slot+'-'+(++NET.seq);tellAll({k:'use',i:b.n,w:k,id:s.id,g:tgt?tgt.n:-1,p:[s.x,s.y,s.z,s.vx||0,s.vy||0,s.vz||0].map(r2)})}
+function thrown(b,m){const k=m.w;if(k==='wave'){b.surge=4;if(b.waveM)scene.remove(b.waveM);b.waveM=MAKE.wave();scene.add(b.waveM);if(nearH(b.x,b.z,300))slide(90,260,1.4);return}
+  if(k==='fish'){const t=boats[m.g];if(!t)return;if(G.fish)scene.remove(G.fish.m);const q=MAKE.fish();scene.add(q);G.fish={m:q,by:b,t,s:m.s,lat:m.lat,age:0,leap:0};if(t.human)withYou(t,()=>note(name(b)+' sent a sturgeon after you'));return}
+  if(!ITEMS[k]||!m.p||!m.p.every(Number.isFinite))return;const p=m.p,still=k==='net'||k==='tube',q=MAKE[k==='apples'?'apple':k]();scene.add(q);G.shots.push(still?{k,m:q,id:m.id,by:b,x:p[0],z:p[2],y:0,still:1,t:45,arm:T+.8,r:k==='net'?5.6:4}:{k,m:q,id:m.id,tgt:boats[m.g]||null,by:b,x:p[0],y:p[1],z:p[2],vx:p[3],vy:p[4],vz:p[5],t:k==='apples'?3:4.2,r:k==='apples'?3.3:3.9})}
 /* ---------- using an item ---------- */
 const place_=b=>1+boats.filter(o=>o.active&&o!==b&&o.s>b.s).length;
 function give(b){const p=place_(b),O=ODDS[p===1?0:p<5?1:2];let e=Object.entries(O).filter(([k])=>k!=='fish'||(!G.fish&&!boats.some(o=>o.item==='fish')));let r=Math.random()*e.reduce((a,x)=>a+x[1],0);for(const[k,w]of e){r-=w;if(r<=0){b.item=k;break}}b.item=b.item||'apples';b.n_=ITEMS[b.item].n;b.think=T+1+Math.random()*2.5;b.held=T;if(b.human){beep(990,.12);withYou(b,()=>slot())}}
 function useItem(b,back,tgt){if(!b.item||b.roll_>0||b.spin>0||b.done)return;const k=b.item,fx=b.fx,fz=b.fz;
   if(k==='apples'||k==='cooler'){const sp=(k==='apples'?92:78)*Math.max(1,SPD*.95);if(b.human){tgt=tgt||b.lock;if(tgt)back=(tgt.x-b.x)*fx+(tgt.z-b.z)*fz<0;else back=back||false}let dx=back?-fx:fx,dz=back?-fz:fz;
       let bd=tgt?1e9:130;for(const o of tgt?[tgt]:boats){if(o===b||!o.active||(!tgt&&o.inv>T+.5))continue;const rx=o.x-b.x,rz=o.z-b.z,l=Math.hypot(rx,rz);if(l>bd||l<3)continue;const t=l/sp*1.3,ax=rx+(o.vx-b.vx*0)*t*.75,az=rz+(o.vz)*t*.75,al=Math.hypot(ax,az)||1;if(tgt||(rx*(back?-fx:fx)+rz*(back?-fz:fz))/l>.955){bd=l;const e=b.human?0:rnd(.09);dx=ax/al-az/al*e;dz=az/al+ax/al*e}}
-      const m=MAKE[k==='apples'?'apple':'cooler']();scene.add(m);const f=Math.max(0,b.v)*(back?0:.55),v=back?55*SPD:sp;G.shots.push({k,tgt,m,by:b,x:b.x+dx*5,z:b.z+dz*5,y:b.y+2,vx:dx*(v+f),vz:dz*(v+f),vy:k==='apples'?4:3,t:k==='apples'?3:4.2,r:k==='apples'?3.3:3.9});if(b.human)slide(420,900,.16)}
-  else if(k==='net'||k==='tube'){const m=MAKE[k]();scene.add(m);G.shots.push({k,m,by:b,x:b.x-fx*9,z:b.z-fz*9,y:0,still:1,t:45,arm:T+.8,r:k==='net'?5.6:4});if(b.human)beep(240,.15)}
-  else if(k==='fish'){const L=boats.filter(o=>o.active&&o!==b&&!o.done).sort((a,c)=>c.s-a.s),t=L.find(o=>o.s>b.s)||L[0];if(!t)return;const m=MAKE.fish();scene.add(m);G.fish={m,by:b,t,s:b.s+(t.s>b.s?14:-14),lat:b.lat,age:0,leap:0};tell(b,'The sturgeon is after '+(t.human&&!two()?'you':name(t)));slide(180,520,.5)}
-  else{b.surge=4;b.waveM=MAKE.wave();scene.add(b.waveM);if(b.human)withYou(b,()=>big('Dam release'));slide(90,260,1.4);thud(30)}
+      const m=MAKE[k==='apples'?'apple':'cooler']();scene.add(m);const f=Math.max(0,b.v)*(back?0:.55),v=back?55*SPD:sp;G.shots.push({k,tgt,m,by:b,x:b.x+dx*5,z:b.z+dz*5,y:b.y+2,vx:dx*(v+f),vz:dz*(v+f),vy:k==='apples'?4:3,t:k==='apples'?3:4.2,r:k==='apples'?3.3:3.9});sent(b,k,tgt);if(b.human)slide(420,900,.16)}
+  else if(k==='net'||k==='tube'){const m=MAKE[k]();scene.add(m);G.shots.push({k,m,by:b,x:b.x-fx*9,z:b.z-fz*9,y:0,still:1,t:45,arm:T+.8,r:k==='net'?5.6:4});sent(b,k);if(b.human)beep(240,.15)}
+  else if(k==='fish'){const L=boats.filter(o=>o.active&&o!==b&&!o.done).sort((a,c)=>c.s-a.s),t=L.find(o=>o.s>b.s)||L[0];if(!t)return;const m=MAKE.fish();scene.add(m);if(G.fish)scene.remove(G.fish.m);G.fish={m,by:b,t,s:b.s+(t.s>b.s?14:-14),lat:b.lat,age:0,leap:0};tellAll({k:'use',i:b.n,w:k,g:t.n,s:r2(G.fish.s),lat:r2(b.lat)});tell(b,'The sturgeon is after '+(t.human&&!two()?'you':name(t)));slide(180,520,.5)}
+  else{b.surge=4;b.waveM=MAKE.wave();scene.add(b.waveM);tellAll({k:'use',i:b.n,w:k});if(b.human)withYou(b,()=>big('Dam release'));slide(90,260,1.4);thud(30)}
   if(--b.n_<=0)b.item=null;else b.think=T+.5;if(b.human)withYou(b,()=>slot())}
 
 /* ---------- each step ---------- */
@@ -73,13 +78,13 @@ function simItems(dt){
       if(b.item==='apples'||b.item==='cooler'){const a=rel.some(r=>r.d>9&&r.d<105&&r.l<9+r.d*.16),c=!a&&rel.some(r=>r.d<-6&&r.d>-40&&r.l<6);go=a||c||old;back=c}
       else if(b.item==='net'||b.item==='tube')go=old||rel.some(r=>r.d<-10&&r.d>-75&&r.l<16);else go=place_(b)>1||old;if(go)useItem(b,back)}}
   // crates
-  for(const c of G.crates){if(c.off>0){c.off-=dt;if(c.off<=0)c.m.visible=true;continue}for(const b of boats)if(b.active&&!b.done&&Math.abs(b.s-c.s)<40&&Math.hypot(b.x-c.x,b.z-c.z)<4.3&&b.y<5){c.off=5;c.m.visible=false;if(nearH(c.x,c.z,150))bits(c.x,.5,c.z,'#c98a3a',8);if(!b.item&&!(b.roll_>0)){b.roll_=.9;if(b.human)beep(740,.1)}else if(b.human)beep(300,.06);break}}
+  for(const c of G.crates){if(c.off>0){c.off-=dt;if(c.off<=0)c.m.visible=true;continue}for(const b of boats)if(b.active&&!b.remote&&!b.done&&Math.abs(b.s-c.s)<40&&Math.hypot(b.x-c.x,b.z-c.z)<4.3&&b.y<5){c.off=5;c.m.visible=false;tellAll({k:'crate',i:b.n,j:G.crates.indexOf(c)});if(nearH(c.x,c.z,150))bits(c.x,.5,c.z,'#c98a3a',8);if(!b.item&&!(b.roll_>0)){b.roll_=.9;if(b.human)beep(740,.1)}else if(b.human)beep(300,.06);break}}
   // things in flight and things floating
   G.shots=G.shots.filter(s=>{s.t-=dt;let gone=s.t<=0;if(!s.still){s.x+=s.vx*dt;s.z+=s.vz*dt;s.y+=s.vy*dt;s.vy-=(s.k==='apples'?9:22)*dt;
         if(s.tgt&&s.tgt.active){const rx=s.tgt.x-s.x,rz=s.tgt.z-s.z,l=Math.hypot(rx,rz),v=Math.hypot(s.vx,s.vz),t=Math.min(.6,l/v);let a=Math.atan2(rx+s.tgt.vx*t,rz+s.tgt.vz*t)-Math.atan2(s.vx,s.vz);a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)>1.7)s.tgt=null;else{a=clamp(a,-2.4*dt,2.4*dt);const c=Math.cos(a),n=Math.sin(a),x=s.vx;s.vx=x*c+s.vz*n;s.vz=s.vz*c-x*n;if(s.y>s.tgt.y+2.5)s.vy-=20*dt;else if(s.tgt.y>s.y+2&&l<40)s.vy+=40*dt}}const w=wave(s.x,s.z,T)+.7;if(s.y<w){s.y=w;s.vy=s.k==='apples'?4.5:7;puff(s.x,.3,s.z,rnd(2),5,rnd(2),.9);puff(s.x,.3,s.z,rnd(3),4,rnd(3),.8)}
         if(sd(s.x,s.z)>1)gone=true;for(const f of ferries)if(Math.hypot(f.x-s.x,f.z-s.z)<17){gone=true;if(nearH(f.x,f.z,400))honk();tell(s.by,'The ferry honks at you')}
         for(const h of houses)if(Math.hypot(h.o.x-s.x,h.o.z-s.z)<8){gone=true;tell(s.by,'Someone on the houseboat yells "Hey!"')}}
-      if(!gone)for(const b of boats){if(!b.active||(b===s.by&&(s.still?T<s.arm:true)))continue;if(b.y>s.y+4)continue;if(Math.hypot(b.x-s.x,b.z-s.z)<s.r){const side=(s.x-b.x)*-b.fz+(s.z-b.z)*b.fx>0?-1:1;if(strike(b,s.k,s.by===b?null:s.by,side))gone=true;else if(!s.still)gone=true;break}}
+      if(!gone)for(const b of boats){if(!b.active||b.remote||(b===s.by&&(s.still?T<s.arm:true)))continue;if(b.y>s.y+4)continue;if(Math.hypot(b.x-s.x,b.z-s.z)<s.r){const side=(s.x-b.x)*-b.fz+(s.z-b.z)*b.fx>0?-1:1;if(strike(b,s.k,s.by===b?null:s.by,side,s.id))gone=true;else if(!s.still)gone=true;break}}
       if(gone){scene.remove(s.m);if(!s.still)bits(s.x,s.y,s.z,s.k==='apples'?'#e8492f':'#ffffff',5)}return!gone});
   // the sturgeon follows the channel to its target, then jumps
   const F=G.fish;if(F){const t=F.t;F.age+=dt;if(!t.active||(t.done&&!F.leap)||F.age>45){scene.remove(F.m);G.fish=null}
@@ -87,8 +92,8 @@ function simItems(dt){
     else{const gap=t.s-F.s,dir=gap>=0?1:-1,v=Math.max(88*SPD,Math.abs(t.v)+30);F.s+=dir*Math.min(Math.abs(gap),v*dt);F.lat+=clamp(((Math.abs(gap)<90?t.lat:lineOff(F.s))-F.lat)*3*dt,-1.2,1.2);const p=along(F.s,F.lat);F.x=p.x;F.z=p.z;F.h=p.h+(dir<0?Math.PI:0);F.y=wave(p.x,p.z,T)-.55;if(Math.random()<.5)puff(F.x,.1,F.z,rnd(2),2.5,rnd(2),.7);
       if(Math.abs(gap)<270&&!F.warn){F.warn=1;F.safe=0}
       if(F.warn){if(t.human){if(!(F.beep>T)){F.beep=T+clamp(Math.abs(gap)/270,.18,.8);beep(980,.07);tell(t,'Sturgeon coming. Pass close to a buoy')}}
-        for(const g of gates)if(Math.abs(g.s-t.s)<20)for(const b of[g.L,g.R])if(Math.hypot(b.position.x-t.x,b.position.z-t.z)<9.5&&(t.human||Math.random()<.03))F.safe=1;
-        if(F.safe){tell(t,'You lost the sturgeon');if(F.by!==t)tell(F.by,name(t)+' dodged the sturgeon');splash(F.x,F.z);beep(1200,.2);scene.remove(F.m);G.fish=null;return}
+        if(!t.remote)for(const g of gates)if(Math.abs(g.s-t.s)<20)for(const b of[g.L,g.R])if(Math.hypot(b.position.x-t.x,b.position.z-t.z)<9.5&&(t.human||Math.random()<.03))F.safe=1;
+        if(F.safe){tellAll({k:'dodge'});tell(t,'You lost the sturgeon');if(F.by!==t)tell(F.by,name(t)+' dodged the sturgeon');splash(F.x,F.z);beep(1200,.2);scene.remove(F.m);G.fish=null;return}
         if(Math.abs(gap)<16&&t.inv<=T&&!(t.surge>0)){F.leap=.001;F.x0=F.x;F.z0=F.z;splash(F.x,F.z,30);slide(300,1100,.6)}}}}
 }
 function drawItems(dt){for(const c of G.crates){const v=c.off<=0&&nearH(c.x,c.z,900);c.m.visible=v;if(v){c.m.position.set(c.x,wave(c.x,c.z,T)+1.5+Math.sin(T*2+c.x)*.25,c.z);c.m.rotation.set(.12,T*1.1+c.z,.1)}}
