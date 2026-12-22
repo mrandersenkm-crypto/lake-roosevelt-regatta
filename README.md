@@ -15,7 +15,7 @@ One player can use the arrow keys or WASD, with Space to boost. With more player
 | 3 | IJKL | U | O | Y | H |
 | 4 | Number pad 8456 | 0 | + | 9 | 7 |
 
-C changes the camera, M turns sound on or off, and P pauses. Game controllers work too: press any button on one to connect it. Phones and tablets are one player.
+C changes the camera, M turns sound on or off, and P pauses. Game controllers work too: connect one, press any button on it, and check it on the Players tab. If its buttons do the wrong things, use Set buttons there. Phones and tablets are one player.
 
 ## Running it on your own computer
 
