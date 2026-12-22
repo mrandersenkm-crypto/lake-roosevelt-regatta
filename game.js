@@ -195,7 +195,8 @@ function camera(dt){const V=pane(state==='menu'?0:you.hi);cam.aspect=V.w/V.h;con
   const s=clamp(v/b.t.top/SPD),F=clamp((v-25)/70),M=[[12.5,4.7-F*1.1,13],[22,9.5,16],[-.2,2.5,20]][camMode],fx=-Math.sin(you.ch),fz=-Math.cos(you.ch);const D=M[0]*(port?1.25:1)+(camMode<2?s*1.6+(b.on||b.surge>0?2.2:0):0);
   if(camMode===2){px=b.x+b.fx*1.2;pz=b.z+b.fz*1.2;py=b.y+M[1];lx=px+b.fx*20;lz=pz+b.fz*20;ly=py-1.2+b.pitch*12}else{px=b.x-fx*D;pz=b.z-fz*D;py=you.cy+M[1];lx=b.x+fx*M[2];lz=b.z+fz*M[2];ly=you.cy+1.7}
   if(b.done&&camMode<2){b.cheer=true;b.ft=(b.ft||0)+dt;const k=sstep(0,2,b.ft),a=b.h+lerp(3.14,.5,k),d=lerp(D,8.2,k);px=b.x-Math.sin(a)*d;pz=b.z-Math.cos(a)*d;py=lerp(py,you.cy+3.1,k);lx=lerp(lx,b.x,k);lz=lerp(lz,b.z,k);ly=lerp(ly,you.cy+2.2,k)}else{b.cheer=false;b.ft=0} // after the finish, swing round to see the driver
-  py=Math.max(py,wave(px,pz,T)+1.6,sd(px,pz)>-2?height(px,pz)+2.2:-9);you.shake=Math.max(0,you.shake-dt*2);const k=still?0:you.shake*.5+(b.air?0:F*F*.075)+(b.on?.06:0);cam.position.set(px+rnd(k),py+rnd(k),pz+rnd(k));cam.lookAt(lx,ly,lz);if(camMode<2)cam.rotateZ(b.st*-.03*s);
+  py=Math.max(py,wave(px,pz,T)+1.6,sd(px,pz)>-2?height(px,pz)+2.2:-9);you.shake=Math.max(0,you.shake-dt*2);const k=still?0:you.shake*you.shake*.3;cam.position.set(px+Math.sin(T*31)*k,py+Math.sin(T*37+1)*k,pz+Math.sin(T*29+2)*k); // a short, smooth jolt after a hit; no shake from speed alone
+  cam.lookAt(lx,ly,lz);if(camMode<2)cam.rotateZ(b.st*-.03*s);
   const tf=((port?72:60)+s*8+F*17+(b.on?9:0)+(b.surge>0?14:0))*(sp?.74:1);you.fov+=you.snap?tf-you.fov:(tf-you.fov)*Math.min(1,dt*3);cam.fov=you.fov;cam.updateProjectionMatrix();you.snap=false}
 
 /* ---------- heads-up display ---------- */
