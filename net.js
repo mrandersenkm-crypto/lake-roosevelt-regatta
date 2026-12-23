@@ -1,10 +1,10 @@
 /* Racing from different devices.
    One device hosts the room and passes messages between the others. Each device drives its own boat and decides what hits it;
    the host also drives the computer's boats. Everyone shares the host's clock, so waves, ferries and the start line up. */
-const NETV=4,RATE=1/14,ABC='ABCDEFGHJKLMNPRSTUVWXYZ';
+const NETV=5,RATE=1/14,ABC='ABCDEFGHJKLMNPRSTUVWXYZ';
 const NET=window.NET={on:false,host:false,code:'',me:0,R:[],n:0,seed:0,t0:0,hold:false,racing:false,msg:'',busy:false,conns:[],off:0,rtt:1e9,ids:[],mode:0,ok:/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname),
   now(){return performance.now()+(this.host?0:this.off)},guest(){return this.on&&!this.host}};
-const r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000,cfgNow=()=>({c:pick.c,m:pick.m,s:pick.s,v:pick.v}),say_=m=>{NET.msg=m;if(state==='menu')ui()};
+const r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000,cfgNow=()=>({c:pick.c,m:pick.m,s:pick.s,v:pick.v,w:pick.w}),say_=m=>{NET.msg=m;if(state==='menu')ui()};
 const toAll=(m,not)=>{for(const c of NET.conns)if(c!==not&&c.open&&c.in)c.send(m)},toHost=m=>{const c=NET.conns[0];if(c&&c.open)c.send(m)},shout=m=>NET.host?toAll(m):toHost(m);
 const getLib=()=>window.Peer?Promise.resolve():new Promise((y,n)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=y;s.onerror=()=>n(new Error('lib'));document.head.append(s)});
 const WHY={'peer-unavailable':'No room has that code. Check it with the host.','browser-incompatible':'This browser cannot connect to other devices. Try Chrome, Edge, Firefox or Safari.'},BLOCK='Found the room but could not connect to it, directly or through a relay. The network may be blocking it. Open check.html to see what gets through.',NOSERV='Could not reach the service that connects devices. Check the internet connection, or the network may be blocking it.';
@@ -111,7 +111,7 @@ function heard(S){for(const a of S){const b=boats[a[0]];if(!b||!b.remote||!a.eve
 /* a boat steered on another device: run it on its last known controls, and ease it toward where that device says it is */
 function netDrive(b,dt){const n=b.net;if(!n){b.step(dt,0,0,false,T);return}const age=clamp(raceT-n[1],0,.7),fl=n[12];b.boost=fl&1?.6:.3;b.th=n[10];b.step(dt,n[10],clamp(n[11],-1,1),!!(fl&1),T);b.done=n[13];b.pts=n[14];b.got=n[15];b.gate=n[16];
   const x=n[2]+n[6]*age,z=n[3]+n[7]*age,h=n[5]+n[9]*Math.min(age,.3),k=1-Math.exp(-dt*7),far=Math.hypot(x-b.x,z-b.z)>30;b.x+=(x-b.x)*(far?1:k);b.z+=(z-b.z)*(far?1:k);b.vx+=(n[6]-b.vx)*k;b.vz+=(n[7]-b.vz)*k;const d=Math.atan2(Math.sin(h-b.h),Math.cos(h-b.h));b.h+=far?d:d*k;
-  if(fl&2&&age<.6){const y=n[4]+n[8]*age-10*age*age;b.y+=(y-b.y)*k;b.vy=n[8]-20*age;b.air=true}if(far){b.wake.clear();b.track(true)}}
+  if(fl&2&&age<.6){const y=n[4]+n[8]*age-(STORM?12.5:10)*age*age;b.y+=(y-b.y)*k;b.vy=n[8]-(STORM?25:20)*age;b.air=true}if(far){b.wake.clear();b.track(true)}}
 /* sends this device's boats, checks for the end, and draws names over the other players */
 function netTick(dt){if(!NET.on||state!=='race'&&state!=='count')return;NET.acc+=dt;if(state==='race'&&NET.acc>RATE){NET.acc%=RATE;const S=boats.filter(b=>b.active&&!b.remote).map(packed);if(S.length)shout({t:'s',n:NET.n,S})}if(NET.host)wrap();for(const b of boats){if(!b.player){if(b.tag)b.tag.visible=false;continue}if(!b.tag||b.tag.who!==b.driver){if(b.tag)scene.remove(b.tag);b.tag=label(name(b),PAINT[b.n][0]);b.tag.who=b.driver;scene.add(b.tag)}const d=Math.hypot(b.x-you.x,b.z-you.z),s=clamp(d*.075,3.2,40);b.tag.visible=b.active&&d<900;b.tag.scale.set(s*2.4,s*.6,1);b.tag.position.set(b.x,b.y+4.4+s*.35,b.z)}}
 const hideTags=()=>{for(const b of boats)if(b.tag)b.tag.visible=false};

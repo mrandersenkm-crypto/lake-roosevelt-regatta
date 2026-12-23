@@ -10,7 +10,8 @@ function rampMesh(){const g=new THREE.Group(),deck=new THREE.Mesh(new THREE.Plan
 const SW=62,swellG=(()=>{const q=new THREE.PlaneGeometry(SW,14,30,14).rotateX(-Math.PI/2),p=q.attributes.position,c=new Float32Array(p.count*3),A=col('#2b8296'),B=col('#ffffff'),k=new THREE.Color();for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),t=Math.pow(Math.max(0,Math.cos(x/SW*Math.PI)),.5),y=2.9*t*Math.exp(-((z/(z>0?2.2:3.6))**2));p.setY(i,y-.2);k.copy(A).lerp(B,sstep(1.7,2.7,y+(vn(x*.7,z*.7)-.5)*1.1));c.set([k.r,k.g,k.b],i*3)}q.setAttribute('color',new THREE.BufferAttribute(c,3));q.computeVertexNormals();return q})();
 const swellM=new THREE.MeshPhongMaterial({vertexColors:true,shininess:110,specular:'#9ab',transparent:true,opacity:.92,side:THREE.DoubleSide});
 function clearAir(){for(const r of ramps)scene.remove(r.g);for(const w of swells)for(const m of w.m)scene.remove(m);ramps.length=swells.length=0}
-function layAir(C,r){clearAir();const open=(s,o,m)=>{const p=along(s,o);return sd(p.x,p.z)<-m&&!solids.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<q.r+22)&&!ferries.some(f=>s-f.rs>-230&&s-f.rs<60)};
+function layAir(C,r){clearAir();if(STORM)return; // the seas do the launching
+  const open=(s,o,m)=>{const p=along(s,o);return sd(p.x,p.z)<-m&&!solids.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<q.r+22)&&!ferries.some(f=>s-f.rs>-230&&s-f.rs<60)};
   const race=pick.m!==2,spots=[];if(race)gates.forEach((g,i)=>{if(i&&gates[i-1])spots.push(gates[i-1].s+(g.s-gates[i-1].s)*.3)});else for(let s=(C.a+30)*STEP;s<finishS-200;s+=420)spots.push(s);
   spots.forEach((s,i)=>{if(i%2===0){for(const k of r()<.5?[-15,15,0]:[15,-15,0]){const o=lineOff(s)+k;if(!open(s,o,13)||!open(s+70,o,13)||!open(s+150,lineOff(s+150)+k*.4,12))continue;const p=along(s,o),g=rampMesh();g.position.set(p.x,0,p.z);g.rotation.y=p.h;scene.add(g);ramps.push({g,s,x:p.x,z:p.z,h:p.h,fx:-Math.sin(p.h),fz:-Math.cos(p.h)});break}}
     else if(i%4===1){const o=lineOff(s);if(!open(s,o,30)||!open(s-90,lineOff(s-90),30))return;swells.push({s,o,ph:r()*150,m:[0,1,2].map(()=>{const m=new THREE.Mesh(swellG,swellM);m.renderOrder=1;scene.add(m);return m}),at:[]})}})}
@@ -18,6 +19,9 @@ function moveAir(){for(const w of swells){const near=humans.some(h=>Math.abs(h.s
   for(const r of ramps){r.g.visible=nearH(r.x,r.z,1100);r.g.position.y=wave(r.x,r.z,T)*.35}}
 /* called from Boat.step after the boat has moved */
 function launch(b,dt){const v=Math.hypot(b.vx,b.vz);
+  /* storm: climbing the face of a sea and running out of water at the top */
+  if(STORM){const w=wave(b.x,b.z,T);if(b.air&&(b.fly||b.y-w>1.9)){b.wl=null;b.wm=0;return}const q=b.wl==null||!dt?0:(w-b.wl)/dt;b.wl=w;b.wm=Math.max((b.wm||0)*Math.exp(-dt*2.5),q);
+    if(b.wm>7&&q<b.wm*.35&&w>.9&&v>17&&!(b.hopW>T)&&state==='race'){b.vy=clamp(b.wm*.72-1,4,13);b.y=Math.max(b.y+.3,w+1.35);b.air=true;b.fly=1;b.hopW=T+2.1;if(nearH(b.x,b.z,160))for(let i=0;i<14;i++)puff(b.x+rnd(1.6),b.y,b.z+rnd(1.6),b.vx*.45+rnd(5),4+Math.random()*6,b.vz*.45+rnd(5),1.2);if(b.human)thud(b.wm);b.wm=0}return}
   for(const r of ramps){const dx=b.x-r.x,dz=b.z-r.z;if(dx*dx+dz*dz>260)continue;const f=dx*r.fx+dz*r.fz,q=dx*-r.fz+dz*r.fx,up=b.vx*r.fx+b.vz*r.fz;if(Math.abs(q)>RW/2+.7||Math.abs(f)>RL/2+1)continue;
     if(up>7&&(b.onR===r||f<-RL/2+5)){b.onR=r;const y=clamp((f+RL/2)/RL)*RH+.35;b.y=Math.max(b.y,y);b.vy=Math.max(b.vy,up*RH/RL);if(f>RL/2-1.6){b.vy=Math.min(19,3+up*.185);b.air=true;b.y=Math.max(b.y,RH+.6);b.onR=null;b.fly=1;if(b.human)slide(260,760,.35)}return}
     if(b.onR===r&&up>0)return;if(b.y<RH){const e=(RW/2+.7-Math.abs(q))*(q<0?-1:1);b.x+=-r.fz*e;b.z+=r.fx*e;b.vx*=1-dt*2;b.vz*=1-dt*2}return}

@@ -3,11 +3,11 @@ const COURSES=REGIONS.map(r=>({name:r.name,note:r.mi+' miles. '+r.note,sky:r.sky
 const SPEEDS=[['Easy',1],['Fast',1.35],['Flat out',1.75]],THROTTLE=['Hold to go','Lever stays put'];
 /* lever: the throttle stays where you leave it, from full ahead through neutral to reverse. Always on for touch screens. */
 const lever=()=>touch||pick.t===1;
-const MODES=['Race','Time trial','Cruise','Goofy race'],bestKey=c=>'L'+REGIONS[c].k+(REGIONS[c].k==='white'?'2':'')+pick.v+(pick.m===3?'g':'');
+const MODES=['Race','Time trial','Cruise','Goofy race'],bestKey=c=>'L'+REGIONS[c].k+(REGIONS[c].k==='white'?'2':'')+pick.v+(pick.m===3?'g':'')+(pick.w?'w':'');
 /* where the race starts and ends on its line */
 const leg=()=>({a:REG.k==='jones'?3:6,b:PN-13});
 /* p is the number of players less one; ds and bs hold each player's driver and boat */
-let pick={c:0,m:0,s:0,p:0,v:1,t:0,ds:[0,1,2,3],bs:[0,1,2,0]},best={},sel=0,tab='race';try{const o=JSON.parse(localStorage.lrr||'{}');Object.assign(pick,o);
+let pick={c:0,m:0,s:0,w:0,p:0,v:1,t:0,ds:[0,1,2,3],bs:[0,1,2,0]},best={},sel=0,tab='race';try{const o=JSON.parse(localStorage.lrr||'{}');Object.assign(pick,o);
   if(!o.ds&&o.d!=null){pick.ds=[...new Set([o.d,o.d2??1,0,1,2,3,4,5])].slice(0,4);pick.bs=[o.b||0,o.b2??1,2,0]}for(const k of['d','d2','b','b2'])delete pick[k];pick.p=Math.min(3,Math.max(0,pick.p|0));best=JSON.parse(localStorage.lrrBest||'{}')}catch(e){}
 if(!COURSES[pick.c])pick.c=0;
 const save=()=>{try{if(!NET.guest())localStorage.lrr=JSON.stringify(pick);localStorage.lrrBest=JSON.stringify(best)}catch(e){}};
@@ -39,7 +39,7 @@ function grid(){const inMenu=state==='menu',far=NET.on&&!inMenu,hc=far?NET.grid.
   {const L=far?NET.grid.map(r=>r.d):pick.ds.slice(0,hc),q=rng(run*31+7),O=CHARS.map((_,i)=>[q(),i]).filter(e=>!L.includes(e[1])).sort((x,y)=>x[0]-y[0]);L.push(...O.map(e=>e[1]));boats.forEach((b,i)=>{b.driver=i<L.length?L[i]:null});if(inMenu)boats[pv].driver=pick.ds[sel]}
   boats.forEach((b,i)=>{b.human=inMenu?i===pv:far?i===NET.slot:i<hc;b.player=far&&i<hc&&!b.human;b.remote=far&&!b.human&&(b.player||!NET.host);b.net=null;b.pt=null;b.hop=b.det=0;b.hi=far?0:i;b.el=HUDS[b.hi]||HUDS[0];const on=inMenu?i===pv:i<n;b.mesh.visible=b.wake.m.visible=on;b.active=on;b.fit(inMenu?pick.bs[i===pv?sel:0]:far?i<hc?NET.grid[i].b:(NET.grid[0].b+i)%3:b.human?pick.bs[i]:(pick.bs[0]+i)%3);const slot=inMenu?5:i<hc?n-hc+i:i-hc;b.put(leg().a*STEP-14-(slot>>1)*15,n>1||inMenu?(slot%2?9:-9):0);
     b.skill=i<hc?1:[1,.975,.96,.945,.93,.91][i-hc+1];b.lane=b.human?0:[0,-9,8,-3,12,-14][i];Object.assign(b,{auto:false,seenAt:-1,shake:0,snap:true,ch:0,cy:0,fov:64});b.track(true)})}
-function reset(first){sel=Math.min(sel,np()-1);you=boats[state==='menu'?NET.on?NET.me:sel:NET.on?NET.slot:0];placed=-1;SPD=SPEEDS[pick.v][1];setCourse(pick.c);setSky(pick.s);grid();clock=raceT=0;newBest=0;clearItems();if(goofy()&&state!=='menu')layCrates();streamLand(humans,state==='menu'?(first?40:8):350)}
+function reset(first){sel=Math.min(sel,np()-1);you=boats[state==='menu'?NET.on?NET.me:sel:NET.on?NET.slot:0];placed=-1;SPD=SPEEDS[pick.v][1];STORM=pick.w===1;setCourse(pick.c);setSky(pick.s);grid();clock=raceT=0;newBest=0;clearItems();if(goofy()&&state!=='menu')layCrates();streamLand(humans,state==='menu'?(first?40:8):350)}
 
 /* ---------- input ---------- */
 const K=[{},{},{},{}],pad={l:0,r:0,b:0};let touch=matchMedia('(pointer:coarse)').matches;if(touch)document.body.classList.add('coarse');
@@ -106,23 +106,25 @@ function drive(b,dt,t){const v=Math.max(0,b.v),look=b.s+26+v*.75/Math.pow(SPD,.5
 /* ---------- one step of the race ---------- */
 /* ---------- points ----------
    Races are won on points: every gate counts, a run of five clean gates earns extra, and finishing early earns more. */
-const PTS={gate:10,mid:15,run:5,bonus:25,place:[150,120,95,70,50,30]},scored=()=>pick.m===0||pick.m===3;
+const PTS={air:5,airS:1,gate:10,mid:15,run:5,bonus:25,place:[150,120,95,70,50,30]},scored=()=>pick.m===0||pick.m===3;
 /* call once a frame for each boat steered here: 0 no gate yet, -1 missed, 1 through, 2 through the middle */
 function passGate(b){const g=gates[b.gate];if(!g||b.s<g.s||b.done||b.auto)return 0;const d=Math.abs(b.lat-g.o);b.gate++;b.won=0;if(d>=g.w){b.streak=0;return-1}const mid=d<9;b.streak++;b.got++;b.won=mid?PTS.mid:PTS.gate;if(b.streak%PTS.run===0)b.won+=PTS.bonus;b.pts+=b.won;return mid?2:1}
+/* in a storm, a long jump scores */
+function bigAir(b){if(!STORM||!scored()||b.done||b.auto||b.airT<PTS.airS)return 0;b.pts+=PTS.air;return PTS.air}
 /* the final table. A computer boat still on the water when the players are done is given its likely time and gates */
 function tally(early){const L=boats.filter(b=>b.active).map(b=>{const left=!b.done&&!early&&!b.human&&!b.player?gates.length-b.gate:0,seen=Math.max(1,b.gate);return{n:b.n,t:b.done||raceT+Math.max(1,finishS-b.s)/(b.t.top*SPD*.93),ok:b.done||!early?1:0,pts:b.pts+Math.round(b.pts/seen*left/5)*5,got:b.got+Math.round(b.got/seen*left)}});
   L.sort((a,b)=>b.ok-a.ok||a.t-b.t).forEach((r,i)=>{r.at=i+1;if(r.ok&&scored())r.pts+=PTS.place[i]||0});if(scored())L.sort((a,b)=>b.pts-a.pts||a.at-b.at);return L.map(r=>[r.n,Math.round(r.t*1000)/1000,r.ok,r.pts,r.got,r.at])}
-const table=(L,cls)=>'<ol>'+L.map((r,i)=>`<li class="${cls(r)}"><span>${i+1}.</span><span>${name(boats[r[0]])}<small>${r[2]?(scored()?ord(r[5])+' in '+fmt(r[1])+', '+r[4]+' of '+gates.length+' gates':boats[r[0]].t.name):'Not finished'}</small></span><span>${scored()?r[3]:r[2]?fmt(r[1]):''}</span></li>`).join('')+'</ol>'+(scored()?`<p>Points: ${PTS.gate} a gate, ${PTS.mid} through the middle, ${PTS.bonus} more for every ${PTS.run} in a row, and ${PTS.place[0]} down to ${PTS.place[5]} for finishing order.</p>`:'');
+const table=(L,cls)=>'<ol>'+L.map((r,i)=>`<li class="${cls(r)}"><span>${i+1}.</span><span>${name(boats[r[0]])}<small>${r[2]?(scored()?ord(r[5])+' in '+fmt(r[1])+', '+r[4]+' of '+gates.length+' gates':boats[r[0]].t.name):'Not finished'}</small></span><span>${scored()?r[3]:r[2]?fmt(r[1]):''}</span></li>`).join('')+'</ol>'+(scored()?`<p>Points: ${PTS.gate} a gate, ${PTS.mid} through the middle, ${PTS.bonus} more for every ${PTS.run} in a row, and ${PTS.place[0]} down to ${PTS.place[5]} for finishing order.${STORM?` Jumps of a second or longer scored ${PTS.air}.`:''}</p>`:'');
 function rank(){return 1+boats.filter(b=>b.active&&b!==you&&(b.done?(!you.done||b.done<you.done):!you.done&&b.s>you.s)).length}
 function sim(dt){const far=NET.on&&(state==='race'||state==='count');if(!far)T+=dt;else if(netTime(dt)){U.uT.value=T;boats.forEach(b=>b.active&&b.step(dt,0,0,false,T));return}U.uT.value=T;updateMarks(humans,T);
   if(state==='count'){const c=count;if(!far)count-=dt;if(Math.ceil(c)!==Math.ceil(count)||c===3.6){}const n=Math.ceil(count);if(n!==sim.n){sim.n=n;if(n<=3&&n>0){each(()=>big(n));beep(330,.16)}if(n<=0){each(()=>big('Go'));beep(660,.45);state='race';raceT=far?-count:0}}
     boats.forEach(b=>b.active&&b.step(dt,0,0,false,T));return}
   if(state==='race'){if(!far)raceT+=dt;clock=raceT}
   for(const b of boats){if(!b.active)continue;if(b.remote){netDrive(b,dt);continue}if(b.human&&!b.auto){if(lever()&&state!=='menu'){const k=K[b.hi],d=(k.u?1:0)-(k.d?1:0);if(d){const o=b.lev;b.lev=clamp(o+d*1.5*dt,-.6,1);if(o*b.lev<0||(o&&!b.lev))b.lev=0,b.det=T+.25;else if(b.det>T)b.lev=0}}
-      const[th,st,bo]=state==='race'?controls(b.hi):[0,0,false];b.th=th;aim(b);if(b.air&&b.fly)b.airT+=dt;else{if(b.airT>.75){b.boost=clamp(b.boost+b.airT*.14);withYou(b,()=>note(b.airT.toFixed(1)+' seconds in the air'))}b.airT=0}b.step(dt,th,st,bo,T);b.boost=clamp(b.boost+(b.drift>6?dt*.07:0)+(b.on?0:dt*.04));
+      const[th,st,bo]=state==='race'?controls(b.hi):[0,0,false];b.th=th;aim(b);if(b.air&&b.fly)b.airT+=dt;else{if(b.airT>.75){b.boost=clamp(b.boost+b.airT*.14);const p=bigAir(b);withYou(b,()=>note(b.airT.toFixed(1)+' seconds in the air'+(p?', +'+p:'')))}b.airT=0}b.step(dt,th,st,bo,T);b.boost=clamp(b.boost+(b.drift>6?dt*.07:0)+(b.on?0:dt*.04));
       b.stuck=state==='race'&&th>.2&&Math.abs(b.v)<3&&!(b.fish>0||b.spin>0)?b.stuck+dt:0;b.touch=Math.max(0,(b.touch||0)-dt);if(!(Math.abs(b.s-b.from)<45)||b.touch<=0){b.from=b.s;b.pin=0}else if(th>0&&pick.m!==2)b.pin+=dt;
       if(b.stuck>3||b.pin>6){b.stuck=b.pin=0;withYou(b,rescue)}}else if(b.done&&(b.s>finishS+190||b.s>(PN-6)*STEP))b.step(dt,0,.25,false,T);else drive(b,dt,T);
-    if(!b.human){passGate(b);if(!b.done&&pick.m!==2&&b.s>=finishS)b.done=raceT}}
+    if(!b.human){if(b.air&&b.fly)b.airT+=dt;else{bigAir(b);b.airT=0}passGate(b);if(!b.done&&pick.m!==2&&b.s>=finishS)b.done=raceT}}
   for(let i=0;i<boats.length;i++)for(let j=i+1;j<boats.length;j++){const a=boats[i],b=boats[j];if(!a.active||!b.active)continue;const dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1;if(l<4.6&&Math.abs(a.y-b.y)<2.3){const ux=dx/l,uz=dz/l,p=(4.6-l)/2,q=(b.vx-a.vx)*ux+(b.vz-a.vz)*uz;a.x-=ux*p;a.z-=uz*p;b.x+=ux*p;b.z+=uz*p;if(q<0){a.vx+=ux*q*.8;a.vz+=uz*q*.8;b.vx-=ux*q*.8;b.vz-=uz*q*.8;if((a.human||b.human)&&q<-4)thud(-q*.6)}}}
   if(state!=='race')return;if(goofy())simItems(dt);
   each(()=>playerSim(dt))}
@@ -162,20 +164,20 @@ const humans4=n=>[0,1,2,3].slice(0,n),CREDIT='Land and photos: USGS. Trees: Meta
 function ui(){const seg=(id,L,on)=>{$(id).innerHTML=L.map((n,i)=>`<button data-i="${i}" aria-pressed="${on===i}">${n}</button>`).join('')},n=np(),many=n>1;sel=Math.min(sel,n-1);roomUI();
   for(const t of['race','crew']){$('tab-'+t).setAttribute('aria-selected',tab===t);$('p-'+t).hidden=tab!==t}$('tab-crew').textContent=NET.on?'Room '+NET.code+': '+NET.R.length:NET.mode?'Different devices':touch?'Driver and boat':n+(many?' players':' player');
   $('courses').innerHTML=COURSES.map((c,i)=>`<button data-i="${i}" aria-pressed="${pick.c===i}">${i+1}. ${c.name}${pick.c===i?`<small>${c.note}${best[bestKey(i)]?'. Best '+fmt(best[bestKey(i)]):''}</small>`:''}</button>`).join('');
-  seg('modes',MODES,pick.m);seg('times',SKY.map(s=>s.name),pick.s);seg('speeds',SPEEDS.map(s=>s[0]),pick.v);seg('throttle',THROTTLE,pick.t);$('trow').hidden=touch;
-  $('sum').textContent=[SPEEDS[pick.v][0]+' boats',SKY[pick.s].name.toLowerCase()+' light'].concat(touch?[]:pick.t?'lever throttle':[]).join(', ');
+  seg('modes',MODES,pick.m);seg('weather',['Calm','Stormy'],pick.w);$('lrow').hidden=!!pick.w;seg('times',SKY.map(s=>s.name),pick.s);seg('speeds',SPEEDS.map(s=>s[0]),pick.v);seg('throttle',THROTTLE,pick.t);$('trow').hidden=touch;
+  $('sum').textContent=[SPEEDS[pick.v][0]+' boats'].concat(pick.w?[]:SKY[pick.s].name.toLowerCase()+' light').concat(touch?[]:pick.t?'lever throttle':[]).join(', ');
   seg('players',['1','2','3','4'],pick.p);$('pads').hidden=touch;$('prow').hidden=touch||!!NET.mode||NET.on;$('menu').classList.toggle('many',many);$('cards').hidden=!many;$('cards').innerHTML=many?humans4(n).map(i=>`<button data-i="${i}" aria-pressed="${sel===i}" style="--pc:${PAINT[i][0]}"><img alt="" src="${FACES[pick.ds[i]]}"><span>Player ${i+1}<small>${CHARS[pick.ds[i]].name}, ${BOATS[pick.bs[i]].name.toLowerCase()}</small><small>${padNo(i)>=0?'Controller '+(padNo(i)+1):KEYS[i][0]}</small></span></button>`).join(''):'';
   const who=many?`Player ${sel+1}: `:'';$('dhead').textContent=many?who+'driver':'Driver';$('bhead').textContent=many?who+'boat':'Boat';
   $('drivers').innerHTML=CHARS.map((c,i)=>{const o=NET.on?NET.R.findIndex(r=>r.d===i):pick.ds.slice(0,n).indexOf(i),x=NET.on?o>=0&&o!==NET.me:many&&o>=0&&o!==sel;return`<button data-i="${i}" aria-pressed="${pick.ds[sel]===i}"${x?` class="taken" title="Player ${o+1} has ${c.name}.${NET.on?'':` Choosing ${c.name} swaps the two.`}"`:''}><img alt="" src="${FACES[i]}">${x?`<em style="--pc:${PAINT[o][0]}">${o+1}</em>`:''}${c.name}</button>`}).join('');
   $('boats').innerHTML=BOATS.map((b,i)=>`<button data-i="${i}" aria-pressed="${pick.bs[sel]===i}">${b.name}<small>${b.note}</small><span class="bar">Speed<span class="stat"><i style="width:${b.bars[0]*100}%"></i></span></span><span class="bar">Turning<span class="stat"><i style="width:${b.bars[1]*100}%"></i></span></span></button>`).join('');
   if(!busy)$('go').innerHTML=['Start race','Start time trial','Start cruise','Start goofy race'][pick.m]+`<small>${COURSES[pick.c].name}${many?', '+n+' players':NET.on?', '+NET.R.length+(NET.R.length>1?' players':' player'):''}</small>`;if(!busy){const w=blocked();$('go').disabled=!!w;if(w)$('go').innerHTML=w}
   $('help').textContent=touch?(goofy()?'Slide the lever to set your speed. Hit crates for items, then tap a boat to throw at it.':'Slide the lever to set your speed. Steer between red and green buoys to fill the boost.'):many?`Player ${sel+1}: ${how(sel)}.`+(n>2?' Many keyboards miss keys when several people press at once.':''):'Arrows or WASD to drive, Space to boost.'+(goofy()?' F throws at the marked boat, Q marks another, or click a boat.':'');
-  $('credit').textContent=(scored()?'Most points wins. Gates score 10, or 15 through the middle, with 25 extra for every five in a row. Finishing order adds 150 down to 30. ':pick.m===2?'':'Go between red and green buoys to fill the boost. ')+CREDIT;
+  $('credit').textContent=(scored()?'Most points wins. Gates score 10, or 15 through the middle, with 25 extra for every five in a row. Finishing order adds 150 down to 30. '+(pick.w?'In a storm, a jump of a second or longer scores 5. ':''):pick.m===2?'':'Go between red and green buoys to fill the boost. ')+CREDIT;
   const q=REGIONS[pick.c].route,pts=q.reduce((a,v,i)=>a+v+(i%2?' ':','),'');let d='M';for(let i=0;i<LAKE.length;i+=2)d+=LAKE[i]+' '+LAKE[i+1]+'L';d=d.slice(0,-1)+'Z';
   const lab=(x,z,t,a)=>`<text x="${x}" y="${z}" text-anchor="${a}">${t}</text>`;
   $('map').setAttribute('viewBox','-47400 -60000 84600 116400');$('map').innerHTML=`<path d="${d}" fill="#14606e" stroke="#14606e" stroke-width="900"/><polyline points="${pts}" fill="none" stroke="#d9381e" stroke-width="2700" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${q[0]}" cy="${q[1]}" r="2300" fill="#fff" stroke="#d9381e" stroke-width="1100"/><g font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="600" font-size="9900" fill="#152a2e">${lab(-45000,33000,'Dam','start')}${lab(16700,-35000,'Kettle Falls','end')}</g>`}
-const choose=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(NET.guest()&&/courses|modes|times|speeds/.test(id))return;f(i);changed();save();ui();const c=$(id).children[i];if(c)c.focus();if(id==='courses')go2();else if(!busy)reset()});
-choose('courses',i=>{if(pick.c!==i)pick.s=COURSES[i].sky;pick.c=i});choose('modes',i=>pick.m=i);choose('times',i=>pick.s=i);choose('speeds',i=>pick.v=i);choose('throttle',i=>pick.t=i);
+const choose=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(NET.guest()&&/courses|modes|times|speeds|weather/.test(id))return;f(i);changed();save();ui();const c=$(id).children[i];if(c)c.focus();if(id==='courses')go2();else if(!busy)reset()});
+choose('courses',i=>{if(pick.c!==i)pick.s=COURSES[i].sky;pick.c=i});choose('modes',i=>pick.m=i);choose('times',i=>pick.s=i);choose('weather',i=>pick.w=i);choose('speeds',i=>pick.v=i);choose('throttle',i=>pick.t=i);
 choose('players',i=>{if(i>pick.p&&i)sel=i;pick.p=i});choose('cards',i=>sel=i);choose('boats',i=>pick.bs[sel]=i);
 choose('drivers',i=>{if(NET.on){if(!NET.R.some((r,j)=>r.d===i&&j!==NET.me))pick.ds[0]=i;return}const o=pick.ds.indexOf(i);if(o>=0)pick.ds[o]=pick.ds[sel];pick.ds[sel]=i}); // a driver someone else has is swapped
 for(const t of['race','crew'])$('tab-'+t).onclick=()=>{tab=t;ui();$('menu').scrollTop=0};$('tabs').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){tab=tab==='race'?'crew':'race';ui();$('tab-'+tab).focus()}});
@@ -202,6 +204,9 @@ function sound(){if(!AC)return;const t=AC.currentTime,vol=[1,.7,.55,.45][humans.
   e.f.frequency.setTargetAtTime(320+v*1100+(h.on?900:0),t,.08);e.g.gain.setTargetAtTime(on?(.1+.13*th+.06*v)*vol:0,t,.08);e.ng.gain.setTargetAtTime(on&&!h.air?v*.42*vol:0,t,.05);e.nf.frequency.setTargetAtTime(600+v*1100,t,.1)})}
 function beep(f,d){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(E.m);o.start();o.stop(t+d)}
 function thud(p){if(!AC)return;const n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime;n.buffer=E.nb;f.type='lowpass';f.frequency.value=420;g.gain.setValueAtTime(clamp(p/16,.1,1.3),t);g.gain.exponentialRampToValueAtTime(.001,t+.45);n.connect(f).connect(g).connect(E.m);n.start(t,Math.random());n.stop(t+.5)}
+/* storm sound: wind that rises and falls, and thunder after each flash */
+function windSound(){if(!AC||!E.m)return;const on=STORM&&(state==='race'||state==='count');if(!E.wg){if(!on)return;const n=AC.createBufferSource();n.buffer=E.nb;n.loop=true;const f=E.wf=AC.createBiquadFilter();f.type='bandpass';f.Q.value=1.1;const g=E.wg=AC.createGain();g.gain.value=0;n.connect(f).connect(g).connect(E.m);n.start()}const t=AC.currentTime,u=.5+.5*Math.sin(T*.7)*Math.sin(T*.23+1);E.wf.frequency.setTargetAtTime(330+u*420,t,.4);E.wg.gain.setTargetAtTime(on?.16+u*.2:0,t,.4)}
+function thunder(late,near){if(!AC||!E.m)return;const n=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime+late;n.buffer=E.nb;n.loop=true;n.playbackRate.value=.5;f.type='lowpass';f.frequency.setValueAtTime(260*near+90,t);f.frequency.exponentialRampToValueAtTime(60,t+3.4);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(1.5*near,t+.09);g.gain.exponentialRampToValueAtTime(.5*near,t+.9);g.gain.exponentialRampToValueAtTime(.001,t+3.8);n.connect(f).connect(g).connect(E.m);n.start(t);n.stop(t+4)}
 function toggleSound(){muted=!muted;if(E.m)E.m.gain.value=muted?0:.5;$('bsnd').textContent=muted?'Sound off':'Sound on'}
 
 /* ---------- camera ---------- */
@@ -243,7 +248,7 @@ function size(){R.setPixelRatio(ratio);R.setSize(innerWidth,innerHeight,false);}
 addEventListener('resize',size);
 function update(dt){if(state!=='pause'){const n=Math.max(1,Math.ceil(dt/.017));for(let i=0;i<n;i++)sim(dt/n);
     for(const b of boats)if(b.active)b.draw(dt,b.human?2:nearH(b.x,b.z,160)?1:0);stepSpray(dt);if(goofy())drawItems(dt);
-    moveAir();netTick(dt);
+    moveAir();stormFx(dt);netTick(dt);
     gates.forEach((g,i)=>{for(const b of[g.L,g.R]){const v=humans.some(h=>Math.abs(g.s-h.s)<1500);b.visible=v;if(v){b.position.y=wave(b.position.x,b.position.z,T)*.9;b.rotation.set(Math.sin(T*1.3+i)*.07,0,Math.cos(T*1.1+i)*.07)}}});
     for(const l of logs){const v=nearH(l.x,l.z,900);l.g.visible=v;if(!v)continue;if(l.hit){l.x+=l.vx*dt;l.z+=l.vz*dt;l.vx*=1-dt*2;l.vz*=1-dt*2}l.g.position.set(l.x,wave(l.x,l.z,T)+.12,l.z)}
     for(const h of houses){h.g.visible=nearH(h.o.x,h.o.z,1500);h.g.position.y=wave(h.o.x,h.o.z,T)*.5;h.g.rotation.z=Math.sin(T*.9+h.h)*.02}}

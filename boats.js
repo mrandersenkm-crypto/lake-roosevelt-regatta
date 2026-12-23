@@ -11,7 +11,7 @@ const NAMES=['You','Dot','Walt','June','Hank','Marge'];
 
 /* ---------- wake ribbon ---------- */
 const WAKE=64;const wakeMat=new THREE.ShaderMaterial({uniforms:waterU,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,side:THREE.DoubleSide,
-  vertexShader:WAVEGL+`attribute vec3 k;varying vec3 vK;varying vec3 vW;uniform float uT;void main(){vK=k;vec3 p=position;float D=distance(cameraPosition,p);p.y=wav(p.xz,uT).x*(1.-smoothstep(120.,420.,D))+.1+D*.0035;vW=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+  vertexShader:WAVEGL+`attribute vec3 k;varying vec3 vK;varying vec3 vW;uniform float uT;void main(){vK=k;vec3 p=position;float D=distance(cameraPosition,p);p.y=wav(p.xz,uT).x*(1.-smoothstep(120.,420.,D))+stm(p.xz,uT).x*(1.-smoothstep(350.,800.,D))+.1+D*.0035;vW=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
   fragmentShader:`varying vec3 vK,vW;uniform sampler2D uN;uniform float uT,uFog;uniform vec3 uSun,uSunC,uHor;void main(){float a=vK.y,e=abs(vK.x);float n=texture2D(uN,vW.xz/9.).z*.6+texture2D(uN,vW.xz/3.1).z*.4;
    float fr=texture2D(uN,vW.xz/1.3+n).z;n=mix(n,fr,.3);float core=(1.-smoothstep(.0,.5,e))*(1.-smoothstep(.0,.62,a));float arm=smoothstep(.6,.86,e)*(1.-smoothstep(.86,1.,e))*(1.-smoothstep(.12,.75,a));
    float f=max(core*1.1,arm*.72)+(1.-e)*.12*(1.-a);f=smoothstep(n*1.15,n*1.15+.6,f)*vK.z*(1.-a*.7);vec3 c=vec3(.86,.9,.88)*(.45+.55*max(uSun.y,.25))*(uSunC*.55+.5);float D=distance(cameraPosition,vW);c=mix(c,uHor,1.-exp(-pow(D*uFog,2.)));gl_FragColor=vec4(c,f*.85);`+END+`}`});
@@ -48,7 +48,7 @@ class Boat{
     const mod=this.mod||1,top=T.top*SPD*this.skill*(this.on?1.27:1)*mod,acc=T.acc*SPD*(this.on?1.9:1)*(mod>1?2.6:1);
     if(!this.air){vf+=acc*(thr>0?thr:thr*1.1)*dt;vf-=(thr<0&&vf<0?.35:acc/(top*top))*vf*Math.abs(vf)*dt+vf*(thr===0?.35:.0)*dt;}
     if(vf>top)vf-=(vf-top)*1.6*dt;
-    this.st+=(steer-this.st)*Math.min(1,dt*7);const bite=Math.max(clamp(Math.abs(vf)/11),thr?.6:0)*(1-.34*clamp(vf/T.top/SPD)),ease=1+(vf>10?.32*(1-clamp(thr)):0),dh=this.st*T.turn*Math.pow(SPD,.6)*bite*ease*(this.air?.25:1)*(vf<-1||(thr<0&&vf<1)?-1:1)*dt;this.h+=dh;
+    this.st+=(steer-this.st)*Math.min(1,dt*7);const bite=Math.max(clamp(Math.abs(vf)/11),thr?.6:0)*(1-.34*clamp(vf/T.top/SPD)),ease=1+(vf>10?.32*(1-clamp(thr)):0),dh=this.st*T.turn*Math.pow(SPD,.6)*bite*ease*(this.air?STORM?.5:.25:1)*(vf<-1||(thr<0&&vf<1)?-1:1)*dt;this.h+=dh;
     vs+=vf*Math.sin(dh);vf*=Math.cos(dh);vf-=Math.abs(this.st)*vf*.05*dt;vs*=Math.exp(-T.grip*Math.pow(SPD,.5)*(this.air?.1:1)*dt);this.drift=Math.abs(vs);
     const gx=this.fx,gz=this.fz;this.vx=gx*vf-gz*vs;this.vz=gz*vf+gx*vs;this.x+=this.vx*dt;this.z+=this.vz*dt;this.hit=Math.max(0,this.hit-dt);
     launch(this,dt);
@@ -57,14 +57,14 @@ class Boat{
     for(const o of solids.concat(ferries)){const dx=this.x-o.x,dz=this.z-o.z;if(Math.abs(dx)>40||Math.abs(dz)>40)continue;const l=Math.hypot(dx,dz),r=o.r+2.2;if(l<r){const ux=dx/l,uz=dz/l,q=this.vx*ux+this.vz*uz;this.x=o.x+ux*r;this.z=o.z+uz*r;if(q<0){if(q<-8&&!this.hit){this.hit=.6;this.bump=-q}this.vx-=ux*q*1.4;this.vz-=uz*q*1.4;this.vx*=.8;this.vz*=.8}this.fend(-ux,-uz,thr,dt)}}
     // ride height
     const L=T.len*.38,wy=wave(this.x,this.z,t),wf=wave(this.x+gx*L,this.z+gz*L,t),wb=wave(this.x-gx*L,this.z-gz*L,t),pl=clamp(vf/26)*.5,ty=this.onR?-9:(wy+wf+wb)/3+pl;
-    if(this.onR){}else if(this.y>ty+.42){this.air=true;this.vy-=20*dt}else{if(this.air&&this.vy<-3.5)this.slam=-this.vy;this.air=false;this.fly=0;this.vy+=((ty-this.y)*70-this.vy*7)*dt}if(!this.onR)this.y+=this.vy*dt;if(this.y<ty-.8){this.y=ty-.8;this.vy=Math.max(0,this.vy)}
+    if(this.onR){}else if(this.y>ty+(STORM&&!this.fly?.95:.42)){this.air=true;this.vy-=(STORM?25:20)*dt}else{if(this.air&&this.vy<-3.5)this.slam=-this.vy;this.air=false;this.fly=0;this.vy+=((ty-this.y)*70-this.vy*(STORM?11:7))*dt}if(!this.onR)this.y+=this.vy*dt;if(this.y<ty-.8){this.y=ty-.8;this.vy=Math.max(0,this.vy)}
     const tp=Math.atan2(wf-wb,2*L)+clamp(vf/20)*.055*(1.3-clamp(vf/T.top/SPD)*.55)+(this.on?.035:0)+clamp(this.vy*.022,this.fly?-.3:-.12,this.fly?.38:.14);this.pitch+=(tp-this.pitch)*Math.min(1,dt*8);
-    const wr=wave(this.x-gz*1.5,this.z+gx*1.5,t),wl=wave(this.x+gz*1.5,this.z-gx*1.5,t);this.roll+=(this.st*clamp(vf/T.top/SPD)*.36+(wr-wl)*.18-this.roll)*Math.min(1,dt*7);
+    const wr=wave(this.x-gz*1.5,this.z+gx*1.5,t),wl=wave(this.x+gz*1.5,this.z-gx*1.5,t);this.roll+=(this.st*clamp(vf/T.top/SPD)*.36+(wr-wl)*.18-this.roll)*Math.min(1,dt*7);if(STORM&&!this.air&&vf>6)this.h+=clamp((wr-wl)*.5,-.22,.22)*dt; // steep seas push the bow around
     this.track()}
   /* pushing against something (ux,uz points into it): swing the bow along it, toward the course, so the boat slides off */
   fend(ux,uz,thr,dt){this.touch=1.5;if(!(thr>0)||this.fx*ux+this.fz*uz<-.12)return;const p=along(this.s+40);let tx=-uz,tz=ux;const k=(this.fx*tx+this.fz*tz)+(p.tx*tx+p.tz*tz)*1.2;if(k<0){tx=-tx;tz=-tz}
     let a=Math.atan2(-(tx-ux*.25),-(tz-uz*.25))-this.h;a=Math.atan2(Math.sin(a),Math.cos(a));this.h+=clamp(a,-2.2*dt,2.2*dt)}
-  draw(dt,near){this.mesh.position.set(this.x,this.y,this.z);this.mesh.rotation.set(this.pitch,this.h+(this.spinA||0),this.roll,'YXZ');const wy=wave(this.x,this.z,T),up=Math.max(0,this.y-wy);this.shade.position.set(this.x,wy+.14,this.z);this.shade.rotation.y=this.h+(this.spinA||0);this.shade.visible=this.mesh.visible&&up<2.2;
+  draw(dt,near){this.mesh.position.set(this.x,this.y,this.z);this.mesh.rotation.set(this.pitch,this.h+(this.spinA||0),this.roll,'YXZ');const wy=wave(this.x,this.z,T),up=Math.max(0,this.y-wy);this.shade.position.set(this.x,wy+.14,this.z);this.shade.rotation.set(STORM?this.pitch*.8:0,this.h+(this.spinA||0),STORM?this.roll*.8:0,'YXZ');this.shade.visible=this.mesh.visible&&up<2.2;
     this.body.position.y=this.air?-.1:-.34+.22*clamp(Math.abs(this.v)/16);if(!dt)return;const v=Math.max(0,this.v),b=this.t.len*.4;this.wake.add(this.x-this.fx*b*.2,this.z-this.fz*b*.2,this.h,v,dt,this.air);
     if(near&&!this.air&&v>9){const k=clamp(v/45),fx=this.fx,fz=this.fz,rx=-fz,rz=fx,hyd=this.t.id==='hydro',n=near>1?10:5;
       for(let i=0;i<n;i++){const s=i%2?1:-1,o=-1+rnd(1.5);puff(this.x+rx*s*1.4+fx*o,this.y-.1,this.z+rz*s*1.4+fz*o,this.vx*.45+rx*s*(4+5*k)+rnd(1),2+4.4*k*Math.random(),this.vz*.45+rz*s*(4+5*k)+rnd(1),(.18+.5*Math.random())*k+.1)}

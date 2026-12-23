@@ -17,6 +17,10 @@ One player can use the arrow keys or WASD, with Space to boost. With more player
 
 C changes the camera, M turns sound on or off, and P pauses. Game controllers work too: connect one, press any button on it, and check it on the Players tab. If its buttons do the wrong things, use Set buttons there. A phone or tablet has one player.
 
+## Weather
+
+Any race can be run in calm or stormy weather. In a storm, large seas run against the race and launch boats off their crests, with rain, whitecaps, and lightning in the distance. A jump of a second or longer scores 5 points. The waves are smaller close to shore. Devices set to reduce motion do not show lightning flashes.
+
 ## Scoring
 
 Races and goofy races are won on points. A gate is worth 10 points, or 15 through the middle, and every five in a row earns 25 more. A missed gate scores nothing and ends the run, and so does being hit by an item. Finishing order adds 150, 120, 95, 70, 50 and 30. Time trials go by time alone.
