@@ -37,7 +37,7 @@ class Boat{
   constructor(n){this.n=n;this.wake=new Wake();this.mesh=new THREE.Group();scene.add(this.mesh)}
   fit(type){this.t=BOATS[type];if(this.body){this.mesh.remove(this.body);if(this.man)this.body.remove(this.man)}const k=this.t.id+this.n;this.body=BODIES[k]||(BODIES[k]=buildBoat(this.t.id,...PAINT[this.n],this.n));this.mesh.add(this.body);
     if(!this.shade){this.shade=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),shadeM());scene.add(this.shade)}this.shade.scale.set(type===1?6.4:4.6,1,type===1?13:11.4)}
-  put(s,off){const p=along(s,off);Object.assign(this,{x:p.x,z:p.z,h:p.h,vx:0,vz:0,y:0,vy:0,st:0,idx:Math.round(s/STEP),s,boost:.4,on:false,air:false,roll:0,pitch:0,gate:0,done:0,hit:0,streak:0,lev:0,th:0,airT:0,fly:0,onR:null,hopW:0,lock:null,pickT:null,skill:1,off:0,stuck:0});this.wake.clear();this.draw(0)}
+  put(s,off){const p=along(s,off);Object.assign(this,{x:p.x,z:p.z,h:p.h,vx:0,vz:0,y:0,vy:0,st:0,idx:Math.round(s/STEP),s,boost:.4,on:false,air:false,roll:0,pitch:0,gate:0,done:0,hit:0,streak:0,pts:0,got:0,won:0,wide:0,wideAt:-1,lev:0,th:0,airT:0,fly:0,onR:null,hopW:0,lock:null,pickT:null,skill:1,off:0,stuck:0});this.wake.clear();this.draw(0)}
   get fx(){return-Math.sin(this.h)} get fz(){return-Math.cos(this.h)}
   get v(){return this.vx*this.fx+this.vz*this.fz}
   track(wide){let b=1e9,bi=this.idx;for(let i=Math.max(0,this.idx-(wide?90:4));i<=Math.min(PN-1,this.idx+(wide?90:8));i++){const d=(PX(i)-this.x)**2+(PZ(i)-this.z)**2;if(d<b){b=d;bi=i}}this.idx=bi;const p=along(bi*STEP);this.s=bi*STEP+clamp((this.x-p.x)*p.tx+(this.z-p.z)*p.tz,-STEP,STEP);this.lat=-(this.x-p.x)*p.tz+(this.z-p.z)*p.tx;this.ph=p.h}

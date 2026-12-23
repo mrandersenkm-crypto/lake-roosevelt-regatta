@@ -39,7 +39,7 @@ function layCrates(){const S=[];let p=leg().a*STEP+60;for(const g of gates){S.pu
   S.forEach((s,i)=>{if(!i)s+=30;for(const k of[-1,0,1]){const q=along(s,lineOff(s)+k*13);if(sd(q.x,q.z)>-7)continue;const m=new THREE.Mesh(crateG,qTex);scene.add(m);G.crates.push({m,x:q.x,z:q.z,s,off:0})}})}
 
 /* ---------- getting hit ---------- */
-function say(b,by,what){if(b.human)withYou(b,()=>{you.taken++;note(by&&by!==b?name(by)+' got you with '+what:'You hit '+what);you.shake=.9;you.streak=0});if(by&&by.human&&by!==b)withYou(by,()=>{you.hits++;note('You got '+name(b)+' with '+what)})}
+function say(b,by,what){b.streak=0;if(b.human)withYou(b,()=>{you.taken++;note(by&&by!==b?name(by)+' got you with '+what:'You hit '+what);you.shake=.9;you.streak=0});if(by&&by.human&&by!==b)withYou(by,()=>{you.hits++;note('You got '+name(b)+' with '+what)})}
 const tell=(b,m)=>{if(b&&b.human)withYou(b,()=>note(m))};
 function strike(b,kind,by,dir=1,id=null,told=false){if(!b.active||b.remote&&!told||!told&&(b.inv>T||b.surge>0))return false;if(!told)tellAll({k:'hit',i:b.n,w:kind,by:by?by.n:-1,d:dir,id});const near=nearH(b.x,b.z,200);let dur=1.5;
   if(kind==='apples'){dur=.6;const k=dir*15;b.vx+=-b.fz*k-b.vx*.3;b.vz+=b.fx*k-b.vz*.3;b.spin=b.spin0=.6;b.turns=1;bits(b.x,b.y,b.z,'#e8492f',7);if(near)splat()}

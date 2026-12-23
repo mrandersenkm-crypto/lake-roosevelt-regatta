@@ -17,6 +17,10 @@ One player can use the arrow keys or WASD, with Space to boost. With more player
 
 C changes the camera, M turns sound on or off, and P pauses. Game controllers work too: connect one, press any button on it, and check it on the Players tab. If its buttons do the wrong things, use Set buttons there. A phone or tablet has one player.
 
+## Scoring
+
+Races and goofy races are won on points. A gate is worth 10 points, or 15 through the middle, and every five in a row earns 25 more. A missed gate scores nothing and ends the run, and so does being hit by an item. Finishing order adds 150, 120, 95, 70, 50 and 30. Time trials go by time alone.
+
 ## Racing from different devices
 
 On the Players tab, choose Different devices. One person starts a room and shares the four-letter code or the link, and the others join. The host picks the race and starts it. Everyone needs the same version of the page, so reload if a device is refused.

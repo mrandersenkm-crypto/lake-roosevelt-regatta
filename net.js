@@ -1,7 +1,7 @@
 /* Racing from different devices.
    One device hosts the room and passes messages between the others. Each device drives its own boat and decides what hits it;
    the host also drives the computer's boats. Everyone shares the host's clock, so waves, ferries and the start line up. */
-const NETV=2,RATE=1/14,ABC='ABCDEFGHJKLMNPRSTUVWXYZ';
+const NETV=3,RATE=1/14,ABC='ABCDEFGHJKLMNPRSTUVWXYZ';
 const NET=window.NET={on:false,host:false,code:'',me:0,R:[],n:0,seed:0,t0:0,hold:false,racing:false,msg:'',busy:false,conns:[],off:0,rtt:1e9,ids:[],mode:0,ok:/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname),
   now(){return performance.now()+(this.host?0:this.off)},guest(){return this.on&&!this.host}};
 const r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000,cfgNow=()=>({c:pick.c,m:pick.m,s:pick.s,v:pick.v}),say_=m=>{NET.msg=m;if(state==='menu')ui()};
@@ -88,10 +88,10 @@ const netClock=()=>NET.hold||!NET.t0?-3.7:(NET.now()-NET.t0)/1000;
 function netTime(dt){const w=netClock();if(NET.hold){count=3.7;T=1000-3.7;return true}const r=state==='count'?-count:raceT,e=w-r-dt,d=Math.abs(e)>.35?dt+e:dt+clamp(e,-dt*.25,dt*.25);T=1000+r+d;if(state==='count')count=-(r+d);else raceT=r+d;return false}
 
 /* ---------- boats ---------- */
-const packed=b=>{const t=raceT,w=b.pt!=null&&t>b.pt?Math.atan2(Math.sin(b.h-b.ph0),Math.cos(b.h-b.ph0))/(t-b.pt):0;b.pt=t;b.ph0=b.h;return[b.n,r3(t),r2(b.x),r2(b.z),r2(b.y),r3(b.h),r2(b.vx),r2(b.vz),r2(b.vy),r2(clamp(w,-4,4)),r2(b.th||0),r2(b.st),(b.on?1:0)+(b.air?2:0),b.done?r3(b.done):0]};
+const packed=b=>{const t=raceT,w=b.pt!=null&&t>b.pt?Math.atan2(Math.sin(b.h-b.ph0),Math.cos(b.h-b.ph0))/(t-b.pt):0;b.pt=t;b.ph0=b.h;return[b.n,r3(t),r2(b.x),r2(b.z),r2(b.y),r3(b.h),r2(b.vx),r2(b.vz),r2(b.vy),r2(clamp(w,-4,4)),r2(b.th||0),r2(b.st),(b.on?1:0)+(b.air?2:0),b.done?r3(b.done):0,b.pts,b.got,b.gate]};
 function heard(S){for(const a of S){const b=boats[a[0]];if(!b||!b.remote||!a.every(Number.isFinite)||b.net&&a[1]<b.net[1])continue;b.net=a}}
 /* a boat steered on another device: run it on its last known controls, and ease it toward where that device says it is */
-function netDrive(b,dt){const n=b.net;if(!n){b.step(dt,0,0,false,T);return}const age=clamp(raceT-n[1],0,.7),fl=n[12];b.boost=fl&1?.6:.3;b.th=n[10];b.step(dt,n[10],clamp(n[11],-1,1),!!(fl&1),T);b.done=n[13];
+function netDrive(b,dt){const n=b.net;if(!n){b.step(dt,0,0,false,T);return}const age=clamp(raceT-n[1],0,.7),fl=n[12];b.boost=fl&1?.6:.3;b.th=n[10];b.step(dt,n[10],clamp(n[11],-1,1),!!(fl&1),T);b.done=n[13];b.pts=n[14];b.got=n[15];b.gate=n[16];
   const x=n[2]+n[6]*age,z=n[3]+n[7]*age,h=n[5]+n[9]*Math.min(age,.3),k=1-Math.exp(-dt*7),far=Math.hypot(x-b.x,z-b.z)>30;b.x+=(x-b.x)*(far?1:k);b.z+=(z-b.z)*(far?1:k);b.vx+=(n[6]-b.vx)*k;b.vz+=(n[7]-b.vz)*k;const d=Math.atan2(Math.sin(h-b.h),Math.cos(h-b.h));b.h+=far?d:d*k;
   if(fl&2&&age<.6){const y=n[4]+n[8]*age-10*age*age;b.y+=(y-b.y)*k;b.vy=n[8]-20*age;b.air=true}if(far){b.wake.clear();b.track(true)}}
 /* sends this device's boats, checks for the end, and draws names over the other players */
@@ -109,9 +109,9 @@ function happened(m){if(state!=='race')return;const b=boats[m.i],by=boats[m.by];
 
 /* ---------- the end ---------- */
 function wrap(){if(!NET.host||NET.over||NET.hold||state!=='race'||pick.m===2)return;const P=boats.filter(b=>b.active&&(b.human||b.player));if(P.some(b=>!b.done))return;NET.over=true;const n=NET.n;setTimeout(()=>{if(NET.on&&NET.n===n&&state==='race')endRace()},2600)}
-function endRace(){if(!NET.host)return;const all=!boats.some(b=>b.active&&(b.human||b.player)&&!b.done),L=pick.m===2?[]:boats.filter(b=>b.active).map(b=>[b.n,b.done||raceT+Math.max(1,finishS-b.s)/(b.t.top*SPD*.93),b.done||all?1:0]).sort((a,b)=>b[2]-a[2]||a[1]-b[1]);NET.over=true;NET.racing=false;NET.last=L;toAll({t:'over',n:NET.n,L});results(L);lobby()}
-function results(L){if(state!=='race'&&state!=='count')return;state='over';NET.racing=false;hideTags();const P=L.filter(r=>r[0]<NET.grid.length),W=L.length&&boats[P[0]?P[0][0]:L[0][0]],i=L.findIndex(r=>r[0]===NET.slot);let h='<h2>'+(!L.length?'Cruise over':i===0?'You win':L[0][0]===W.n?name(W)+' wins':W?name(W)+(W.human?' finish':' finishes')+' ahead':'Finished')+'</h2>';
-  if(L.length)h+='<ol>'+L.map((r,j)=>`<li class="${r[0]===NET.slot?'me':r[0]<NET.grid.length?'them':''}"><span>${j+1}.</span><span>${name(boats[r[0]])}, ${boats[r[0]].t.name.toLowerCase()}</span><span>${r[2]?fmt(r[1]):'Not finished'}</span></li>`).join('')+'</ol>';
+function endRace(){if(!NET.host)return;const L=pick.m===2?[]:tally(boats.some(b=>b.active&&(b.human||b.player)&&!b.done));NET.over=true;NET.racing=false;NET.last=L;toAll({t:'over',n:NET.n,L});results(L);lobby()}
+function results(L){if(state!=='race'&&state!=='count')return;state='over';NET.racing=false;hideTags();const who=r=>r[0]<NET.grid.length,P=L.filter(who),i=L.findIndex(r=>r[0]===NET.slot),W=P.length&&boats[P[0][0]];let h='<h2>'+(!L.length?'Cruise over':i===0?'You win':!W?'Finished':L[0][0]===W.n?name(W)+' wins':name(W)+(W.human?' finish':' finishes')+' ahead')+'</h2>';
+  if(L.length)h+=table(L,r=>r[0]===NET.slot?'me':who(r)?'them':'');const top=newPoints(L.filter(r=>r[0]===NET.slot&&r[2]));if(top)h+='<p>'+top+'</p>';
   if(newBest)h+='<p>Your best time on this course.</p>';card(h+(NET.host?'':'<p>The host can start another race.</p>'),NET.host?[['Race again',begin,1],['Menu',menu]]:[['Menu',menu,1]])}
 function netPause(){if(!$('over').hidden){$('over').hidden=true;return}card('<h2>Race menu</h2><p>The race keeps going for everyone.</p><p>'+(touch?'Use the lever for speed.':how(0)+'.')+'</p>',[['Back to the race',()=>$('over').hidden=true,1]].concat(NET.host?[['End the race',endRace]]:[],[['Leave the room',()=>shut('')]]))}
 
