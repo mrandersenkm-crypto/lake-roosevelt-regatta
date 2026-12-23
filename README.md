@@ -21,7 +21,7 @@ C changes the camera, M turns sound on or off, and P pauses. Game controllers wo
 
 On the Players tab, choose Different devices. One person starts a room and shares the four-letter code or the link, and the others join. The host picks the race and starts it. Everyone needs the same version of the page, so reload if a device is refused.
 
-Devices connect directly to each other using PeerJS and its free public server, which only introduces them (and relays the connection when a network needs it). Nothing about the race is stored. Players' devices can see each other's internet addresses, as with any direct connection. School and office networks may block it.
+Devices connect directly to each other using PeerJS and its free public server, which only introduces them (and relays the connection when a network needs it). Nothing about the race is stored. Players' devices can see each other's internet addresses, as with any direct connection. School and office networks may block it: open [check.html](https://mrandersenkm-crypto.github.io/lake-roosevelt-regatta/check.html) on a network to find out.
 
 ## Running it on your own computer
 

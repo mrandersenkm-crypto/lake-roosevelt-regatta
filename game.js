@@ -155,7 +155,7 @@ function ui(){const seg=(id,L,on)=>{$(id).innerHTML=L.map((n,i)=>`<button data-i
   const who=many?`Player ${sel+1}: `:'';$('dhead').textContent=many?who+'driver':'Driver';$('bhead').textContent=many?who+'boat':'Boat';
   $('drivers').innerHTML=CHARS.map((c,i)=>{const o=NET.on?NET.R.findIndex(r=>r.d===i):pick.ds.slice(0,n).indexOf(i),x=NET.on?o>=0&&o!==NET.me:many&&o>=0&&o!==sel;return`<button data-i="${i}" aria-pressed="${pick.ds[sel]===i}"${x?` class="taken" title="Player ${o+1} has ${c.name}.${NET.on?'':` Choosing ${c.name} swaps the two.`}"`:''}><img alt="" src="${FACES[i]}">${x?`<em style="--pc:${PAINT[o][0]}">${o+1}</em>`:''}${c.name}</button>`}).join('');
   $('boats').innerHTML=BOATS.map((b,i)=>`<button data-i="${i}" aria-pressed="${pick.bs[sel]===i}">${b.name}<small>${b.note}</small><span class="bar">Speed<span class="stat"><i style="width:${b.bars[0]*100}%"></i></span></span><span class="bar">Turning<span class="stat"><i style="width:${b.bars[1]*100}%"></i></span></span></button>`).join('');
-  if(!busy)$('go').innerHTML=['Start race','Start time trial','Start cruise','Start goofy race'][pick.m]+`<small>${COURSES[pick.c].name}${many?', '+n+' players':NET.on?', '+NET.R.length+(NET.R.length>1?' players':' player'):''}</small>`;if(!busy)$('go').disabled=NET.guest();if(NET.guest()&&!busy)$('go').innerHTML=`Waiting for the host<small>${COURSES[pick.c].name}</small>`;
+  if(!busy)$('go').innerHTML=['Start race','Start time trial','Start cruise','Start goofy race'][pick.m]+`<small>${COURSES[pick.c].name}${many?', '+n+' players':NET.on?', '+NET.R.length+(NET.R.length>1?' players':' player'):''}</small>`;if(!busy){const w=blocked();$('go').disabled=!!w;if(w)$('go').innerHTML=w}
   $('help').textContent=touch?(goofy()?'Slide the lever to set your speed. Hit crates for items, then tap a boat to throw at it.':'Slide the lever to set your speed. Steer between red and green buoys to fill the boost.'):many?`Player ${sel+1}: ${how(sel)}.`+(n>2?' Many keyboards miss keys when several people press at once.':''):'Arrows or WASD to drive, Space to boost.'+(goofy()?' F throws at the marked boat, Q marks another, or click a boat.':'');
   $('credit').textContent=(goofy()?'Hit crates for items to throw. ':pick.m===2?'':'Go between red and green buoys to fill the boost. ')+CREDIT;
   const q=REGIONS[pick.c].route,pts=q.reduce((a,v,i)=>a+v+(i%2?' ':','),'');let d='M';for(let i=0;i<LAKE.length;i+=2)d+=LAKE[i]+' '+LAKE[i+1]+'L';d=d.slice(0,-1)+'Z';
@@ -167,10 +167,16 @@ choose('players',i=>{if(i>pick.p&&i)sel=i;pick.p=i});choose('cards',i=>sel=i);ch
 choose('drivers',i=>{if(NET.on){if(!NET.R.some((r,j)=>r.d===i&&j!==NET.me))pick.ds[0]=i;return}const o=pick.ds.indexOf(i);if(o>=0)pick.ds[o]=pick.ds[sel];pick.ds[sel]=i}); // a driver someone else has is swapped
 for(const t of['race','crew'])$('tab-'+t).onclick=()=>{tab=t;ui();$('menu').scrollTop=0};$('tabs').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){tab=tab==='race'?'crew':'race';ui();$('tab-'+tab).focus()}});
 /* load the chosen region, then show it behind the menu */
+/* with different devices chosen, nobody can start alone by mistake */
+const blocked=()=>NET.guest()?`Waiting for the host<small>${COURSES[pick.c].name}</small>`:NET.on&&NET.R.length<2?`Waiting for others to join<small>Room ${NET.code}</small>`:!NET.on&&(NET.mode===1||NET.busy)&&NET.ok?(NET.busy?'Connecting':'Start or join a room first'):'';
 let busy=false,want=0,failed=false;async function go2(){const n=++want,mine=()=>n===want,go=$('go');busy=true;failed=false;go.disabled=true;go.textContent='Loading';await new Promise(r=>setTimeout(r,20));if(!mine())return; // a newer choice replaces this one
-  try{if(!await loadRegion(pick.c,mine))return;reset(true)}catch(e){console.error(e);if(!mine())return;failed=true}busy=false;go.disabled=NET.guest();ui();if(failed)go.textContent='Could not load. Try again'}
-$('go').onclick=()=>failed?go2():NET.on?begin():start();$('bpause').onclick=()=>state==='pause'?resume():pause();$('bcam').onclick=e=>{camMode=(camMode+1)%3;e.target.blur()};$('bsnd').onclick=e=>{toggleSound();e.target.blur()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!NET.on)pause();if(AC)AC.suspend()}else if(AC&&!muted)AC.resume()});
+  try{if(!await loadRegion(pick.c,mine))return;reset(true)}catch(e){console.error(e);if(!mine())return;failed=true}busy=false;ui();if(failed)go.textContent='Could not load. Try again'}
+$('go').onclick=()=>failed?go2():NET.on?begin():blocked()?0:start();$('bpause').onclick=()=>state==='pause'?resume():pause();$('bcam').onclick=e=>{camMode=(camMode+1)%3;e.target.blur()};$('bsnd').onclick=e=>{toggleSound();e.target.blur()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!NET.on)pause();if(AC)AC.suspend()}else if(AC&&!muted)AC.resume()});addEventListener('pointerdown',()=>{if(AC&&AC.state!=='running'&&!muted)AC.resume()});
+/* phones and tablets: two quick taps, or two thumbs, must steer the boat and never zoom the page */
+for(const e of['touchstart','touchend'])$('hud').addEventListener(e,v=>{if(v.cancelable&&v.target.closest('#touch,.lev'))v.preventDefault()},{passive:false});canvas.addEventListener('touchstart',v=>{if(v.cancelable)v.preventDefault()},{passive:false});
+for(const e of['gesturestart','gesturechange','dblclick'])document.addEventListener(e,v=>v.preventDefault(),{passive:false});document.addEventListener('touchmove',v=>{if(v.touches.length>1&&v.cancelable)v.preventDefault()},{passive:false});
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(visualViewport.scale>1.03){const m=document.querySelector('meta[name=viewport]'),c=m.content;m.content='width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1';setTimeout(()=>{m.content=c;scrollTo(0,0)},120)}});
 
 /* ---------- sound ---------- */
 let AC,E={},muted=false;
@@ -235,6 +241,14 @@ function draw(dt){R.setScissorTest(humans.length>1);humans.forEach((p,i)=>withYo
     drawStreaks(you);drawLock(you);
     R.setViewport(x,Y,w,h);R.setScissor(x,Y,w,h);R.render(scene,cam)}))}
 function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000;last=t;const dt=clamp(raw,.001,NET.on?.12:.05);update(dt);if(state!=='menu'&&frames%4===0){each(hud);if(humans.length===3&&frames%12===0)board()}draw(dt);
-  frames++;if(raw<.5){slow+=raw;if(frames%90===0){const a=slow/90;slow=0;if(a>.026&&ratio>.7){ratio=Math.max(.7,ratio*.82);dens=Math.max(.45,dens*.8);size()}}}}
+  frames++;if(raw<.5)tune(raw)}
+/* Sharpness. If the picture runs slowly, draw it a little smaller, but only keep that if it helps, never below SOFT, and go back up when there is room.
+   Low power mode holds phones at 30 frames a second whatever we draw, so slow frames alone prove nothing. */
+const SHARP=Math.min(devicePixelRatio||1,1.75),SOFT=Math.min(SHARP,touch?1.25:.85),TU={a:[],try:null,stay:0,good:0};
+function tune(raw){TU.a.push(raw);if(TU.a.length<100)return;const m=TU.a.sort((a,b)=>a-b)[50];TU.a=[];if(state!=='race'||document.hidden)return;
+  if(TU.try){const t=TU.try;TU.try=null;if(m>t.m*.93){ratio=t.r;dens=t.d;TU.stay=12;size();return}}
+  if(TU.stay>0){TU.stay--;return}
+  if(m>.027&&(ratio>SOFT||dens>.5)){TU.try={m,r:ratio,d:dens};TU.good=0;if(ratio>SOFT)ratio=Math.max(SOFT,ratio*.85);else dens=Math.max(.5,dens*.75);size()}
+  else if(m<.0185&&ratio<SHARP){if(++TU.good>5){TU.good=0;ratio=Math.min(SHARP,ratio*1.12);size()}}else TU.good=0}
 addEventListener('DOMContentLoaded',()=>setTimeout(async()=>{try{drawFaces();size();buildWater();$('loadmsg').textContent='Loading the lake';await loadRegion(pick.c);boats=NAMES.map((_,i)=>new Boat(i));you=boats[0];boats.forEach(b=>b.fit(b.n%3));state='menu';updateMarks([{x:PX(0),z:PZ(0)}],0);reset(true);$('load').remove();$('menu').hidden=false;ui();setTimeout(()=>loadAhead(()=>state==='menu'&&!busy),900);if(!window.TEST)requestAnimationFrame(frame)}
   catch(e){console.error(e);$('loadmsg').textContent='This browser could not start 3D graphics. Try Chrome, Edge or Safari with hardware acceleration on.'}},40));
