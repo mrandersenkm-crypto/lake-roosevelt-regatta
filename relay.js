@@ -1,7 +1,7 @@
 /* A backup path between devices, for networks where they cannot connect to each other directly.
    Messages go through a public message service (MQTT) over an ordinary secure web connection. Only race data is sent:
    driver and boat choices, boat positions and items. This is a small client for the few parts of MQTT 3.1.1 that are needed. */
-const RELAYS=window.RELAYOPT||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const RELAYS=window.RELAYOPT||['wss://mqtt.eclipseprojects.io/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 class Relay{
   constructor(url){this.url=url;this.subs=new Map();this.up=false;this.dead=false;this.wait=500;this.onup=null;this.dial()}
   dial(){if(this.dead)return;clearTimeout(this.tm);let w;try{w=this.ws=new WebSocket(this.url,'mqtt')}catch(e){return this.redial()}w.binaryType='arraybuffer';let buf=new Uint8Array(0);const mine=()=>this.ws===w;
