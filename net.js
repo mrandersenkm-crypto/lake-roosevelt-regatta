@@ -1,13 +1,13 @@
 /* Racing from different devices.
    One device hosts the room and passes messages between the others. Each device drives its own boat and decides what hits it;
    the host also drives the computer's boats. Everyone shares the host's clock, so waves, ferries and the start line up. */
-const NETV=3,RATE=1/14,ABC='ABCDEFGHJKLMNPRSTUVWXYZ';
+const NETV=4,RATE=1/14,ABC='ABCDEFGHJKLMNPRSTUVWXYZ';
 const NET=window.NET={on:false,host:false,code:'',me:0,R:[],n:0,seed:0,t0:0,hold:false,racing:false,msg:'',busy:false,conns:[],off:0,rtt:1e9,ids:[],mode:0,ok:/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname),
   now(){return performance.now()+(this.host?0:this.off)},guest(){return this.on&&!this.host}};
 const r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000,cfgNow=()=>({c:pick.c,m:pick.m,s:pick.s,v:pick.v}),say_=m=>{NET.msg=m;if(state==='menu')ui()};
 const toAll=(m,not)=>{for(const c of NET.conns)if(c!==not&&c.open&&c.in)c.send(m)},toHost=m=>{const c=NET.conns[0];if(c&&c.open)c.send(m)},shout=m=>NET.host?toAll(m):toHost(m);
 const getLib=()=>window.Peer?Promise.resolve():new Promise((y,n)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=y;s.onerror=()=>n(new Error('lib'));document.head.append(s)});
-const WHY={'peer-unavailable':'No room has that code. Check it with the host.','browser-incompatible':'This browser cannot connect to other devices. Try Chrome, Edge, Firefox or Safari.'},BLOCK='Found the room but could not connect to it. The network may be blocking it, which school and office networks often do.',NOSERV='Could not reach the service that connects devices. Check the internet connection, or the network may be blocking it.';
+const WHY={'peer-unavailable':'No room has that code. Check it with the host.','browser-incompatible':'This browser cannot connect to other devices. Try Chrome, Edge, Firefox or Safari.'},BLOCK='Found the room but could not connect to it, directly or through a relay. The network may be blocking it. Open check.html to see what gets through.',NOSERV='Could not reach the service that connects devices. Check the internet connection, or the network may be blocking it.';
 /* a private number for this tab, so the host knows a returning player */
 const UID=(()=>{try{return sessionStorage.lrrU=sessionStorage.lrrU||Math.random().toString(36).slice(2,12)}catch(e){return Math.random().toString(36).slice(2,12)}})();
 
@@ -15,27 +15,45 @@ const UID=(()=>{try{return sessionStorage.lrrU=sessionStorage.lrrU||Math.random(
    Tablets and phones freeze a page when another app is open, which cuts its connections. So a host keeps its code and
    signs back in, a guest keeps trying for a while, and a player who drops out has 20 seconds to come back. */
 const mineP=p=>NET.peer===p,opts=()=>window.NETOPT||{config:{iceServers:peerjs.util.defaultConfig.iceServers.concat([{urls:'stun:stun.cloudflare.com:3478'}])}};
-function shut(m){const p=NET.peer,was_=NET.on;if(was_&&p)shout({t:'bye'});Object.assign(NET,{on:false,host:false,busy:false,code:'',R:[],conns:[],me:0,racing:false,hold:false,peer:null,off:0,rtt:1e9,want:'',last:null,msg:m||''});clearInterval(NET.beat);clearTimeout(NET.retry);for(const r in away){clearTimeout(away[r]);delete away[r]}for(const b of boats)b.remote=b.player=false;if(p)setTimeout(()=>p.destroy(),200);if(m)tab='crew';if(was_&&state!=='menu')menu();else if(state==='menu'){if(!busy)reset();ui()}}
+function shut(m){const p=NET.peer,was_=NET.on;if(was_&&p)shout({t:'bye'});Object.assign(NET,{on:false,host:false,busy:false,code:'',R:[],conns:[],me:0,racing:false,hold:false,peer:null,off:0,rtt:1e9,want:'',last:null,msg:m||''});clearInterval(NET.beat);clearTimeout(NET.retry);for(const r in away){clearTimeout(away[r]);delete away[r]}for(const b of boats)b.remote=b.player=false;{const R_=NET.rel||[];NET.rel=[];clearInterval(NET.knock);setTimeout(()=>{if(p)p.destroy();for(const q of R_)q.close()},200)}if(m)tab='crew';if(was_&&state!=='menu')menu();else if(state==='menu'){if(!busy)reset();ui()}}
+/* ---------- the backup path ----------
+   Host and guests also meet on public relays. A guest uses the first relay that answers if no direct connection opens within 3.5 seconds. */
+const room_=code=>'lrregatta/4/'+code;
+function viaRelay(r,out){const L={},pend=new Map();let n=0,tm=0;const c={relay:true,open:true,closed:false,on(e,f){L[e]=f},fire(e,m){if(!c.closed&&L[e])L[e](m)},now(m){if(!c.closed)r.send(out,m)},close(){c.closed=true;c.open=false;clearTimeout(tm)},
+    /* boat positions are gathered up and sent about eleven times a second; everything else goes at once */
+    send(m){if(m.t!=='s')return c.now(m);if(m.n!==n){n=m.n;pend.clear()}for(const b of m.S)pend.set(b[0],b);if(!tm)tm=setTimeout(()=>{tm=0;if(pend.size)c.now({t:'s',n,S:[...pend.values()]});pend.clear()},90)}};return c}
+const dropRelays=()=>{for(const q of NET.rel||[])q.close();NET.rel=[];clearInterval(NET.knock)};
+function hostRelays(){dropRelays();const base=room_(NET.code);NET.rel=RELAYS.map(u=>{const q=new Relay(u),V=new Map();q.on(base+'/up/+',(m,topic)=>{if(!m||!NET.host)return;const id=topic.split('/').pop();let c=V.get(id);if(m.t==='knock'){if(!c||c.closed){if(V.size>60)V.clear();c=viaRelay(q,base+'/dn/'+id);c.peer=id;V.set(id,c);greet(c)}c.now({t:'here'})}else if(c)c.fire('data',m)});return q})}
+function guestRelays(){dropRelays();const base=room_(NET.want),t0=performance.now(),id=UID+Math.random().toString(36).slice(2,8);NET.rel=RELAYS.map(u=>{const q=new Relay(u),c=viaRelay(q,base+'/up/'+id);q.guest=c;q.on(base+'/dn/'+id,m=>{if(!m)return;if(m.t==='here'){if(!NET.here){NET.here=q}}else if(NET.conns[0]===c)c.fire('data',m)});return q});NET.here=null;
+  const step=()=>{if(!NET.want||NET.conns[0]&&NET.conns[0].open){if(NET.conns[0]&&!NET.conns[0].relay)dropRelays();else clearInterval(NET.knock);return}const h=NET.here;if(h&&performance.now()-t0>3500){const old=NET.conns[0];NET.conns=[h.guest];if(old)old.close();clearInterval(NET.knock);for(const q of NET.rel)if(q!==h)q.close();NET.rel=[h];h.guest.on('data',m=>{h.guest.last=performance.now();fromHost(m)});joined(h.guest)}else for(const q of NET.rel)if(q.up&&!h)q.guest.now({t:'knock'})};NET.knock=setInterval(step,700)}
+/* a connection to the host is open, by either path */
+function joined(c){clearTimeout(NET.retry);NET.via=c.relay?'relay':'direct';c.last=performance.now();NET.rtt=1e9;c.send({t:'hi',v:NETV,u:UID,n:NET.n,d:pick.ds[0],b:pick.bs[0]});beat();for(let i=0;i<5;i++)setTimeout(ping,i*150)}
+/* host: listen to a new connection, by either path */
+function greet(c){c.last=performance.now();c.on('data',m=>{c.last=performance.now();fromGuest(c,m)});c.on('close',()=>lost(c));c.on('error',()=>lost(c))}
 /* sign back in with the meeting service under the same name */
 function signIn(p,wait){setTimeout(()=>{if(mineP(p)&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch(e){}},wait)}
-async function openRoom(tries=0){audio();NET.busy=true;NET.want='';say_('Opening a room');try{await getLib()}catch(e){return shut(NOSERV)}if(!NET.busy)return;
-  const code=Array.from({length:4},()=>ABC[Math.random()*ABC.length|0]).join(''),p=NET.peer=new Peer('lrregatta-'+code,opts());setTimeout(()=>{if(mineP(p)&&!NET.on)shut(NOSERV)},20000);
-  p.on('open',()=>{if(!mineP(p)||NET.on)return;Object.assign(NET,{on:true,host:true,busy:false,code,me:0,msg:'',R:[{id:'host',d:pick.ds[0],b:pick.bs[0]}]});awake();beat();if(!busy)reset();ui()});
-  p.on('error',e=>{if(!mineP(p)||NET.on)return;if(e.type==='unavailable-id'&&tries<4){p.destroy();openRoom(tries+1)}else shut(WHY[e.type]&&e.type!=='peer-unavailable'?WHY[e.type]:NOSERV)}); // once the room is open, only new players need the service, and signIn keeps trying
-  p.on('disconnected',()=>signIn(p,2000));
-  p.on('connection',c=>{c.last=performance.now();c.on('data',m=>{c.last=performance.now();fromGuest(c,m)});c.on('close',()=>lost(c));c.on('error',()=>lost(c))})}
+async function openRoom(tries=0){audio();NET.busy=true;NET.want='';say_('Opening a room');let lib=true;try{await getLib()}catch(e){lib=false}if(!NET.busy)return;
+  const code=Array.from({length:4},()=>ABC[Math.random()*ABC.length|0]).join(''),p=NET.peer=lib?new Peer('lrregatta-'+code,opts()):{destroyed:true,destroy(){}};
+  const ready=()=>{if(!mineP(p)||NET.on)return;Object.assign(NET,{on:true,host:true,busy:false,code,me:0,msg:'',R:[{id:'host',d:pick.ds[0],b:pick.bs[0]}]});if(!NET.rel||!NET.rel.length)hostRelays();awake();beat();if(!busy)reset();ui()};
+  /* without the meeting service the room can still open on a relay alone */
+  const alone=()=>{if(!mineP(p)||NET.on||NET.solo===code)return;NET.solo=code;NET.code=code;hostRelays();const t0=performance.now(),id=setInterval(()=>{if(!mineP(p)||NET.on)return clearInterval(id);if(NET.rel.some(q=>q.up)){clearInterval(id);ready()}else if(performance.now()-t0>12000){clearInterval(id);shut(NOSERV)}},300)};
+  setTimeout(alone,9000);if(!lib)return alone();
+  p.on('open',ready);
+  p.on('error',e=>{if(!mineP(p)||NET.on)return;if(e.type==='unavailable-id'&&tries<4){p.destroy();openRoom(tries+1)}else alone()}); // once the room is open, only new players need the service, and signIn keeps trying
+  p.on('disconnected',()=>signIn(p,2000));p.on('connection',greet)}
 /* a guest looks for the room until `until`, then gives up */
-async function joinRoom(code){code=code.toUpperCase().replace(/[^A-Z]/g,'');if(code.length!==4)return say_('Type the four letters of the room code.');audio();Object.assign(NET,{busy:true,want:code,code,until:performance.now()+50000,why:NOSERV});say_('Looking for room '+code+'. The host needs the game open on screen.');try{await getLib()}catch(e){return shut(NOSERV)}if(NET.want===code)seek()}
-function seek(){clearTimeout(NET.retry);if(!NET.want||NET.host)return;const now=performance.now();if(now>NET.until)return shut(NET.on?'Lost the connection to the host.':NET.why);
+async function joinRoom(code){code=code.toUpperCase().replace(/[^A-Z]/g,'');if(code.length!==4)return say_('Type the four letters of the room code.');audio();Object.assign(NET,{busy:true,want:code,code,until:performance.now()+50000,why:NOSERV});say_('Looking for room '+code+'. The host needs the game open on screen.');guestRelays();try{await getLib()}catch(e){}if(NET.want===code)seek()}
+function seek(){clearTimeout(NET.retry);if(!NET.want||NET.host||NET.conns[0]&&NET.conns[0].open)return;const now=performance.now();if(now>NET.until)return shut(NET.on?'Lost the connection to the host.':NET.why);
   let p=NET.peer;const again=ms=>{clearTimeout(NET.retry);NET.retry=setTimeout(seek,ms)};
+  if(!window.Peer)return again(2000);
   if(!p||p.destroyed){p=NET.peer=new Peer(opts());p.on('open',()=>{if(mineP(p))seek()});p.on('disconnected',()=>signIn(p,1500));
     p.on('error',e=>{if(!mineP(p)||!NET.want)return;if(e.type==='browser-incompatible')return shut(WHY[e.type]);if(e.type==='peer-unavailable'){NET.why=WHY[e.type];again(2500)}});return again(8000)}
   if(!p.open){signIn(p,0);return again(3000)}
-  const c=p.connect('lrregatta-'+NET.want,{reliable:true,serialization:'json'});if(!c)return again(2500);if(NET.conns[0]&&NET.conns[0]!==c)NET.conns[0].close();NET.conns=[c];again(9000);const mine=()=>mineP(p)&&NET.conns[0]===c;
-  c.on('open',()=>{if(!mine())return c.close();clearTimeout(NET.retry);c.last=performance.now();NET.rtt=1e9;c.send({t:'hi',v:NETV,u:UID,n:NET.n,d:pick.ds[0],b:pick.bs[0]});beat();for(let i=0;i<5;i++)setTimeout(ping,i*150)});
+  const c=p.connect('lrregatta-'+NET.want,{reliable:true,serialization:'json'});if(!c)return again(2500);if(NET.conns[0]&&NET.conns[0]!==c)NET.conns[0].close();NET.conns=[c];again(12000);const mine=()=>mineP(p)&&NET.conns[0]===c;
+  c.on('open',()=>{if(!mine())return c.close();joined(c)});
   c.on('data',m=>{c.last=performance.now();if(mine())fromHost(m)});c.on('close',()=>{if(mine())adrift()});c.on('error',()=>{if(mine())adrift()});if(NET.why!==NOSERV||NET.on)return;NET.why=BLOCK}
 /* the connection went quiet: look for the same room again */
-function adrift(){if(!NET.want||NET.adrift>performance.now()-1500)return;NET.adrift=performance.now();const c=NET.conns[0];NET.conns=[];if(c)c.close();if(NET.on){NET.until=performance.now()+45000;if(state==='menu')say_('Reconnecting to the host');else each(()=>note('Reconnecting'))}clearTimeout(NET.retry);NET.retry=setTimeout(seek,600)}
+function adrift(){if(!NET.want||NET.adrift>performance.now()-1500)return;NET.adrift=performance.now();const c=NET.conns[0];NET.conns=[];if(c)c.close();if(NET.on){NET.until=performance.now()+45000;if(state==='menu')say_('Reconnecting to the host');else each(()=>note('Reconnecting'))}guestRelays();clearTimeout(NET.retry);NET.retry=setTimeout(seek,600)}
 const ping=()=>{if(!NET.host)toHost({t:'ping',a:performance.now()})};
 function beat(){clearInterval(NET.beat);NET.beat=setInterval(()=>{const t=performance.now(),c=NET.conns[0];if(NET.host){toAll({t:'alive'});for(const c of[...NET.conns])if(t-c.last>12000)lost(c)}else{ping();if(c&&c.last&&t-c.last>8000)adrift()}},2000)}
 /* host: a player's connection ended. They have a little time to come back before they are taken off the list */
@@ -45,7 +63,7 @@ function leave(u){clearTimeout(away[u]);delete away[u];if(!NET.host)return;NET.R
 function gone(i){const b=boats[i];if(!b||!b.player)return;each(()=>note(name(b)+' left the race'));b.active=b.player=false;b.mesh.visible=b.wake.m.visible=b.shade.visible=false;if(b.waveM){scene.remove(b.waveM);b.waveM=null}}
 /* back from another app: reconnect at once, and keep the screen from going to sleep */
 let lockW=null;async function awake(){try{if(!lockW||lockW.released)lockW=await navigator.wakeLock.request('screen')}catch(e){}}
-let hidAt=0;const comeBack=()=>{if(document.hidden){hidAt=performance.now();return}if(!NET.peer)return;awake();const p=NET.peer,long=performance.now()-hidAt>1500;if(NET.host){if(long&&!p.destroyed){for(const c of NET.conns)c.last=performance.now();if(!p.disconnected)p.disconnect();signIn(p,50)}}else if(NET.want){NET.until=performance.now()+45000;const c=NET.conns[0];if(!NET.on||!c||!c.open||long&&performance.now()-c.last>4000){NET.adrift=0;if(NET.on)adrift();else seek()}}};
+let hidAt=0;const comeBack=()=>{if(document.hidden){hidAt=performance.now();return}if(!NET.peer&&!NET.want)return;awake();const p=NET.peer||{destroyed:true},long=performance.now()-hidAt>1500;if(NET.host){if(long){for(const c of NET.conns)c.last=performance.now();for(const q of NET.rel||[])if(!q.dead){q.wait=200;q.redial()}if(!p.destroyed){if(!p.disconnected)p.disconnect();signIn(p,50)}}}else if(NET.want){NET.until=performance.now()+45000;const c=NET.conns[0];if(!NET.on||!c||!c.open||long&&performance.now()-c.last>4000){NET.adrift=0;if(NET.on)adrift();else{guestRelays();seek()}}}};
 document.addEventListener('visibilitychange',comeBack);addEventListener('pageshow',e=>{if(e.persisted)comeBack()});
 
 /* ---------- the room before a race ---------- */
@@ -117,10 +135,10 @@ function netPause(){if(!$('over').hidden){$('over').hidden=true;return}card('<h2
 
 /* ---------- the room panel in the menu ---------- */
 function roomUI(){const far=NET.mode===1||NET.on||NET.busy;$('room').hidden=!far;$('where').innerHTML=['This device','Different devices'].map((t,i)=>`<button data-i="${i}" aria-pressed="${far===!!i}">${t}</button>`).join('');$('p-race').classList.toggle('guest',NET.guest());$('ghost').hidden=!NET.guest();if(!far)return;
-  const e=$('room'),key=[NET.on,NET.busy,NET.code,NET.msg,NET.me,JSON.stringify(NET.R),Object.keys(away).join()].join('|');if(e.key===key)return;e.key=key;const typed=e.querySelector('input'),had=typed?typed.value:NET.link||'',msg=NET.msg?`<p class="fine" role="status">${NET.msg}</p>`:'';
+  const e=$('room'),key=[NET.on,NET.busy,NET.code,NET.msg,NET.me,JSON.stringify(NET.R),Object.keys(away).join(),NET.via].join('|');if(e.key===key)return;e.key=key;const typed=e.querySelector('input'),had=typed?typed.value:NET.link||'',msg=NET.msg?`<p class="fine" role="status">${NET.msg}</p>`:'';
   if(!NET.ok){e.innerHTML='<p class="fine">Racing from different devices works in the web version of this game: <a href="https://mrandersenkm-crypto.github.io/lake-roosevelt-regatta/" target="_blank" rel="noopener">mrandersenkm-crypto.github.io/lake-roosevelt-regatta</a></p>';return}
   if(!NET.on){e.innerHTML=NET.busy?msg+'<button data-a="cancel">Cancel</button>':`${msg}<div class="two2"><button data-a="open" class="big2">Start a room</button><form><input aria-label="Room code" placeholder="Code" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><button class="big2">Join</button></form></div>${msg?'':'<p class="fine">One person starts a room and shares the code. Up to six can race, each on their own computer, tablet or phone.</p>'}`;const i=e.querySelector('input');if(i)i.value=had;return}
-  e.innerHTML=`<div class="code"><span>Room <b>${NET.code}</b></span><button data-a="copy">${touch&&navigator.share?'Send link':'Copy link'}</button><button data-a="leave">Leave</button></div><ul>${NET.R.map((r,i)=>`<li style="--pc:${PAINT[i][0]}"><img alt="" src="${FACES[r.d]}">${CHARS[r.d].name}${i===NET.me?' (you)':r.x||away[r.id]?' (reconnecting)':i?'':' (host)'}</li>`).join('')}</ul>${msg||(NET.host&&NET.R.length<2?'<p class="fine">Waiting for others. They open the link, or type the code under Different devices. Keep this page on screen while they join.</p>':'')}`}
+  e.innerHTML=`<div class="code"><span>Room <b>${NET.code}</b></span><button data-a="copy">${touch&&navigator.share?'Send link':'Copy link'}</button><button data-a="leave">Leave</button></div><ul>${NET.R.map((r,i)=>`<li style="--pc:${PAINT[i][0]}"><img alt="" src="${FACES[r.d]}">${CHARS[r.d].name}${i===NET.me?' (you)':r.x||away[r.id]?' (reconnecting)':i?'':' (host)'}</li>`).join('')}</ul>${msg||(NET.host&&NET.R.length<2?'<p class="fine">Waiting for others. They open the link, or type the code under Different devices. Keep this page on screen while they join.</p>':NET.via==='relay'&&!NET.host?'<p class="fine">Connected through a relay.</p>':'')}`}
 $('room').addEventListener('submit',e=>{e.preventDefault();joinRoom(e.target.querySelector('input').value)});
 $('room').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='open')openRoom();else if(a==='cancel'||a==='leave')shut('');else{const u=location.origin+location.pathname+'?room='+NET.code;if(touch&&navigator.share){navigator.share({title:'Lake Roosevelt Regatta',text:'Join my boat race. Room '+NET.code,url:u}).catch(()=>{});return}(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>b.textContent='Copied',()=>{b.textContent='Copy link';say_('Share this link: '+u)})}});
 $('where').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;NET.mode=+b.dataset.i;if(!NET.mode&&(NET.on||NET.busy))shut('');sel=0;if(!busy)reset();ui()});
