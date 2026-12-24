@@ -11,12 +11,11 @@ const VEST='#f0701e';
 function vestOn(c){const g=new THREE.Group(),[BW,BD]=c.build,s=mold((x,y,z)=>{const k=y>0?1-.1*y*y:1+.06*(-y);return[x*(BW+.045)*k,clamp(y,-.72,.66)*.52,z*(BD+.06)*k]});part(g,s,VEST,0,.5,0);
   for(const y of[.36,.6])part(g,new THREE.TorusGeometry(1,.035,6,30),'#23292c',0,y,0,BW*.97+.05,BD*.97+.07,1).rotation.x=Math.PI/2;part(g,rbox(.05,.5,.03,.01),'#23292c',0,.48,-(BD+.075));return g}
 function crewman(i){const g=MEN[i+'r']||(MEN[i+'r']=buildChar(CHARS[i],true));if(g.parent)g.parent.remove(g);const w=g.userData.wheel;if(w){g.remove(w.parent);g.userData.wheel=null}g.rotation.set(0,0,0);return g}
-/* where four passengers sit in the jet sled: x, y, z */
-const SEATS=[[.5,1.02,.36],[-.62,.9,2.46],[0,.9,2.46],[.62,.9,2.46]];
-let COP=null,OFF=null,PEN=null,LAMPS=[];
-function copBoat(){if(COP)return COP;const g=COP=buildBoat('jet','#f2f3f1','#1d3f8a','#1d3f8a',8);const bar=new THREE.Group();bar.position.set(0,3.72,1.4);g.add(bar);bar.add(new THREE.Mesh(rbox(1.7,.1,.4,.04),dark()));
-  for(const k of[-1,1]){const m=new THREE.MeshBasicMaterial({color:k<0?'#ff2a1c':'#2f6bff',fog:false}),l=new THREE.Mesh(rbox(.72,.26,.34,.08),m);l.position.set(k*.44,.17,0);bar.add(l);LAMPS.push({m,on:col(k<0?'#ff3a26':'#4f86ff'),off:col(k<0?'#5c1712':'#152a5e')})}
-  OFF=buildChar(OFFICER,true);OFF.position.set(-.5,1.02,.36);OFF.scale.setScalar(.98);g.add(OFF);PEN=new THREE.Group();PEN.add(bx(.34,.44,.03,'#d8c9a0'),bx(.28,.34,.02,'#fffdf4',0,-.01,.025));PEN.position.set(0,.62,-.55);PEN.rotation.x=-.9;OFF.add(PEN);return g}
+/* where four passengers sit, for each boat with room for five: x, y, z, and 1 for facing back */
+const SEATS={2:[[.5,1.02,.36],[-.62,.9,2.46],[0,.9,2.46],[.62,.9,2.46]],3:[[-.6,.86,.36],[-.6,.86,1.36,1],[0,.88,2.62],[.6,.86,1.36,1]]},missionBoat=()=>SEATS[pick.bs[0]]?pick.bs[0]:3;
+let COP=null,OFF=null,PEN=null;
+function copBoat(){if(COP)return COP;const g=COP=buildBoat('police','#1d3f8a','#fff','#fff',8);
+  OFF=buildChar(OFFICER,true);OFF.position.set(-.5,1.1,.24);OFF.scale.setScalar(.98);g.add(OFF);PEN=new THREE.Group();PEN.add(bx(.34,.44,.03,'#d8c9a0'),bx(.28,.34,.02,'#fffdf4',0,-.01,.025));PEN.position.set(0,.62,-.55);PEN.rotation.x=-.9;OFF.add(PEN);return g}
 /* life jackets in the water */
 const floatG=(()=>{const g=new THREE.Group();for(const k of[-1,1]){const m=new THREE.Mesh(rbox(.72,.42,1.7,.18),lam(VEST));m.position.x=k*.45;g.add(m);g.add(bx(.74,.1,.16,'#f4f0d8',k*.45,.2,-.3))}g.add(new THREE.Mesh(rbox(1.5,.4,.5,.18).translate(0,0,.85),lam(VEST)));for(const z of[-.45,.2])g.add(bx(1.7,.08,.1,'#23292c',0,.2,z));g.scale.setScalar(1.7);return g})();
 const FLOAT=[0,1].map(()=>{const g=new THREE.Group(),l=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,46,10,1,true),new THREE.MeshBasicMaterial({color:'#ff9a3c',transparent:true,opacity:.34,side:THREE.DoubleSide,depthWrite:false,fog:false}));l.position.y=23;g.add(floatG.clone(),l);g.visible=false;scene.add(g);return g});
@@ -53,7 +52,7 @@ function clearMission(){/* take off every life jacket and let the passengers out
 function setMission(){const d=pick.ds[0],r=rng(run*17+3),pool=CHARS.map((_,i)=>[r(),i]).filter(e=>e[1]!==d).sort((a,b)=>a[0]-b[0]).slice(0,4).map(e=>e[1]);
   const c=boats[1];c.driver=null;c.fit(2);if(c.body)c.mesh.remove(c.body);c.body=copBoat();c.mesh.add(c.body);c.t={...BOATS[2],top:50.5,acc:21,turn:1.3,grip:2.6};c.human=c.player=c.remote=c.auto=false;c.active=true;c.mesh.visible=c.wake.m.visible=true;c.cop=true;c.jam=c.back_=0;c.lane=0;
   const s=15*STEP;you.put(s,20);you.track(true);c.put(s,0);const q=8.2;c.x=you.x-you.fz*q;c.z=you.z+you.fx*q;c.h=you.h;c.track(true);you.snap=true;you.boost=.55;
-  const crew=pool.map((i,k)=>{const g=crewman(i),S=SEATS[k];g.position.set(...S);g.scale.setScalar(.94*(CHARS[i].size||1));you.body.add(g);return{i,g}});
+  const crew=pool.map((i,k)=>{const g=crewman(i),S=SEATS[missionBoat()][k];g.position.set(S[0],S[1],S[2]);g.rotation.y=S[3]?Math.PI:0;g.scale.setScalar(.94*(CHARS[i].size||1));you.body.add(g);return{i,g}});
   const all=[{i:d,g:you.man},...crew],bare=[1+(r()*2|0),3+(r()*2|0)],vests=all.map((p,k)=>{const v=vestOn(CHARS[p.i]);p.g.userData.body.add(v);v.visible=!bare.includes(k);return v});
   const pairs=DRIFT.flatMap((a,i)=>DRIFT.slice(i+1).filter(b=>Math.hypot(a[0]-b[0],a[1]-b[1])>900).map(b=>[a,b])),J=pairs[r()*pairs.length|0].map(([x,z])=>({x,z,got:false}));
   navGrid();M={run,phase:'talk',t:0,step:0,watch:true,fled:0,alert:0,hid:0,held:0,seen:true,lost:0,look:0,known:null,path:null,think:0,crew,all,bare,vests,J,cam:true,late:false,who:CHARS[pool[bare[0]-1]].name,end:''};
@@ -107,9 +106,8 @@ function chase(b,dt,t){const stay=()=>b.step(dt,0,0,false,t);if(!M)return stay()
 function pushOff(){const p=(()=>{for(let r=6;r<200;r+=5)for(let i=0;i<16;i++){const a=i/16*6.283,x=you.x+Math.cos(a)*r,z=you.z+Math.sin(a)*r;if(sd(x,z)<-9&&!solids.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+5))return{x,z}}return{x:you.x,z:you.z}})();Object.assign(you,{x:p.x,z:p.z,vx:0,vz:0,vy:0,air:false,spin:0,stuck:0,pin:0,touch:0});let bh=you.h,bd=1;for(let i=0;i<16;i++){const h=i/16*6.283;let q=0;while(q<90&&sd(p.x-Math.sin(h)*q,p.z-Math.cos(h)*q)<-6)q+=6;if(q>bd){bd=q;bh=h}}you.h=bh;you.wake.clear();note('Off the shore')}
 
 /* ---------- drawn each frame ---------- */
-function drawMission(dt){if(!M)return;const c=boats[1],go=M.phase==='chase';
-  /* a slow change from red to blue, never a rapid flash; steady for anyone whose device asks for less motion */
-  const f=still?.5:.5+.5*Math.sin(T*5.2);LAMPS.forEach((l,i)=>l.m.color.copy(l.off).lerp(l.on,go||M.phase==='run'||!M.fled?(i?f:1-f):.2));
+/* police lamps: a slow change from red to blue, never a rapid flash; steady for anyone whose device asks for less motion */
+function drawMission(dt){{const f=still?.5:.5+.5*Math.sin(T*5.2);LAMP.forEach((l,i)=>l.m.color.copy(l.off).lerp(l.on,i?f:1-f))}if(!M)return;const c=boats[1],go=M.phase==='chase';
   M.crew.forEach((p,i)=>{poseChar(p.g,{st:you.st,air:you.air,airT:you.airT,vx:you.vx,vz:you.vz,done:M.end==='away'||M.end==='warning',cheer:M.end==='away'||M.end==='warning'},dt);const U=p.g.userData;if(U.pose.up<.3)for(const a of U.arms){a.rotation.x=.5+.06*Math.sin(T*1.7+i);a.rotation.z=a.userData.k*.1}});
   poseChar(OFF,{st:M.alert?c.st:0},dt);const w=M.fled?0:M.watch||M.phase==='talk'?1.35:-.9;OFF.rotation.y+=(w-OFF.rotation.y)*Math.min(1,dt*4);PEN.visible=!M.alert;if(!M.alert&&!M.watch)for(const a of OFF.userData.arms)a.rotation.x=1.05+(a.userData.k>0?.07*Math.sin(T*11):0);
   M.J.forEach((j,i)=>{const g=FLOAT[i];g.visible=!j.got&&nearH(j.x,j.z,2600);if(g.visible){/* half under water, lying along the slope of the surface */const w=(x,z)=>wave(j.x+x,j.z+z,T),e=1.3,sx=(w(e,0)-w(-e,0))/(2*e),sz=(w(0,e)-w(0,-e))/(2*e);g.position.set(j.x,(w(e,0)+w(-e,0)+w(0,e)+w(0,-e))/4-.14,j.z);const f=g.children[0];f.quaternion.setFromUnitVectors(UP,skV.set(-sx,1,-sz).normalize());f.rotateY(T*.12+i);f.rotateX(Math.sin(T*1.4+i)*.04);const d=Math.hypot(j.x-you.x,j.z-you.z);g.children[1].material.opacity=.34*clamp((d-14)/50)}});

@@ -37,7 +37,7 @@ function hull(K,S,o){const at=curve(S),z0=S[0][0],z1=S[S.length-1][0],zs=[...new
   K.both(k=>{K.add(surf(zs,steps(0,1,3),(z,v)=>{const s=at(z);return[k*s[2]*v,lerp(s[1],s[3],v)-Math.sin(v*Math.PI)*.03,z]},[0,-1,0]),o.bottom);
     K.add(surf(zs,steps(0,1,5),(z,v)=>{const p=side(z,v);return[k*p[0],p[1],z]},[k,0,0],(p,z,v)=>{const t=(z-z0)/(z1-z0);return[k>0?1-t:t,(k>0?.5:0)+.004+v*.492]}),o.side);
     const strip=(a,b,n,m)=>K.add(surf(zs,steps(a,b,n),(z,v)=>{const c=cut(z),x=lerp(c,at(z)[4],v);return[k*x,deck(z,x),z]},[0,1,0],p=>[p[0]/1.92,p[2]/4]),m);if(o.edge){strip(0,.86,4,o.deck);strip(.86,1,2,o.edge)}else strip(0,1,6,o.deck);
-    for(const h of o.holes){const P=h.pts();K.add(surf(P,[0,1],(p,v)=>[k*p[1],lerp(deck(p[0],p[1]),h.floor,v),p[0]],[-k,0,0]),o.liner);K.add(surf(P,[0,1],(p,v)=>[k*p[1]*v,h.floor,p[0]],[0,1,0],p=>[p[0]/1.92,p[2]/4]),o.floor)}
+    for(const h of o.holes){const P=h.pts(),low=p=>{if(!h.tuck)return p[1];const q=at(p[0]),y=h.floor,x=y>q[3]?lerp(q[2],q[4],(y-q[3])/(q[5]-q[3])):q[2]*clamp((y-q[1])/(q[3]-q[1]));return Math.min(p[1],Math.max(0,x-.09))};/* tuck: the lining slopes in where the hull narrows */K.add(surf(P,[0,1],(p,v)=>[k*lerp(p[1],low(p),v),lerp(deck(p[0],p[1]),h.floor,v),p[0]],[-k,0,0]),o.liner);K.add(surf(P,[0,1],(p,v)=>[k*low(p)*v,h.floor,p[0]],[0,1,0],p=>[p[0]/1.92,p[2]/4]),o.floor)}
     if(o.rail)K.add(pipe(steps(z0,z1,22).map(z=>[k*(at(z)[4]+.015),at(z)[5]-.03,z]),o.rail[1]),o.rail[0]);if(o.chineRail)K.add(pipe(steps(z0+1.7,z1,18).map(z=>[k*(at(z)[2]+.02),at(z)[3],z]),.035),o.chineRail)});
   for(const[z,d]of o.blunt?[[z1,1],[z0,-1]]:[[z1,1]]){const p=[...steps(0,1,4).map(v=>[at(z)[2]*v,lerp(at(z)[1],at(z)[3],v)]),...steps(0,1,5).slice(1).map(v=>side(z,v)),...steps(1,0,5).slice(1).map(v=>[at(z)[4]*v,deck(z,at(z)[4]*v)])];K.both(k=>K.add(surf(p,[0,1],(q,v)=>[k*q[0]*(1-v),lerp(q[1],(at(z)[1]+at(z)[5])/2,v),z],[0,0,d],p=>[.5+p[0]/3,(p[1]+.45)/1.75]),d>0?o.transom:o.blunt))}
   for(const h of o.holes)if(h.trim){const P=h.pts(20),L=[...P.map(p=>[p[1],p[0]]),...P.slice(1,-1).reverse().map(p=>[-p[1],p[0]])].map(([x,z])=>[x,deck(z,Math.abs(x))+.015,z]);K.add(pipe(L,h.trim[1],true,64),h.trim[0])}
@@ -59,6 +59,7 @@ const planks=()=>{const t=wood();t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
 const bench=(K,m,x,y,z,w,h,d,n,rx=0)=>{const s=w/n;for(let i=0;i<n;i++)K.add(rbox(s*1.03,h,d,.055),m,x-w/2+s*(i+.5),y,z,rx)};
 
 function buildBoat(id,c1,c2,_,num){const K=kit(),bright=c=>'#'+col(c).lerp(col('#fff'),.06).getHexString(),C1=bright(c1),paint=gloss('p'+c1,{color:C1}),trim=gloss('t'+c2,{color:c2}),seat=matte('s'+c2,{color:c2,shininess:30}),ch=chrome(),dk=dark(),gl=glassM(),cyl=(a,b,h,n=14)=>new THREE.CylinderGeometry(a,b,h,n);
+  if(MORE[id]){MORE[id](K,c1,num);return K.done()}
   if(id==='runabout'){
     const oak=gloss('oak',{map:planks()},.02,.3),board=gloss('board',{color:'#6b2a10'},.03,.35);
     const H=hull(K,[[-4.8,.95,.02,1.04,.05,1.46],[-4.35,.38,.24,.7,.5,1.44],[-3.2,-.14,.78,.32,1.14,1.37],[-1.3,-.4,1.15,.04,1.46,1.26],[1,-.42,1.24,-.03,1.48,1.15],[3,-.38,1.16,0,1.3,1.07],[4.4,-.34,1.03,.03,1.0,1.01]],

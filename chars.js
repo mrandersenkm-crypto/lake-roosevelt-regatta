@@ -147,7 +147,7 @@ function poseChar(g,b,dt){const U=g.userData,p=U.pose,k=Math.min(1,dt*9),hurt=(b
   if(U.hang){const f=clamp((b.vx?Math.hypot(b.vx,b.vz):0)/70);U.hang.rotation.x=-f*.2-f*.05*Math.sin(p.t*11)-(up*.08);U.hang.rotation.z=p.lean*.12}
   if(U.wheel)U.wheel.rotation.z=p.lean*1.3}
 /* where each boat seats its driver: x, y, z, scale */
-const MEN={},SEAT={runabout:[-.44,.96,.34,1.0],hydro:[0,.66,-.5,1.0],jet:[-.5,1.02,.36,.98]};
+const MEN={},SEAT={runabout:[-.44,.96,.34,1.0],hydro:[0,.66,-.5,1.0],jet:[-.5,1.02,.36,.98],skiff:[.6,.86,.36,.97],police:[-.5,1.1,.24,.98],trawler:[0,1.78,-.66,.98]};
 {const fit0=Boat.prototype.fit;Boat.prototype.fit=function(type){fit0.call(this,type);this.man=null;const c=this.driver;if(c==null)return;
     const S=SEAT[this.t.id],key=c+(this.human?'':'r'),g=this.man=MEN[key]||(MEN[key]=buildChar(CHARS[c],!this.human));g.position.set(S[0],S[1],S[2]);g.scale.setScalar(S[3]*(CHARS[c].size||1));if(g.userData.wheel)g.remove(g.userData.wheel.parent);
     const w=new THREE.Group();w.add(new THREE.Mesh(new THREE.TorusGeometry(.24,.035,8,22),cm('#1d2224')),bx(.44,.04,.03,'#8d9496',0,0,0),bx(.04,.24,.03,'#8d9496',0,-.12,0));const h=new THREE.Group();h.add(w);h.position.set(0,.6,-.66);h.rotation.x=-.5;g.add(h);g.userData.wheel=w;this.body.add(g)};

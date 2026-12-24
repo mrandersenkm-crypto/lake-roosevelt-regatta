@@ -1,7 +1,7 @@
 /* Racing from different devices.
    One device hosts the room and passes messages between the others. Each device drives its own boat and decides what hits it;
    the host also drives the computer's boats. Everyone shares the host's clock, so waves, ferries and the start line up. */
-const NETV=5,RATE=1/14,ABC='ABCDEFGHJKLMNPRSTUVWXYZ';
+const NETV=6,RATE=1/14,ABC='ABCDEFGHJKLMNPRSTUVWXYZ';
 const NET=window.NET={on:false,host:false,code:'',me:0,R:[],n:0,seed:0,t0:0,hold:false,racing:false,msg:'',busy:false,conns:[],off:0,rtt:1e9,ids:[],mode:0,ok:/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname),
   now(){return performance.now()+(this.host?0:this.off)},guest(){return this.on&&!this.host}};
 const r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000,cfgNow=()=>({c:pick.c,m:pick.m,s:pick.s,v:pick.v,w:pick.w}),say_=m=>{NET.msg=m;if(state==='menu')ui()};

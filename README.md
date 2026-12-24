@@ -42,3 +42,7 @@ Land shape and ground color: USGS. Tree cover: Meta and World Resources Institut
 ## Missions
 
 Missions are for one player and live in `missions.js`. In the first, the police stop you outside Jones Bay with five people and three life jackets on board. Stay out of sight for ten seconds to escape, or find two life jackets in the water and stop so the officer can count them.
+
+## Boats
+
+The runabout, hydroplane and jet sled are built in `hulls.js`. The classic aluminum boat, police boat and fishing trawler are in `fleet.js`. Speeds and handling are in the `BOATS` table in `boats.js`.
