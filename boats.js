@@ -10,8 +10,9 @@ const BOATS=[
 /* how fast everything goes; set from the menu */
 let SPD=1.35;
 const phong=(c,sh=70,sp='#666')=>new THREE.MeshPhongMaterial({color:c,shininess:sh,specular:sp,side:THREE.DoubleSide});
-const PAINT=[['#d9381e','#f5ecd8','#f5ecd8'],['#1f5fa8','#f2c230','#f2c230'],['#2c7a4b','#f4f1e4','#e8e4d4'],['#efb21e','#1d2b30','#1d2b30'],['#6b3b8c','#e9e2f0','#d8c7ea'],['#f1efe6','#d8602a','#d8602a']];
-const NAMES=['You','Dot','Walt','June','Hank','Marge'];
+const PAINT=[['#d9381e','#f5ecd8','#f5ecd8'],['#1f5fa8','#f2c230','#f2c230'],['#2c7a4b','#f4f1e4','#e8e4d4'],['#efb21e','#1d2b30','#1d2b30'],['#6b3b8c','#e9e2f0','#d8c7ea'],['#f1efe6','#d8602a','#d8602a'],
+  /* four more for Jailbreak, which has up to ten boats */['#17918f','#f6ecd6','#f6ecd6'],['#d6568f','#fbeef4','#fbeef4'],['#7a4b2a','#f0c878','#f0c878'],['#86b830','#1f3420','#1f3420']];
+const NAMES=['You','Dot','Walt','June','Hank','Marge','Otis','Pearl','Gus','Fern'];
 
 /* ---------- wake ribbon ---------- */
 const WAKE=64;const wakeMat=new THREE.ShaderMaterial({uniforms:waterU,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,side:THREE.DoubleSide,
@@ -68,7 +69,7 @@ class Boat{
   /* pushing against something (ux,uz points into it): swing the bow along it, toward the course, so the boat slides off */
   fend(ux,uz,thr,dt){this.touch=1.5;if(!(thr>0)||this.fx*ux+this.fz*uz<-.12)return;const p=along(this.s+40);let tx=-uz,tz=ux;const k=(this.fx*tx+this.fz*tz)+(p.tx*tx+p.tz*tz)*1.2;if(k<0){tx=-tx;tz=-tz}
     let a=Math.atan2(-(tx-ux*.25),-(tz-uz*.25))-this.h;a=Math.atan2(Math.sin(a),Math.cos(a));this.h+=clamp(a,-2.2*dt,2.2*dt)}
-  draw(dt,near){this.mesh.position.set(this.x,this.y,this.z);this.mesh.rotation.set(this.pitch,this.h+(this.spinA||0),this.roll,'YXZ');const wy=wave(this.x,this.z,T),up=Math.max(0,this.y-wy);this.shade.position.set(this.x,wy+.14,this.z);this.shade.rotation.set(STORM?this.pitch*.8:0,this.h+(this.spinA||0),STORM?this.roll*.8:0,'YXZ');this.shade.visible=this.mesh.visible&&up<2.2;
+  draw(dt,near){if(!this.t)return;this.mesh.position.set(this.x,this.y,this.z);this.mesh.rotation.set(this.pitch,this.h+(this.spinA||0),this.roll,'YXZ');const wy=wave(this.x,this.z,T),up=Math.max(0,this.y-wy);this.shade.position.set(this.x,wy+.14,this.z);this.shade.rotation.set(STORM?this.pitch*.8:0,this.h+(this.spinA||0),STORM?this.roll*.8:0,'YXZ');this.shade.visible=this.mesh.visible&&up<2.2;
     this.body.position.y=this.air?-.1:-.34+.22*clamp(Math.abs(this.v)/16);if(!dt)return;const v=Math.max(0,this.v),b=this.t.len*.4;this.wake.add(this.x-this.fx*b*.2,this.z-this.fz*b*.2,this.h,v,dt,this.air);
     if(near&&!this.air&&v>9){const k=clamp(v/45),fx=this.fx,fz=this.fz,rx=-fz,rz=fx,hyd=this.t.id==='hydro',n=near>1?10:5;
       for(let i=0;i<n;i++){const s=i%2?1:-1,o=-1+rnd(1.5);puff(this.x+rx*s*1.4+fx*o,this.y-.1,this.z+rz*s*1.4+fz*o,this.vx*.45+rx*s*(4+5*k)+rnd(1),2+4.4*k*Math.random(),this.vz*.45+rz*s*(4+5*k)+rnd(1),(.18+.5*Math.random())*k+.1)}

@@ -1,7 +1,7 @@
 /* Missions: one player, the real lake, and something to get done.
    1. Not enough life jackets. The police have stopped you with five people and three life jackets on board. */
 const MISSIONS=[{name:'Not enough life jackets',c:0,note:'The police have stopped you outside Jones Bay with five people on board and three life jackets.'}];
-const mission=()=>pick.m===4&&!NET.on&&!NET.mode,roam=()=>pick.m===2||mission();
+const mission=()=>pick.m===4&&!NET.on&&!NET.mode,roam=()=>pick.m===2||pick.m===5||mission();
 const JACKETS=3,HIDE=10,HOLD=3,SHY=24; // jackets at the start, seconds out of sight to escape, seconds beside you to be caught, how far the police keep from shore
 let M=null;
 
@@ -14,7 +14,7 @@ function crewman(i){const g=MEN[i+'r']||(MEN[i+'r']=buildChar(CHARS[i],true));if
 /* where four passengers sit, for each boat with room for five: x, y, z, and 1 for facing back */
 const SEATS={2:[[.5,1.02,.36],[-.62,.9,2.46],[0,.9,2.46],[.62,.9,2.46]],3:[[-.6,.86,.36],[-.6,.86,1.36,1],[0,.88,2.62],[.6,.86,1.36,1]]},missionBoat=()=>SEATS[pick.bs[0]]?pick.bs[0]:3;
 let COP=null,OFF=null,PEN=null;
-function copBoat(){if(COP)return COP;const g=COP=buildBoat('police','#1d3f8a','#fff','#fff',8);
+function copBoat(){if(COP)return COP;const g=COP=buildBoat('police','#1d3f8a','#fff','#fff',99);
   OFF=buildChar(OFFICER,true);OFF.position.set(-.5,1.1,.24);OFF.scale.setScalar(.98);g.add(OFF);PEN=new THREE.Group();PEN.add(bx(.34,.44,.03,'#d8c9a0'),bx(.28,.34,.02,'#fffdf4',0,-.01,.025));PEN.position.set(0,.62,-.55);PEN.rotation.x=-.9;OFF.add(PEN);return g}
 /* life jackets in the water */
 const floatG=(()=>{const g=new THREE.Group();for(const k of[-1,1]){const m=new THREE.Mesh(rbox(.72,.42,1.7,.18),lam(VEST));m.position.x=k*.45;g.add(m);g.add(bx(.74,.1,.16,'#f4f0d8',k*.45,.2,-.3))}g.add(new THREE.Mesh(rbox(1.5,.4,.5,.18).translate(0,0,.85),lam(VEST)));for(const z of[-.45,.2])g.add(bx(1.7,.08,.1,'#23292c',0,.2,z));g.scale.setScalar(1.7);return g})();

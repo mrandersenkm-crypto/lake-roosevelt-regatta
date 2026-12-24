@@ -46,3 +46,7 @@ Missions are for one player and live in `missions.js`. In the first, the police 
 ## Boats
 
 The runabout, hydroplane and jet sled are built in `hulls.js`. The classic aluminum boat, police boat and fishing trawler are in `fleet.js`. Speeds and handling are in the `BOATS` table in `boats.js`.
+
+## Jailbreak
+
+Police against runners near Jones Bay, three to five on each side, up to ten people on different devices. The rules and the computer boats are in `jail.js`; the numbers that set the balance are in `RD` at the top. The host decides who is caught and freed and sends the state of the round to everyone five times a second.
