@@ -49,7 +49,7 @@ function sees(a,b){const l=Math.hypot(b.x-a.x,b.z-a.z);if(l>(STORM?520:1100))ret
 /* ---------- the mission ---------- */
 const talkE=$('talk');
 function say(who,text,ms=0){talkE.hidden=!text;if(!text)return;talkE.innerHTML='';const b=document.createElement('b');b.textContent=who;talkE.append(b,text);clearTimeout(talkE.tm);if(ms)talkE.tm=setTimeout(()=>talkE.hidden=true,ms)}
-function clearMission(){M=null;say('','');siren(0);for(const g of FLOAT)g.visible=false;$('meter').hidden=true;if(COP&&COP.parent)COP.parent.remove(COP)}
+function clearMission(){/* take off every life jacket and let the passengers out, so nothing is left behind for the next run or race */if(M){for(const v of M.vests)if(v.parent)v.parent.remove(v);for(const p of M.crew)if(p.g.parent)p.g.parent.remove(p.g)}M=null;say('','');siren(0);for(const g of FLOAT)g.visible=false;$('meter').hidden=true;if(COP&&COP.parent)COP.parent.remove(COP)}
 function setMission(){const d=pick.ds[0],r=rng(run*17+3),pool=CHARS.map((_,i)=>[r(),i]).filter(e=>e[1]!==d).sort((a,b)=>a[0]-b[0]).slice(0,4).map(e=>e[1]);
   const c=boats[1];c.driver=null;c.fit(2);if(c.body)c.mesh.remove(c.body);c.body=copBoat();c.mesh.add(c.body);c.t={...BOATS[2],top:50.5,acc:21,turn:1.3,grip:2.6};c.human=c.player=c.remote=c.auto=false;c.active=true;c.mesh.visible=c.wake.m.visible=true;c.cop=true;c.jam=c.back_=0;c.lane=0;
   const s=15*STEP;you.put(s,20);you.track(true);c.put(s,0);const q=8.2;c.x=you.x-you.fz*q;c.z=you.z+you.fx*q;c.h=you.h;c.track(true);you.snap=true;you.boost=.55;
@@ -112,7 +112,7 @@ function drawMission(dt){if(!M)return;const c=boats[1],go=M.phase==='chase';
   const f=still?.5:.5+.5*Math.sin(T*5.2);LAMPS.forEach((l,i)=>l.m.color.copy(l.off).lerp(l.on,go||M.phase==='run'||!M.fled?(i?f:1-f):.2));
   M.crew.forEach((p,i)=>{poseChar(p.g,{st:you.st,air:you.air,airT:you.airT,vx:you.vx,vz:you.vz,done:M.end==='away'||M.end==='warning',cheer:M.end==='away'||M.end==='warning'},dt);const U=p.g.userData;if(U.pose.up<.3)for(const a of U.arms){a.rotation.x=.5+.06*Math.sin(T*1.7+i);a.rotation.z=a.userData.k*.1}});
   poseChar(OFF,{st:M.alert?c.st:0},dt);const w=M.fled?0:M.watch||M.phase==='talk'?1.35:-.9;OFF.rotation.y+=(w-OFF.rotation.y)*Math.min(1,dt*4);PEN.visible=!M.alert;if(!M.alert&&!M.watch)for(const a of OFF.userData.arms)a.rotation.x=1.05+(a.userData.k>0?.07*Math.sin(T*11):0);
-  M.J.forEach((j,i)=>{const g=FLOAT[i];g.visible=!j.got&&nearH(j.x,j.z,2600);if(g.visible){g.position.set(j.x,wave(j.x,j.z,T)+.15,j.z);g.children[0].rotation.set(Math.sin(T*1.4+i)*.12,T*.3,Math.cos(T*1.1)*.12);const d=Math.hypot(j.x-you.x,j.z-you.z);g.children[1].material.opacity=.34*clamp((d-14)/50)}});
+  M.J.forEach((j,i)=>{const g=FLOAT[i];g.visible=!j.got&&nearH(j.x,j.z,2600);if(g.visible){/* half under water, lying along the slope of the surface */const w=(x,z)=>wave(j.x+x,j.z+z,T),e=1.3,sx=(w(e,0)-w(-e,0))/(2*e),sz=(w(0,e)-w(0,-e))/(2*e);g.position.set(j.x,(w(e,0)+w(-e,0)+w(0,e)+w(0,-e))/4-.14,j.z);const f=g.children[0];f.quaternion.setFromUnitVectors(UP,skV.set(-sx,1,-sz).normalize());f.rotateY(T*.12+i);f.rotateX(Math.sin(T*1.4+i)*.04);const d=Math.hypot(j.x-you.x,j.z-you.z);g.children[1].material.opacity=.34*clamp((d-14)/50)}});
   siren(go&&state==='race'?1/(1+(Math.hypot(c.x-you.x,c.z-you.z)/110)**2):0)}
 /* the opening view: both boats from the front */
 function missionCam(q){if(!M||!M.cam||camMode===2)return q;const b=you,fx=b.fx,fz=b.fz,rx=-fz,rz=fx,V=pane(0),k=V.w<V.h?2.5:1,s=Math.sin(M.t*.12)*1.2,F=9.6*k,Q=1.2+s;return[b.x+fx*F+rx*Q,3.5*Math.sqrt(k),b.z+fz*F+rz*Q,b.x+rx*4.1,2,b.z+rz*4.1]}
