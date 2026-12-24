@@ -38,3 +38,7 @@ There is nothing to build, but the page has to come from a web server. In this f
 ## Sources
 
 Land shape and ground color: USGS. Tree cover: Meta and World Resources Institute canopy height map. 3D drawing: three.js. Connections between devices: PeerJS (MIT license).
+
+## Missions
+
+Missions are for one player and live in `missions.js`. In the first, the police stop you outside Jones Bay with five people and three life jackets on board. Stay out of sight for ten seconds to escape, or find two life jackets in the water and stop so the officer can count them.

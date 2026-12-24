@@ -61,7 +61,7 @@ button[aria-pressed=true] small{color:#c9dcdc!important}
   <div class="panel" id="p-race" role="tabpanel" aria-labelledby="tab-race">
     <p class="fine" id="ghost" hidden>The host picks the race.</p>
     <div id="pick"><svg id="map" role="img" aria-label="Map of Lake Roosevelt with the chosen course in red"></svg><div id="courses"></div></div>
-    <div class="seg four" id="modes"></div>
+    <div class="seg" id="modes"></div>
     <div class="row"><h2>Weather</h2><div class="seg two" id="weather"></div></div>
     <details id="more"><summary>Options<span id="sum"></span></summary>
       <div class="row"><h2>Speed</h2><div class="seg" id="speeds"></div></div>
@@ -76,7 +76,7 @@ button[aria-pressed=true] small{color:#c9dcdc!important}
     <div class="row" id="prow"><h2>Players</h2><div class="seg four" id="players"></div></div>
     <div id="cards"></div>
     <div><h2 id="dhead">Driver</h2><div class="seg drv" id="drivers"></div></div>
-    <div><h2 id="bhead">Boat</h2><div id="boats"></div></div>
+    <div id="bsec"><h2 id="bhead">Boat</h2><div id="boats"></div></div>
     <p class="fine" id="help"></p>
     <div class="fine" id="pads" aria-label="Game controllers"></div>
   </div>
@@ -130,6 +130,12 @@ button[aria-pressed=true] small{color:#c9dcdc!important}
 .quad .mini{width:84px;height:84px;right:10px;top:10px;border-width:2px}.quad #tools button{font-size:15px;padding:6px 8px}.quad .p2 .mini{top:62px}.quad .toast{left:10px;bottom:10px;font-size:13px;line-height:1.3;max-width:46%;padding:6px 9px}.quad .toast b{font-size:18px}.quad .big{font-size:54px;top:14%}.quad .note{bottom:22%;font-size:20px}.quad .lockt{left:94px;top:52px;font-size:15px}
 .quad .item{left:10px;top:48px;width:76px;min-height:68px;padding:4px;font-size:14px;line-height:1;border-width:2px}.quad .item svg{width:38px;height:38px}
 #card p b{font-weight:600}
+#talk{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(520px,62vw);background:var(--paper);color:var(--ink);text-shadow:none;padding:12px 16px;border-radius:4px;font-size:19px;line-height:1.35}#talk b{display:block;font:800 20px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--red);margin-bottom:3px}
+#meter{position:absolute;left:50%;top:84px;transform:translateX(-50%);width:220px;text-align:center;font:700 21px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}#meter div{height:14px;border:2px solid #fff;border-radius:8px;background:#0007;overflow:hidden;margin-top:3px}#meter i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:#4fd184}#meter.bad i{background:#ff4a30}
+#modes{grid-template-columns:repeat(6,minmax(0,1fr))}#modes button{grid-column:span 2;padding-left:4px;padding-right:4px}#modes button:nth-child(4),#modes button:nth-child(5){grid-column:span 3}
+.guest #modes button:nth-child(4),#modes button:nth-child(4):last-child{grid-column:span 6}
+.coarse #talk{bottom:16px;font-size:17px;width:min(420px,48vw);padding:9px 13px}
+@media(max-width:620px){#talk,.coarse #talk{bottom:auto;top:176px;width:calc(100% - 36px);font-size:17px}#meter{top:128px;left:18px;transform:none;width:180px;text-align:left}}
 .many .panel{gap:6px}#menu.many .fine{font-size:13px;line-height:1.25}.many #cards img{width:46px;height:46px}.many .drv img{width:42px;height:42px}#menu.many .drv button{min-height:0}.many #boats small{display:none}.many #boats button{padding:6px 9px}
 .split .item{top:62px;width:92px;min-height:84px;padding:5px;font-size:16px}.split .item svg{width:46px;height:46px}
 </style>
@@ -141,22 +147,24 @@ button[aria-pressed=true] small{color:#c9dcdc!important}
   <button class="item" hidden aria-label="Throw your item"></button><div class="lockt"></div>
   <div class="lev" aria-label="Throttle"><i></i><span>Go</span><span>Back</span></div>
   <div class="toast" role="status"></div><div class="big num"></div><div class="note"></div></div>
+  <div id="meter" hidden><span></span><div><i></i></div></div><div id="talk" role="status" hidden></div>
   <div id="spare" hidden><canvas width="560" height="560"></canvas><ol></ol></div>
   <div id="touch"><button id="tl" aria-label="Steer left">Left</button><button id="tr" aria-label="Steer right">Right</button><button id="tb">Boost</button></div>
 </div>
 <div id="over" hidden><div id="card"></div></div>
 <div id="load"><b>Lake Roosevelt Regatta</b><span id="loadmsg">Loading the lake</span></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="geo.js?v=20261223d"></script>
-<script src="decode.js?v=20261223d"></script>
-<script src="world.js?v=20261223d"></script>
-<script src="hulls.js?v=20261223d"></script>
-<script src="boats.js?v=20261223d"></script>
-<script src="chars.js?v=20261223d"></script>
-<script src="game.js?v=20261223d"></script>
-<script src="items.js?v=20261223d"></script>
-<script src="air.js?v=20261223d"></script>
-<script src="storm.js?v=20261223d"></script>
-<script src="relay.js?v=20261223d"></script>
-<script src="net.js?v=20261223d"></script>
+<script src="geo.js?v=20261223e"></script>
+<script src="decode.js?v=20261223e"></script>
+<script src="world.js?v=20261223e"></script>
+<script src="hulls.js?v=20261223e"></script>
+<script src="boats.js?v=20261223e"></script>
+<script src="chars.js?v=20261223e"></script>
+<script src="game.js?v=20261223e"></script>
+<script src="items.js?v=20261223e"></script>
+<script src="air.js?v=20261223e"></script>
+<script src="storm.js?v=20261223e"></script>
+<script src="missions.js?v=20261223e"></script>
+<script src="relay.js?v=20261223e"></script>
+<script src="net.js?v=20261223e"></script>
 </body></html>

@@ -117,6 +117,7 @@ function buildChar(c0,lite){const c={nose:1,...c0,skin:skinM(c0.skin)},g=new THR
       part(t,LOWB,c.w2,0,.34,0,.035,.02,.035);const bl=part(t,mold((x,y,z)=>[x*.31*(1-.12*Math.max(0,-z)),y*.02-.75*(x*.31)**2-.03*Math.max(0,-z),z*.34]),c.w2,0,.005,-B*.86);bl.rotation.x=.06;
       const E=new THREE.Group();E.position.set(0,.165,-B*.945);E.rotation.x=.42;t.add(E);
       if(c.mark==='fish'){part(E,BALL,c.w3,0,0,0,.13,.095,.02);part(E,BALL,'#c2532d',-.012,0,-.018,.07,.032,.014);const f=part(E,new THREE.ConeGeometry(.034,.05,3),'#c2532d',.075,0,-.018);f.rotation.z=Math.PI/2;f.scale.z=.35;part(E,LOWB,'#20262c',-.052,.008,-.031,.007,.007,.005)}
+      else if(c.mark==='badge'){part(E,BALL,c.w3,0,0,0,.055,.07,.02);part(E,BALL,'#1b2745',0,.005,-.014,.026,.03,.012)}
       else{for(const k of[-1,1]){const o=new THREE.Group();o.rotation.z=k*.85;o.position.z=-.012;E.add(o);part(o,PILL(.011,.19),c.w3);part(o,BALL,c.w3,0,.115,0,.028,.05,.012)}part(E,BALL,c.w3,0,.0,-.02,.03,.03,.012)}}
     if(c.wear==='sun'){t.rotation.x=.1;const st='#e3c581'; // wide straw hat
       part(t,mold((x,y,z)=>[x*A*.98*(1-.12*Math.max(0,y)),Math.min(Math.max(y,-.05),.82)*.36,z*B*.98]),st,0,.02,0);part(t,mold((x,y,z)=>{const a=Math.atan2(z,x),q=Math.hypot(x,z);return[x*.76,y*.016-.05*q*q+.028*q*q*Math.sin(a*3+.6),z*.76]},60,20),st,0,.02,0);for(const q of[.5,.6,.7])part(t,new THREE.TorusGeometry(q,.006,5,60),'#c7a55f',0,.028-.05*(q/.76)**2,0).rotation.x=Math.PI/2;
