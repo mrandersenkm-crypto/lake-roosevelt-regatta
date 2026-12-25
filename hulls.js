@@ -2,7 +2,7 @@
 
 /* ---------- reflections: a small picture of sky, hills and water that shiny parts mirror ---------- */
 const ENV=(()=>{const L=Array.from({length:6},()=>{const c=document.createElement('canvas');c.width=c.height=64;return c}),t=new THREE.CubeTexture(L);t.colorSpace=THREE.SRGBColorSpace;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;
-  return{t,paint(s){L.forEach((c,i)=>{const g=c.getContext('2d');if(i===2)g.fillStyle=s.zen;else if(i===3)g.fillStyle='#0b2230';else{const q=g.createLinearGradient(0,0,0,64);q.addColorStop(0,s.zen);q.addColorStop(.44,s.hor);q.addColorStop(.455,'#4b4438');q.addColorStop(.5,'#5a5140');q.addColorStop(.52,'#54788a');q.addColorStop(1,'#0b2230');g.fillStyle=q}g.fillRect(0,0,64,64)});t.needsUpdate=true}}})();
+  return{t,paint(s){L.forEach((c,i)=>{const g=c.getContext('2d');if(i===2)g.fillStyle=s.zen;else if(i===3)g.fillStyle='#0b2230';else{const q=g.createLinearGradient(0,0,0,64);q.addColorStop(0,s.zen);q.addColorStop(.44,s.hor);q.addColorStop(.455,'#4b4438');q.addColorStop(.5,'#5a5140');q.addColorStop(.52,'#54788a');q.addColorStop(1,'#0b2230');g.fillStyle=q}g.fillRect(0,0,64,64);if(s.k<1){g.fillStyle=`rgba(0,0,0,${.9*(1-s.k)})`;if(i!==2){g.fillRect(0,29,64,35);if(i===3)g.fillRect(0,0,64,29)}}});t.needsUpdate=true}}})();
 /* paint reflects little face on and a lot at a glancing angle; chrome (base .75) reflects everywhere */
 const FIN={};
 function gloss(key,o,base=.03,most=.3){if(FIN[key])return FIN[key];const m=FIN[key]=new THREE.MeshPhongMaterial({shininess:130,specular:'#8a8a8a',side:THREE.DoubleSide,envMap:ENV.t,combine:THREE.MixOperation,reflectivity:1,...o});

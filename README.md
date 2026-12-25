@@ -50,3 +50,7 @@ The runabout, hydroplane and jet sled are built in `hulls.js`. The classic alumi
 ## Jailbreak
 
 Police against runners near Jones Bay, three to five on each side, up to ten people on different devices. The rules and the computer boats are in `jail.js`; the numbers that set the balance are in `RD` at the top. The host decides who is caught and freed and sends the state of the round to everyone five times a second.
+
+## Cruise and live conditions
+
+Cruise uses the time and weather at the lake right now. The sun, moon phase and stars are calculated in `live.js`. Temperature, wind, cloud, rain, snow, fog and snow on the ground come from Open-Meteo.com (CC BY 4.0), checked every 15 minutes. If the weather can't be reached, the lake is calm. The menu can also set another time of day or fix the weather to calm or stormy. On connected devices everyone gets the host's time and weather.

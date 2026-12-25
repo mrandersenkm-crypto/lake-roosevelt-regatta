@@ -41,7 +41,7 @@ button[aria-pressed=true] small{color:#c9dcdc!important}
 #room{display:grid;gap:7px}#room button{border:2px solid #1f4a5433;text-align:center}#room a{color:var(--lake)}#room .big2{background:var(--deep);color:#fff}
 .two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}#room form{display:grid;grid-template-columns:1fr auto;gap:6px}#room input{font:800 22px "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;text-align:center;border:2px solid #1f4a5466;border-radius:4px;background:#fff;color:var(--ink);min-height:44px;padding:4px;user-select:text;-webkit-user-select:text}#room input::placeholder{color:#6b7c7f;text-transform:none}
 .code{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;font:600 20px "Barlow Condensed","Arial Narrow",sans-serif}.code b{font-size:34px;font-weight:800;color:var(--red);margin-left:4px;user-select:text;-webkit-user-select:text}#room ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:5px}#room li{display:flex;align-items:center;gap:8px;border-left:8px solid var(--pc);background:#fff6;border-radius:4px;padding:3px 6px;font:600 17px "Barlow Condensed","Arial Narrow",sans-serif}#room li img{width:32px;height:32px;border-radius:4px}
-.guest #courses,.guest #modes,.guest #speeds,.guest #weather,.guest #sizes,.guest #times{opacity:.7;pointer-events:none}#go:disabled{background:#6b5a50;cursor:default}#card li.them{background:#14606e33}
+.guest #courses,.guest #modes,.guest #speeds,.guest #weather,.guest #sizes,.guest #hours,.guest #times{opacity:.7;pointer-events:none}#go:disabled{background:#6b5a50;cursor:default}#card li.them{background:#14606e33}
 #pads{border-top:2px solid #1f4a5422;padding-top:7px}.pad{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.pad+.pad{margin-top:4px}.pad small{display:block;font-size:13px}.pad button{border:2px solid #1f4a5433;font-size:16px;min-height:38px;padding:5px 10px}
 #tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:3px solid var(--deep)}#tabs button{text-align:center;font-size:21px;color:#45595d;border-radius:4px 4px 0 0}#tabs [aria-selected=true]{background:var(--deep);color:#fff}
 #more summary{cursor:pointer;font:600 19px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none}#more summary::-webkit-details-marker{display:none}#more summary::before{content:"+";font-size:26px;width:14px;color:var(--red)}#more[open] summary::before{content:"\2212"}#more summary span{font:500 14px/1.3 Barlow,sans-serif;color:#45595d}#more summary:focus-visible{outline:3px solid var(--red)}#more .row+.row{margin-top:6px}
@@ -64,6 +64,8 @@ button[aria-pressed=true] small{color:#c9dcdc!important}
     <div class="seg" id="modes"></div>
     <div class="row" id="zrow" hidden><h2>Each side</h2><div class="seg" id="sizes"></div></div>
     <div class="row"><h2>Weather</h2><div class="seg two" id="weather"></div></div>
+    <div class="row" id="hrow" hidden><h2>Time</h2><div class="seg two" id="hours"></div></div><input type="range" id="hour" min="0" max="23.75" step="0.25" aria-label="Time of day on the lake" hidden>
+    <p class="fine" id="nowp" hidden></p>
     <details id="more"><summary>Options<span id="sum"></span></summary>
       <div class="row"><h2>Speed</h2><div class="seg" id="speeds"></div></div>
       <div class="row" id="lrow"><h2>Light</h2><div class="seg" id="times"></div></div>
@@ -132,6 +134,7 @@ button[aria-pressed=true] small{color:#c9dcdc!important}
 .quad .mini{width:84px;height:84px;right:10px;top:10px;border-width:2px}.quad #tools button{font-size:15px;padding:6px 8px}.quad .p2 .mini{top:62px}.quad .toast{left:10px;bottom:10px;font-size:13px;line-height:1.3;max-width:46%;padding:6px 9px}.quad .toast b{font-size:18px}.quad .big{font-size:54px;top:14%}.quad .note{bottom:22%;font-size:20px}.quad .lockt{left:94px;top:52px;font-size:15px}
 .quad .item{left:10px;top:48px;width:76px;min-height:68px;padding:4px;font-size:14px;line-height:1;border-width:2px}.quad .item svg{width:38px;height:38px}
 #card p b{font-weight:600}
+#hour{width:100%;margin:-4px 0 0;accent-color:var(--red);height:28px}#nowp{color:var(--ink);font-size:15px}.clock small+small{margin-top:1px}
 #talk{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(520px,62vw);background:var(--paper);color:var(--ink);text-shadow:none;padding:12px 16px;border-radius:4px;font-size:19px;line-height:1.35}#talk b{display:block;font:800 20px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--red);margin-bottom:3px}
 #meter{position:absolute;left:50%;top:84px;transform:translateX(-50%);width:220px;text-align:center;font:700 21px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}#meter div{height:14px;border:2px solid #fff;border-radius:8px;background:#0007;overflow:hidden;margin-top:3px}#meter i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:#4fd184}#meter.bad i{background:#ff4a30}
 #modes{grid-template-columns:repeat(6,minmax(0,1fr))}#modes button{grid-column:span 2;padding-left:4px;padding-right:4px}#modes.five button:nth-child(n+4){grid-column:span 3}
@@ -158,19 +161,20 @@ button[aria-pressed=true] small{color:#c9dcdc!important}
 <div id="over" hidden><div id="card"></div></div>
 <div id="load"><b>Lake Roosevelt Regatta</b><span id="loadmsg">Loading the lake</span></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="geo.js?v=20261224a"></script>
-<script src="decode.js?v=20261224a"></script>
-<script src="world.js?v=20261224a"></script>
-<script src="hulls.js?v=20261224a"></script>
-<script src="fleet.js?v=20261224a"></script>
-<script src="boats.js?v=20261224a"></script>
-<script src="chars.js?v=20261224a"></script>
-<script src="game.js?v=20261224a"></script>
-<script src="items.js?v=20261224a"></script>
-<script src="air.js?v=20261224a"></script>
-<script src="storm.js?v=20261224a"></script>
-<script src="missions.js?v=20261224a"></script>
-<script src="jail.js?v=20261224a"></script>
-<script src="relay.js?v=20261224a"></script>
-<script src="net.js?v=20261224a"></script>
+<script src="geo.js?v=20261225a"></script>
+<script src="decode.js?v=20261225a"></script>
+<script src="world.js?v=20261225a"></script>
+<script src="hulls.js?v=20261225a"></script>
+<script src="fleet.js?v=20261225a"></script>
+<script src="boats.js?v=20261225a"></script>
+<script src="chars.js?v=20261225a"></script>
+<script src="game.js?v=20261225a"></script>
+<script src="items.js?v=20261225a"></script>
+<script src="air.js?v=20261225a"></script>
+<script src="storm.js?v=20261225a"></script>
+<script src="missions.js?v=20261225a"></script>
+<script src="jail.js?v=20261225a"></script>
+<script src="live.js?v=20261225a"></script>
+<script src="relay.js?v=20261225a"></script>
+<script src="net.js?v=20261225a"></script>
 </body></html>
