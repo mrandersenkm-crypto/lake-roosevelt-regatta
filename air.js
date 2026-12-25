@@ -30,7 +30,7 @@ function launch(b,dt){const v=Math.hypot(b.vx,b.vz);
 
 /* ---------- streaks that rush past the camera ---------- */
 const SK=80,skM=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.5,depthWrite:false,fog:false}),SK);skM.frustumCulled=false;skM.renderOrder=5;scene.add(skM);const skQ=new THREE.Quaternion(),skV=V3(),skS=V3();
-function drawStreaks(b){const v=Math.hypot(b.vx,b.vz),k=still||state==='menu'?0:clamp((v-30)/50);skM.visible=k>0;if(!k)return;b.sk=b.sk||Array.from({length:SK},()=>({x:1e9,y:0,z:0}));const ux=b.vx/v,uz=b.vz/v,cx=cam.position.x,cz=cam.position.z,L=v*.05;skM.material.opacity=.2+.38*k;skQ.setFromAxisAngle(UP,Math.atan2(ux,uz));
+function drawStreaks(b){const v=Math.hypot(b.vx,b.vz),k=still||state==='menu'?0:clamp((v-30)/50),lit=clamp((LUX.day-.12)/.7);skM.visible=k>0&&lit>0;/* these are plain white, so they fade out with the daylight */if(!skM.visible)return;b.sk=b.sk||Array.from({length:SK},()=>({x:1e9,y:0,z:0}));const ux=b.vx/v,uz=b.vz/v,cx=cam.position.x,cz=cam.position.z,L=v*.05;skM.material.opacity=(.2+.38*k)*lit;skQ.setFromAxisAngle(UP,Math.atan2(ux,uz));
   b.sk.forEach((p,i)=>{const dx=p.x-cx,dz=p.z-cz;let f=dx*ux+dz*uz,q=dx*-uz+dz*ux;if(f<-2||f>130||Math.abs(q)>42){const s=Math.random()<.5?-1:1;f=p.x>1e8?Math.random()*110:70+Math.random()*50;q=s*(6+Math.random()*30);p.x=cx+ux*f-uz*q;p.z=cz+uz*f+ux*q;p.y=Math.random()<.75?.4+Math.random()*.7:1+Math.random()*6}
     const w=i<SK*k?.05*clamp((130-f)/50)*clamp((f+2)/12):0;M4.compose(skV.set(p.x,p.y,p.z),skQ,skS.set(w,w,L));skM.setMatrixAt(i,M4)});skM.instanceMatrix.needsUpdate=true}
 
