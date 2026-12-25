@@ -54,3 +54,7 @@ Police against runners near Jones Bay, three to five on each side, up to ten peo
 ## Cruise and live conditions
 
 Cruise uses the time and weather at the lake right now. The sun, moon phase and stars are calculated in `live.js`. Temperature, wind, cloud, rain, snow, fog and snow on the ground come from Open-Meteo.com (CC BY 4.0), checked every 15 minutes. If the weather can't be reached, the lake is calm. The menu can also set another time of day or fix the weather to calm or stormy. On connected devices everyone gets the host's time and weather.
+
+## Wildlife
+
+Bighorn sheep, mountain goats, black bears and bald eagles are in `wild.js`. Sightings are uncommon and change place every eleven minutes, and everyone in a room gets the same ones. `w_ODDS` near the top sets how often each kind appears. They are life-size up close and drawn up to about twice that far away, where they would otherwise be specks. In Cruise, bears are absent from December through March and eagles only fly in daylight.

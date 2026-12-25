@@ -253,7 +253,7 @@ function size(){R.setPixelRatio(ratio);R.setSize(innerWidth,innerHeight,false);}
 addEventListener('resize',size);
 function update(dt){if(state!=='pause'){const n=Math.max(1,Math.ceil(dt/.017));for(let i=0;i<n;i++)sim(dt/n);
     for(const b of boats)if(b.active)b.draw(dt,b.human?2:nearH(b.x,b.z,160)?1:0);stepSpray(dt);if(goofy())drawItems(dt);
-    moveAir();drawMission(dt);drawJail(dt);lod();liveStep(dt);stormFx(dt);netTick(dt);
+    moveAir();drawMission(dt);drawJail(dt);wildStep(dt);lod();liveStep(dt);stormFx(dt);netTick(dt);
     gates.forEach((g,i)=>{for(const b of[g.L,g.R]){const v=humans.some(h=>Math.abs(g.s-h.s)<1500);b.visible=v;if(v){b.position.y=wave(b.position.x,b.position.z,T)*.9;b.rotation.set(Math.sin(T*1.3+i)*.07,0,Math.cos(T*1.1+i)*.07)}}});
     for(const l of logs){const v=nearH(l.x,l.z,900);l.g.visible=v;if(!v)continue;if(l.hit){l.x+=l.vx*dt;l.z+=l.vz*dt;l.vx*=1-dt*2;l.vz*=1-dt*2}l.g.position.set(l.x,wave(l.x,l.z,T)+.12,l.z)}
     for(const h of houses){h.g.visible=nearH(h.o.x,h.o.z,1500);h.g.position.y=wave(h.o.x,h.o.z,T)*.5;h.g.rotation.z=Math.sin(T*.9+h.h)*.02}}
