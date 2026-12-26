@@ -199,7 +199,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!NET.on
 /* phones and tablets: two quick taps, or two thumbs, must steer the boat and never zoom the page */
 for(const e of['touchstart','touchend'])$('hud').addEventListener(e,v=>{if(v.cancelable&&v.target.closest('#touch,.lev'))v.preventDefault()},{passive:false});canvas.addEventListener('touchstart',v=>{if(v.cancelable)v.preventDefault()},{passive:false});
 for(const e of['gesturestart','gesturechange','dblclick'])document.addEventListener(e,v=>v.preventDefault(),{passive:false});document.addEventListener('touchmove',v=>{if(v.touches.length>1&&v.cancelable)v.preventDefault()},{passive:false});
-if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(visualViewport.scale>1.03){const m=document.querySelector('meta[name=viewport]'),c=m.content;m.content='width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1';setTimeout(()=>{m.content=c;scrollTo(0,0)},120)}});
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(visualViewport.scale>1.03){const m=document.querySelector('meta[name=viewport]'),c=m.content;m.content='width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover';setTimeout(()=>{m.content=c;scrollTo(0,0)},120)}});
 
 /* ---------- sound ---------- */
 let AC,E={},muted=false;
@@ -277,5 +277,10 @@ function tune(raw){TU.a.push(raw);if(TU.a.length<100)return;const m=TU.a.sort((a
   if(TU.stay>0){TU.stay--;return}
   if(m>.027&&(ratio>SOFT||dens>.5)){TU.try={m,r:ratio,d:dens};TU.good=0;if(ratio>SOFT)ratio=Math.max(SOFT,ratio*.85);else dens=Math.max(.5,dens*.75);size()}
   else if(m<.0185&&ratio<SHARP){if(++TU.good>5){TU.good=0;ratio=Math.min(SHARP,ratio*1.12);size()}}else TU.good=0}
-addEventListener('DOMContentLoaded',()=>setTimeout(async()=>{try{drawFaces();size();buildWater();$('loadmsg').textContent='Loading the lake';fixC();if(LK===null&&pick.c===LAKEI)$('loadmsg').textContent='Loading the whole lake';await loadRegion(pick.c);boats=NAMES.map((_,i)=>new Boat(i));you=boats[0];boats.forEach(b=>{if(b.n<6)b.fit(b.n%3)});state='menu';updateMarks([{x:PX(leg().a),z:PZ(leg().a)}],0);reset(true);$('load').remove();$('menu').hidden=false;ui();setTimeout(()=>loadAhead(()=>state==='menu'&&!busy),900);if(!window.TEST)requestAnimationFrame(frame)}
+/* A browser may show its saved copy of this page for a while after an update. Look at the real one, and switch to it if it is newer: once per version, only from the menu, never in a room */
+const MYV=new URL(document.currentScript.src).searchParams.get('v');
+const tied=()=>NET.on||NET.busy&&!new URLSearchParams(location.search).get('room');
+async function newer(){if(!MYV||state!=='menu'||tied())return;try{const r=await fetch(location.pathname+'?look='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=((await r.text()).match(/game\.js\?v=(\w+)/)||[])[1];if(!v||v===MYV||state!=='menu'||tied()||sessionStorage.lrrTried===v)return;sessionStorage.lrrTried=v;save();const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)newer()});
+addEventListener('DOMContentLoaded',()=>setTimeout(async()=>{try{drawFaces();size();buildWater();$('loadmsg').textContent='Loading the lake';fixC();if(LK===null&&pick.c===LAKEI)$('loadmsg').textContent='Loading the whole lake';await loadRegion(pick.c);boats=NAMES.map((_,i)=>new Boat(i));you=boats[0];boats.forEach(b=>{if(b.n<6)b.fit(b.n%3)});state='menu';updateMarks([{x:PX(leg().a),z:PZ(leg().a)}],0);reset(true);$('load').remove();$('menu').hidden=false;ui();newer();setTimeout(()=>loadAhead(()=>state==='menu'&&!busy),900);if(!window.TEST)requestAnimationFrame(frame)}
   catch(e){console.error(e);$('loadmsg').textContent='This browser could not start 3D graphics. Try Chrome, Edge or Safari with hardware acceleration on.'}},40));

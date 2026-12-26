@@ -2,7 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Lake Roosevelt Regatta</title>
 <meta name="claude:search" content="A 3D boat racing game on a life-size Lake Roosevelt, the reservoir behind Grand Coulee Dam in Washington State, built from USGS elevation data. Pick a boat and one of five shoreline races, including Jones Bay, Whitestone Rock and the Kettle Falls bridges. Race rivals, run a time trial, cruise, or play a goofy race with crates, thrown apples and a leaping sturgeon. Floating ramps, one to four players on a split screen, or up to six on different devices. Jailbreak: up to ten players as police and runners. Also: speedboat, hydroplane, kart-style item racer.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0c3b47">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,700;1,800&family=Barlow:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{--deep:#0c3b47;--lake:#14606e;--paper:#f6ecd6;--ink:#152a2e;--red:#d9381e;--tawny:#e2b457;color-scheme:light}
@@ -10,7 +11,7 @@
 html,body{height:100%;margin:0;overflow:hidden;background:var(--deep);color:var(--ink);font:500 16px/1.4 Barlow,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 h1,h2,button,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
 h1,h2,p{margin:0}
-#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;background:#0c3b47}
 button{font-weight:600;font-size:19px;line-height:1.1;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:8px 12px;text-align:left;border-radius:4px}
 button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 [hidden]{display:none!important}
@@ -89,7 +90,9 @@ button[aria-pressed=true] small{color:#c9dcdc!important}
 </div>
 
 <style>
-#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 1px 3px #0009}
+/* the picture fills the screen to its edges; the controls stay clear of the notch and the home bar */
+:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+#hud{position:fixed;inset:var(--st) var(--sr) var(--sb) var(--sl);pointer-events:none;color:#fff;text-shadow:0 1px 3px #0009}
 #hud .num{font-weight:800;font-style:italic;line-height:.9}
 .pos{position:absolute;left:18px;top:14px;font-size:62px}.pos small{font-size:26px}
 .clock{position:absolute;left:0;right:0;top:14px;text-align:center;font-size:34px}
@@ -144,6 +147,9 @@ button[aria-pressed=true] small{color:#c9dcdc!important}
 @media(max-width:620px){.side{font-size:26px}.jailed .mini{width:210px;height:210px;top:150px}.jailed .clock{max-width:none}}.quad .side,.split .side{font-size:24px}
 .coarse #talk{bottom:16px;font-size:17px;width:min(420px,48vw);padding:9px 13px}
 @media(max-width:620px){#talk,.coarse #talk{bottom:auto;top:176px;width:calc(100% - 36px);font-size:17px}#meter{top:128px;left:18px;transform:none;width:180px;text-align:left}}
+/* the Start button floats a little above the bottom, because phone browsers copy the color of whatever touches the edge */
+#menu{padding-left:calc(20px + var(--sl));margin-top:var(--st)}
+.coarse #menu{padding-bottom:calc(10px + var(--sb))}.coarse #go{bottom:0;margin:auto 0 0;border-radius:6px;box-shadow:0 0 0 10px var(--paper),0 calc(10px + var(--sb)) 0 10px var(--paper)}
 /* a phone held sideways: the map sits beside the throttle lever, and what was there moves over */
 @media(max-height:540px) and (orientation:landscape){.coarse .mini{right:108px;width:120px;height:120px}.coarse .item{right:224px;bottom:22px}.coarse .lockt{right:224px;bottom:128px}.coarse .jailed .mini{right:16px;width:min(300px,38vw);height:min(300px,38vw)}}
 @media(max-height:540px) and (max-width:760px) and (orientation:landscape){.coarse .item{right:206px;width:72px;min-height:72px;font-size:14px}.coarse .item svg{width:40px;height:40px}.coarse .lockt{right:206px;bottom:102px}}
@@ -165,22 +171,22 @@ button[aria-pressed=true] small{color:#c9dcdc!important}
 <div id="over" hidden><div id="card"></div></div>
 <div id="load"><b>Lake Roosevelt Regatta</b><span id="loadmsg">Loading the lake</span></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="geo.js?v=20261225f"></script>
-<script src="decode.js?v=20261225f"></script>
-<script src="world.js?v=20261225f"></script>
-<script src="hulls.js?v=20261225f"></script>
-<script src="fleet.js?v=20261225f"></script>
-<script src="boats.js?v=20261225f"></script>
-<script src="chars.js?v=20261225f"></script>
-<script src="game.js?v=20261225f"></script>
-<script src="items.js?v=20261225f"></script>
-<script src="air.js?v=20261225f"></script>
-<script src="storm.js?v=20261225f"></script>
-<script src="missions.js?v=20261225f"></script>
-<script src="jail.js?v=20261225f"></script>
-<script src="live.js?v=20261225f"></script>
-<script src="lake.js?v=20261225f"></script>
-<script src="wild.js?v=20261225f"></script>
-<script src="relay.js?v=20261225f"></script>
-<script src="net.js?v=20261225f"></script>
+<script src="geo.js?v=20261225g"></script>
+<script src="decode.js?v=20261225g"></script>
+<script src="world.js?v=20261225g"></script>
+<script src="hulls.js?v=20261225g"></script>
+<script src="fleet.js?v=20261225g"></script>
+<script src="boats.js?v=20261225g"></script>
+<script src="chars.js?v=20261225g"></script>
+<script src="game.js?v=20261225g"></script>
+<script src="items.js?v=20261225g"></script>
+<script src="air.js?v=20261225g"></script>
+<script src="storm.js?v=20261225g"></script>
+<script src="missions.js?v=20261225g"></script>
+<script src="jail.js?v=20261225g"></script>
+<script src="live.js?v=20261225g"></script>
+<script src="lake.js?v=20261225g"></script>
+<script src="wild.js?v=20261225g"></script>
+<script src="relay.js?v=20261225g"></script>
+<script src="net.js?v=20261225g"></script>
 </body></html>
