@@ -144,6 +144,9 @@ button[aria-pressed=true] small{color:#c9dcdc!important}
 @media(max-width:620px){.side{font-size:26px}.jailed .mini{width:210px;height:210px;top:150px}.jailed .clock{max-width:none}}.quad .side,.split .side{font-size:24px}
 .coarse #talk{bottom:16px;font-size:17px;width:min(420px,48vw);padding:9px 13px}
 @media(max-width:620px){#talk,.coarse #talk{bottom:auto;top:176px;width:calc(100% - 36px);font-size:17px}#meter{top:128px;left:18px;transform:none;width:180px;text-align:left}}
+/* a phone held sideways: the map sits beside the throttle lever, and what was there moves over */
+@media(max-height:540px) and (orientation:landscape){.coarse .mini{right:108px;width:120px;height:120px}.coarse .item{right:224px;bottom:22px}.coarse .lockt{right:224px;bottom:128px}.coarse .jailed .mini{right:16px;width:min(300px,38vw);height:min(300px,38vw)}}
+@media(max-height:540px) and (max-width:760px) and (orientation:landscape){.coarse .item{right:206px;width:72px;min-height:72px;font-size:14px}.coarse .item svg{width:40px;height:40px}.coarse .lockt{right:206px;bottom:102px}}
 .many .panel{gap:6px}#menu.many .fine{font-size:13px;line-height:1.25}.many #cards img{width:46px;height:46px}.many .drv img{width:42px;height:42px}#menu.many .drv button{min-height:0}.many #boats small{display:none}.many #boats button{padding:6px 9px}
 .split .item{top:62px;width:92px;min-height:84px;padding:5px;font-size:16px}.split .item svg{width:46px;height:46px}
 </style>
@@ -162,22 +165,22 @@ button[aria-pressed=true] small{color:#c9dcdc!important}
 <div id="over" hidden><div id="card"></div></div>
 <div id="load"><b>Lake Roosevelt Regatta</b><span id="loadmsg">Loading the lake</span></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="geo.js?v=20261225e"></script>
-<script src="decode.js?v=20261225e"></script>
-<script src="world.js?v=20261225e"></script>
-<script src="hulls.js?v=20261225e"></script>
-<script src="fleet.js?v=20261225e"></script>
-<script src="boats.js?v=20261225e"></script>
-<script src="chars.js?v=20261225e"></script>
-<script src="game.js?v=20261225e"></script>
-<script src="items.js?v=20261225e"></script>
-<script src="air.js?v=20261225e"></script>
-<script src="storm.js?v=20261225e"></script>
-<script src="missions.js?v=20261225e"></script>
-<script src="jail.js?v=20261225e"></script>
-<script src="live.js?v=20261225e"></script>
-<script src="lake.js?v=20261225e"></script>
-<script src="wild.js?v=20261225e"></script>
-<script src="relay.js?v=20261225e"></script>
-<script src="net.js?v=20261225e"></script>
+<script src="geo.js?v=20261225f"></script>
+<script src="decode.js?v=20261225f"></script>
+<script src="world.js?v=20261225f"></script>
+<script src="hulls.js?v=20261225f"></script>
+<script src="fleet.js?v=20261225f"></script>
+<script src="boats.js?v=20261225f"></script>
+<script src="chars.js?v=20261225f"></script>
+<script src="game.js?v=20261225f"></script>
+<script src="items.js?v=20261225f"></script>
+<script src="air.js?v=20261225f"></script>
+<script src="storm.js?v=20261225f"></script>
+<script src="missions.js?v=20261225f"></script>
+<script src="jail.js?v=20261225f"></script>
+<script src="live.js?v=20261225f"></script>
+<script src="lake.js?v=20261225f"></script>
+<script src="wild.js?v=20261225f"></script>
+<script src="relay.js?v=20261225f"></script>
+<script src="net.js?v=20261225f"></script>
 </body></html>
