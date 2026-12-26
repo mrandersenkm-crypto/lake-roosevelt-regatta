@@ -1,10 +1,10 @@
 /* Racing from different devices.
    One device hosts the room and passes messages between the others. Each device drives its own boat and decides what hits it;
    the host also drives the computer's boats. Everyone shares the host's clock, so waves, ferries and the start line up. */
-const NETV=8,RATE=1/14,ABC='ABCDEFGHJKLMNPRSTUVWXYZ';
+const NETV=9,RATE=1/14,ABC='ABCDEFGHJKLMNPRSTUVWXYZ';
 const NET=window.NET={on:false,host:false,code:'',me:0,R:[],n:0,seed:0,t0:0,hold:false,racing:false,msg:'',busy:false,conns:[],off:0,rtt:1e9,ids:[],mode:0,ok:/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname),
   now(){return performance.now()+(this.host?0:this.off)},guest(){return this.on&&!this.host}};
-const r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000,cfgNow=()=>({c:pick.c,m:pick.m,s:pick.s,v:pick.v,w:pick.w,z:pick.z,lw:pick.lw,lh:pick.lh,...(live()?{x:packWx()}:{})}),say_=m=>{NET.msg=m;if(state==='menu')ui()};
+const r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000,cfgNow=()=>({c:pick.c,m:pick.m,s:pick.s,v:pick.v,w:pick.w,z:pick.z,lw:pick.lw,lh:pick.lh,...(LK?{lx:lakeSpot()}:{}),...(live()?{x:packWx()}:{})}),say_=m=>{NET.msg=m;if(state==='menu')ui()};
 const toAll=(m,not)=>{for(const c of NET.conns)if(c!==not&&c.open&&c.in)c.send(m)},toHost=m=>{const c=NET.conns[0];if(c&&c.open)c.send(m)},shout=m=>NET.host?toAll(m):toHost(m);
 const getLib=()=>window.Peer?Promise.resolve():new Promise((y,n)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=y;s.onerror=()=>n(new Error('lib'));document.head.append(s)});
 const WHY={'peer-unavailable':'No room has that code. Check it with the host.','browser-incompatible':'This browser cannot connect to other devices. Try Chrome, Edge, Firefox or Safari.'},BLOCK='Found the room but could not connect to it, directly or through a relay. The network may be blocking it. Open check.html to see what gets through.',NOSERV='Could not reach the service that connects devices. Check the internet connection, or the network may be blocking it.';
@@ -71,7 +71,7 @@ const free=(d,id)=>{const T_=NET.R.filter(r=>r.id!==id).map(r=>r.d);if(!T_.inclu
 function lobby(){if(!NET.host)return;NET.conns.forEach(c=>{if(c.in&&c.open)c.send({t:'room',R:NET.R.map(r=>({d:r.d,b:r.b,k:r.k,x:away[r.id]?1:0})),you:NET.R.findIndex(r=>r.id===c.uid),cfg:cfgNow(),racing:NET.racing})});if(state==='menu')ui()}
 /* called when this player changes a driver, boat or race setting */
 function changed(){if(!NET.on)return;if(NET.host){pick.ds[0]=free(pick.ds[0],'host');Object.assign(NET.R[0],{d:pick.ds[0],b:pick.bs[0],k:pick.ks[0]});lobby()}else toHost({t:'me',d:pick.ds[0],b:pick.bs[0],k:pick.ks[0]})}
-function useCfg(g){const c=pick.c,{x,...o}=g;Object.assign(pick,o);heardWx(x);hourFrom=Date.now();return c!==pick.c||REG.k!==REGIONS[pick.c].k}
+function useCfg(g){const c=pick.c,{x,...o}=g;Object.assign(pick,o);heardWx(x);hourFrom=Date.now();return c!==pick.c||REG.k!==REGIONS[pick.c].k||!!LK&&lakeMoved()}
 function fromGuest(c,m){
   if(m.t==='hi'){if(m.v!==NETV){c.send({t:'no',why:'Reload the page. The host has a different version of the game.'});return}if(c.in)return;const u=String(m.u||c.peer),r=NET.R.find(q=>q.id===u);if(!r&&NET.R.length>=(jb()?10:6)){c.send({t:'no',why:jb()?'That room is full. Ten can play.':'That room is full. Six can race.'});return}
     for(const o of NET.conns.filter(o=>o.uid===u)){NET.conns.splice(NET.conns.indexOf(o),1);try{o.close()}catch(e){}}clearTimeout(away[u]);delete away[u];c.uid=u;c.in=true;NET.conns.push(c);if(!r)NET.R.push({id:u,d:free(m.d|0,u),b:clamp(m.b|0,0,BOATS.length-1),k:NET.R.filter(q=>q.k===0).length<NET.R.length/2?0:1});if(state==='menu')beep(880,.1);lobby();

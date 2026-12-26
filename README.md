@@ -37,6 +37,8 @@ There is nothing to build, but the page has to come from a web server. In this f
 
 ## Sources
 
+Dock, boat launch, campground and ferry positions: OpenStreetMap contributors (ODbL).
+
 Land shape and ground color: USGS. Tree cover: Meta and World Resources Institute canopy height map. 3D drawing: three.js. Connections between devices: PeerJS (MIT license).
 
 ## Missions
@@ -54,6 +56,10 @@ Police against runners near Jones Bay, three to five on each side, up to ten peo
 ## Cruise and live conditions
 
 Cruise uses the time and weather at the lake right now. The sun, moon phase and stars are calculated in `live.js`. Temperature, wind, cloud, rain, snow, fog and snow on the ground come from Open-Meteo.com (CC BY 4.0), checked every 15 minutes. If the weather can't be reached, the lake is calm. The menu can also set another time of day or fix the weather to calm or stormy. On connected devices everyone gets the host's time and weather.
+
+## The whole lake
+
+Cruise covers the lake from Grand Coulee Dam to Marcus as one map, including the arms. The files are in `lake/` and `lake.js` loads them. A light map of the valley (land every 30 m, color every 48 m) loads once. Squares 4.8 km on a side with land every 6 m, trees every 10 m and color every 5 m load around the boat and are dropped behind it. Races, missions and Jailbreak still use their own area files.
 
 ## Wildlife
 
