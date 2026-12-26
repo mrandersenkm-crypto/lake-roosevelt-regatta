@@ -59,7 +59,7 @@ Cruise uses the time and weather at the lake right now. The sun, moon phase and 
 
 ## The whole lake
 
-Cruise covers the lake from Grand Coulee Dam to Marcus as one map, including the arms. The files are in `lake/` and `lake.js` loads them. A light map of the valley (land every 30 m, color every 48 m) loads once. Squares 4.8 km on a side with land every 6 m, trees every 10 m and color every 5 m load around the boat and are dropped behind it. Races, missions and Jailbreak still use their own area files.
+Cruise covers the lake from Grand Coulee Dam to Marcus as one map, including the arms. The files are in `lake/` and `lake.js` loads them. A light map of the valley (land every 30 m, color every 48 m) loads once. Squares 4.8 km on a side with land every 6 m, trees every 10 m and color every 5 m load around the boat and are dropped behind it. Races, missions and Jailbreak still use their own area files. Phones and tablets keep ground color at half the detail and release the lake from memory when Cruise ends.
 
 ## Wildlife
 

@@ -5,7 +5,10 @@ const LS=4800,LH=800,LMX=-48000,LMZ=-51600,DIR='lake/';
 const LANDINGS=[['rc',47.93551,-118.93503],['r',47.92141,-118.62566],['r',47.9163,-118.54865],['r',47.83004,-118.40624],['rc',47.8152,-118.33016],['r',47.87624,-118.46804],['rc',47.90964,-118.311],['rc',47.89741,-118.17443],['r',48.28846,-118.14527],['c',48.28595,-118.14195],['r',48.27639,-118.15276],['r',48.12956,-118.22535],['c',48.12587,-118.2299],['r',48.37554,-118.16788],['r',48.49473,-118.19762],['r',48.51413,-118.14881],['c',48.55999,-118.1521],['c',48.59174,-118.11812],['c',48.60188,-118.123],['r',48.66639,-118.06517],['c',48.6689,-118.05791],['c',48.67818,-118.11654],['c',47.94904,-118.86641],['c',47.8681,-118.49978],['c',47.93617,-118.3458],['c',48.03942,-118.35453],['c',48.05465,-118.30074],['c',48.06394,-118.25402],['c',48.29717,-118.14638],['c',48.4455,-118.2146],['c',48.4528,-118.2219],['c',47.94113,-118.21845],['c',47.94641,-118.24469],['r',48.6106,-118.12044],['c',48.04016,-118.67004]];
 /* landmarks shared with the race areas; each is built when every one of its points has its detailed land */
 const SITES=[['dam',[47.956,-118.9815],[47.9525,-118.9728]],['keller',[47.93376,-118.6915],[47.9265,-118.693]],['jonesbay',[47.9206,-118.5823],[47.925,-118.594]],['white',[47.8766,-118.4958]],['fort',[47.8531,-118.3449],[47.9054,-118.3209],[47.9083,-118.316]],['kettle',[48.598,-118.1227],[48.6264,-118.1238]],['gifford',[48.2779,-118.1456]]].concat(LANDINGS.map((q,i)=>['L'+i,[q[1],q[2]]]));
-let LD=null;const ck_=(i,j)=>i*1000+j;
+/* phones and tablets have less memory: they keep ground color at half the detail, and let go of the lake when leaving it */
+const LIGHT=KEEP<5,SQ=LIGHT?480:960;
+async function smaller(m,w,h){if(m.width<=w)return m;const c=makeCanvas(w,h),g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(m,0,0,w,h);if(m.close)m.close();return createImageBitmap(c)}
+let LD=null,LP=null;const ck_=(i,j)=>i*1000+j;
 /* one detailed square, or null; remembers the last one asked for because questions come in runs */
 let sqK=1e9,sqV=null;const sq=(i,j)=>{const k=ck_(i,j);if(k!==sqK){sqK=k;sqV=LK.set.get(k)||null}return sqV};
 function u16(m,u,v){const i=u|0,j=v|0,k=j*m.w+i,a=u-i,b=v-j,o=m.o,p=o[k],q=o[k+1],r=o[k+m.w],s=o[k+m.w+1];if(!p||!q||!r||!s)return NaN;return lerp(lerp(p,q,a),lerp(r,s,a),b)/8+200-393.2}
@@ -19,14 +22,15 @@ function lakeSd(x,z){const b=LK.box,e=-46400-z+60;if(x>b[0]+400&&z>b[1]+400&&x<b
 function clipRings(R,[x0,z0,x1,z1]){const cut=(p,ax,v,sg)=>{const o=[];for(let i=0,n=p.length;i<n;i+=2){const a=[p[i],p[i+1]],b=[p[(i+2)%n],p[(i+3)%n]],A=(a[ax]-v)*sg>=0,B=(b[ax]-v)*sg>=0;if(A)o.push(a[0],a[1]);if(A!==B){const t=(v-a[ax])/(b[ax]-a[ax]);o.push(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t)}}return o};
   const out=[];for(const r of R){let p=r;for(const[a,v,s]of[[0,x0,1],[0,x1,-1],[1,z0,1],[1,z1,-1]]){p=cut(p,a,v,s);if(p.length<6)break}if(p.length>=6)out.push(p)}return out}
 /* ---------- loading ---------- */
-async function lakeData(){if(LD)return LD;const jP=fetch(DIR+'lake.json').then(r=>{if(!r.ok)throw Error('lake');return r.json()}),pic=bytes(DIR+'mid.jpg').then(b=>createImageBitmap(new Blob([b],{type:'image/jpeg'}),{imageOrientation:'none'}));
+const lakeData=()=>LD?Promise.resolve(LD):LP||(LP=lakeFetch().finally(()=>{LP=null}));
+async function lakeFetch(){const jP=fetch(DIR+'lake.json').then(r=>{if(!r.ok)throw Error('lake');return r.json()}),pic=bytes(DIR+'mid.jpg').then(b=>createImageBitmap(new Blob([b],{type:'image/jpeg'}),{imageOrientation:'none'})).then(m=>LIGHT?smaller(m,1012,1200):m);
   const[j,co,mid,trees,c2]=await Promise.all([jP,jP.then(j=>job('shore',{rings:j.rings,CELL:60,box:j.win})),bytes(DIR+'mid.png').then(buf=>job('raws',{buf,n:2})),canopy(DIR+'midt.png'),pic,farMaps()]);
   const has=new Set();for(let i=0;i<j.chunks.length;i+=2)has.add(ck_(j.chunks[i],j.chunks[i+1]));
   const t2=new THREE.Texture(c2);t2.flipY=false;t2.colorSpace=THREE.SRGBColorSpace;t2.anisotropy=8;t2.needsUpdate=true;
-  const tx=new THREE.FramebufferTexture(2880,2880);tx.flipY=false;tx.colorSpace=THREE.SRGBColorSpace;tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.magFilter=THREE.LinearFilter;tx.minFilter=THREE.LinearMipmapLinearFilter;tx.generateMipmaps=true;tx.anisotropy=8;
+  const tx=new THREE.FramebufferTexture(3*SQ,3*SQ);tx.flipY=false;tx.colorSpace=THREE.SRGBColorSpace;tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.magFilter=THREE.LinearFilter;tx.minFilter=THREE.LinearMipmapLinearFilter;tx.generateMipmaps=true;tx.anisotropy=8;
   return LD={j,co,mid,trees,has,c2,t2,tx,tH:halfTex(mid.half,mid.W,mid.H),set:new Map(),busy:new Map(),up:[],slot:new Map(),back:new Map(),mv:0,sites:new Map(),segs:new Map(),box:null,S:null,cen:null,at:6,spot:null,spots:j.spots,fail:0}}
 function square(L,i,j){const k=ck_(i,j);if(L.set.has(k))return Promise.resolve();let p=L.busy.get(k);if(p)return p;const f=DIR+i+'_'+j;
-  p=Promise.all([bytes(f+'h.png').then(buf=>job('raw',{buf})),canopy(f+'t.png'),bytes(f+'c.jpg').then(b=>createImageBitmap(new Blob([b],{type:'image/jpeg'}),{imageOrientation:'none'}))]).then(([h,t,c])=>{L.busy.delete(k);L.set.set(k,{i,j,h,t,c});sqK=1e9;
+  p=Promise.all([bytes(f+'h.png').then(buf=>job('raw',{buf})),canopy(f+'t.png'),bytes(f+'c.jpg').then(b=>createImageBitmap(new Blob([b],{type:'image/jpeg'}),{imageOrientation:'none'})).then(m=>smaller(m,SQ,SQ))]).then(([h,t,c])=>{L.busy.delete(k);L.set.set(k,{i,j,h,t,c});sqK=1e9;
     /* land already drawn here from the light map is drawn again */
     if(LK===L){for(const[q,o]of tiles){const[a,b]=q.split(',').map(Number);if(o.l<3&&a*TILE<(i+1)*LS&&(a+1)*TILE>i*LS&&b*TILE<(j+1)*LS&&(b+1)*TILE>j*LS)o.l=-1}lastT='';if(inWin(L,i,j))L.up.push([i,j])}});
   L.busy.set(k,p);p.catch(()=>{L.busy.delete(k);L.fail=performance.now()+4000});return p}
@@ -38,10 +42,10 @@ async function shoreline(L,ci,cj){const box=[(ci-1)*LS-960,(cj-1)*LS-960,(ci+2)*
 function useShore(L,q){if(L.tSD)L.tSD.dispose();L.S=q.S;L.box=q.box;L.near=q.near;L.cen=q.cen;({SD,OX,OZ,GW,GH}=q.S);L.tSD=halfTex(q.S.half,GW,GH);waterU.uSD.value=L.tSD;waterU.uO.value.set(OX,OZ,GW*CELL,GH*CELL);SHOREP=null;
   L.rect=[(q.cen[0]-1)*LS,(q.cen[1]-1)*LS,3*LS,3*LS];for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)L.up.push([q.cen[0]+i,q.cen[1]+j])}
 /* color squares are laid into one wrapped picture, three by three */
-const m3=v=>((v%3)+3)%3,lakeCv=(()=>{const c=document.createElement('canvas');c.width=c.height=960;return c})(),atP=new THREE.Vector2();
+const m3=v=>((v%3)+3)%3,lakeCv=(()=>{const c=document.createElement('canvas');c.width=c.height=SQ;return c})(),atP=new THREE.Vector2();
 function lay(L){const q=L.up.shift();if(!q)return;const[i,j]=q;if(!inWin(L,i,j))return;const c=L.set.get(ck_(i,j)),k=m3(i)+','+m3(j),id=i+','+j+(c?'c':'m');if(L.slot.get(k)!==id){L.slot.set(k,id);let im=c&&c.c;
-    if(!im){const g=lakeCv.getContext('2d');g.imageSmoothingEnabled=true;g.drawImage(L.c2,(i*LS-LMX)/48,(j*LS-LMZ)/48,100,100,0,0,960,960);im=lakeCv}
-    R.copyTextureToTexture(atP.set(m3(i)*960,m3(j)*960),{image:im,isTexture:true},L.tx)}
+    if(!im){const g=lakeCv.getContext('2d');g.imageSmoothingEnabled=true;const a=L.c2.width/97200,b=L.c2.height/115200;g.drawImage(L.c2,(i*LS-LMX)*a,(j*LS-LMZ)*b,LS*a,LS*b,0,0,SQ,SQ);im=lakeCv}
+    R.copyTextureToTexture(atP.set(m3(i)*SQ,m3(j)*SQ),{image:im,isTexture:true},L.tx)}
   if(!L.up.length)PH.uE1.value.set(...L.rect)}
 /* distant hills in 12 km blocks, made as they come into range */
 function hills(L,x,z,all){for(const[k,b]of L.back){const d=Math.hypot(b.position.x+6000-x,b.position.z+6000-z);b.visible=d<33000;if(d>42000){scene.remove(b);b.geometry.dispose();L.back.delete(k)}}
@@ -66,11 +70,13 @@ $('map').addEventListener('click',e=>{if(!live()||!LK||busy||NET.guest())return;
 /* ---------- going to a place, from the menu ---------- */
 async function loadLake(ok){const L=await lakeData();if(ok&&!ok())return false;let s=pick.lx;if(!Array.isArray(s)||s.length!==3||!s.every(Number.isFinite)||s[0]<L.j.win[0]||s[0]>L.j.win[2]||s[1]<-46000||s[1]>L.j.win[3])s=spotOf(L.j,Math.max(0,L.spots.findIndex(q=>q[0]==='Jones Bay')));
   const ci=Math.floor(s[0]/LS),cj=Math.floor(s[1]/LS),[q]=await Promise.all([!L.cen||L.cen[0]!==ci||L.cen[1]!==cj?shoreline(L,ci,cj):null,...around(L,s[0],s[1],2600).map(a=>square(L,a[1],a[2]))]);if(ok&&!ok())return false;
-  if(LK!==L){for(const t of tiles.values())dropTile(t);tiles.clear();queue=[];clearMarks();if(back){scene.remove(back);back.geometry.dispose();back=null}LK=L;NOWR=null;REG={k:'lake',ox:L.j.ox,oz:L.j.oz,path:L.j.path,mi:L.j.mi,places:[],win:L.j.win,rings:[],lat:48.3,down:false};PN=L.j.path.length/2;sqK=1e9;L.slot.clear();L.sites.clear();L.segs.clear();L.up=[];
+  if(LK!==L){for(const t of tiles.values())dropTile(t);tiles.clear();queue=[];clearMarks();if(back){scene.remove(back);back.geometry.dispose();back=null}LK=L;NOWR=null;if(LIGHT)dropRaces();REG={k:'lake',ox:L.j.ox,oz:L.j.oz,path:L.j.path,mi:L.j.mi,places:[],win:L.j.win,rings:[],lat:48.3,down:false};PN=L.j.path.length/2;sqK=1e9;L.slot.clear();L.sites.clear();L.segs.clear();L.up=[];
     const w=spot(47.8954,-118.5444);WS=[w.x,w.z];U.uWS.value.set(...WS);U.uJR.value.set(2860-10000-REG.ox,2600+44200-REG.oz);PH.uOff.value.set(REG.ox,REG.oz);PH.uC1.value=L.tx;PH.uC2.value=L.t2;PH.uE2.value.set(LMX,LMZ,97200,115200);PH.uE3.value.set(0,0,3*LS,3*LS);waterU.uC2.value=L.t2;waterU.uE2.value.copy(PH.uE2.value);waterU.uH.value=L.tH;waterU.uHb.value.set(LMX,LMZ,97200,115200);setDam();if(!q)useShore(L,{S:L.S,box:L.box,near:L.near,cen:L.cen})}
   if(q)useShore(L,q);lastT='';L.tok=(L.tok||0)+1;L.job=null;const k=nearIdx(L.j,s[0],s[1]);L.at=k;L.spot=s;pick.lx=s;lakeNorth(s[1]);while(L.up.length)lay(L);hills(L,s[0],s[1],true);lakeSites(L,[{x:s[0],z:s[1]}],true);return true}
 function lakeNorth(z){NO=sstep(47.86,48.35,48.3-(z+REG.oz)/111200);U.uNo.value=NO}
-function leaveLake(){lakeClear();for(const b of LK.back.values()){scene.remove(b);b.geometry.dispose()}LK.back.clear();LK.sites.clear();LK=null;sqK=1e9;REG=null}
+/* race areas are fetched again when they are next wanted */
+function dropRaces(){for(const p of STORE.values())p.then(d=>{for(const t of[d.c1,d.c2,d.tSD,d.tH])t.dispose();for(const t of[d.c1,d.c2])if(t.image&&t.image.close)t.image.close()},()=>{});STORE.clear();FINE=MID=TN=TM=null}
+function leaveLake(){lakeClear();for(const b of LK.back.values()){scene.remove(b);b.geometry.dispose()}LK.back.clear();LK.sites.clear();const L=LK;LK=null;if(LIGHT){LD=null;for(const t of[L.t2,L.tx,L.tH,L.tSD])t.dispose();for(const c of L.set.values())if(c.c.close)c.c.close();if(L.c2.close)L.c2.close();L.set.clear();L.up=[]}sqK=1e9;REG=null}
 /* put boat b in its place in the starting group */
 function lakePut(b,slot,many){let[x,z,h]=LK.spot,fx=-Math.sin(h),fz=-Math.cos(h);if(sd(x,z)>-12){const p=along(LK.at*STEP);x=p.x;z=p.z}const o=many?(slot%2?9:-9):0,r=14+(slot>>1)*15,X=x-fz*o-fx*r,Z=z+fx*o-fz*r;if(sd(X,Z)<-10){x=X;z=Z}Object.assign(b,{x,z,h,idx:LK.at,s:LK.at*STEP,safe:null})}
 /* ---------- while driving ---------- */
