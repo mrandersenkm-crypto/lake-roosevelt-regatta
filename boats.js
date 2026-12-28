@@ -12,6 +12,9 @@ let SPD=1.35;
 const phong=(c,sh=70,sp='#666')=>new THREE.MeshPhongMaterial({color:c,shininess:sh,specular:sp,side:THREE.DoubleSide});
 const PAINT=[['#d9381e','#f5ecd8','#f5ecd8'],['#1f5fa8','#f2c230','#f2c230'],['#2c7a4b','#f4f1e4','#e8e4d4'],['#efb21e','#1d2b30','#1d2b30'],['#6b3b8c','#e9e2f0','#d8c7ea'],['#f1efe6','#d8602a','#d8602a'],
   /* four more for Jailbreak, which has up to ten boats */['#17918f','#f6ecd6','#f6ecd6'],['#d6568f','#fbeef4','#fbeef4'],['#7a4b2a','#f0c878','#f0c878'],['#86b830','#1f3420','#1f3420']];
+const HUES=['Red','Blue','Green','Yellow','Purple','Cream','Teal','Pink','Brown','Lime'];
+/* built boats are kept for reuse. When many colors have been tried, the ones not on the water are let go */
+function spareBodies(){const K=Object.keys(BODIES);if(K.length<26)return;const S=new Set(boats.map(b=>b.body));for(const k of K)if(!S.has(BODIES[k])){BODIES[k].traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.map)o.material.map.dispose()});delete BODIES[k]}}
 const NAMES=['You','Dot','Walt','June','Hank','Marge','Otis','Pearl','Gus','Fern'];
 
 /* ---------- wake ribbon ---------- */
@@ -40,7 +43,7 @@ const rnd=(a=1)=>(Math.random()-.5)*2*a;
 /* ---------- a boat in the water ---------- */
 class Boat{
   constructor(n){this.n=n;this.wake=new Wake();this.mesh=new THREE.Group();scene.add(this.mesh)}
-  fit(type){this.t=BOATS[type];if(this.body){this.mesh.remove(this.body);if(this.man)this.body.remove(this.man)}const k=this.t.id+this.n;this.body=BODIES[k]||(BODIES[k]=buildBoat(this.t.id,...PAINT[this.n],this.n));this.mesh.add(this.body);
+  fit(type){this.t=BOATS[type];if(this.body){this.mesh.remove(this.body);if(this.man)this.body.remove(this.man)}const c=this.c??this.n,k=this.t.id+this.n+'c'+c;this.body=BODIES[k];if(!this.body){spareBodies();this.body=BODIES[k]=buildBoat(this.t.id,...(c===5&&/skiff|police/.test(this.t.id)?['#d8602a','#f1efe6','#f1efe6']:PAINT[c]),this.n)}this.mesh.add(this.body);
     if(!this.shade){this.shade=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),shadeM());scene.add(this.shade)}{const q=this.t.shade||(type===1?[6.4,13]:[4.6,11.4]);this.shade.scale.set(q[0],1,q[1])}}
   put(s,off){const p=along(s,off);Object.assign(this,{x:p.x,z:p.z,h:p.h,vx:0,vz:0,y:0,vy:0,st:0,idx:Math.round(s/STEP),s,boost:.4,on:false,air:false,roll:0,pitch:0,gate:0,done:0,hit:0,streak:0,pts:0,got:0,won:0,wide:0,wideAt:-1,lev:0,th:0,airT:0,fly:0,onR:null,hopW:0,lock:null,pickT:null,skill:1,off:0,stuck:0});this.wake.clear();this.draw(0)}
   get fx(){return-Math.sin(this.h)} get fz(){return-Math.cos(this.h)}

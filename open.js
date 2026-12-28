@@ -15,9 +15,9 @@ function openSpot_(){const mid=LK?LK.at:leg().a,A=solids.concat(ferries.map(f=>(
 const openEnd=OPENS.hold+OPENS.tilt;
 function openStart(again){const e=$('title');OPEN={t:0,done:false,shown:false,pad:{}};const p=OPEN.p=openSpot_(),first=!again&&!still;OPEN.a=p.a-(first?openEnd:0)*OPENS.v/p.R;setSky(pick.s);
   /* your own driver and boat lead; the others are all different */
-  const ds=[pick.ds[0],...CHARS.map((_,i)=>i).filter(i=>i!==pick.ds[0])],lead=pick.bs[0],ts=[lead,...[5,1,4,2,3,0].filter(i=>i!==lead)];
-  boats.forEach((b,i)=>{const on=i<6;b.active=b.mesh.visible=b.wake.m.visible=on;if(!on)return;b.driver=ds[i];b.human=i===0;b.cheer=false;b.fit(ts[i]);Object.assign(b,{done:0,y:0,vy:0,st:0,roll:0,pitch:0,air:false,spin:0,on:false,boost:0,skill:1,h:0});b.wake.clear()});
-  humans=[boats[0]];openSail(0);streamLand(humans,900);e.hidden=false;pickItem(0);openHint();
+  const ds=[pick.ds[0],...CHARS.map((_,i)=>i).filter(i=>i!==pick.ds[0])],lead=pick.bs[0],ts=[lead,...[5,1,4,2,3,0].filter(i=>i!==lead)],cs=[pick.cs[0],...PAINT.map((_,i)=>i).filter(i=>i!==pick.cs[0])];
+  boats.forEach((b,i)=>{const on=i<6;b.active=b.mesh.visible=b.wake.m.visible=on;if(!on)return;b.driver=ds[i];b.human=i===0;b.c=cs[i];b.cheer=false;b.fit(ts[i]);Object.assign(b,{done:0,y:0,vy:0,st:0,roll:0,pitch:0,air:false,spin:0,on:false,boost:0,skill:1,h:0});b.wake.clear()});
+  humans=[boats[0]];openSail(0);streamLand(humans,900);e.hidden=false;showTitle();pickItem(0);openHint();
   /* draw the last view once behind the loading screen, so nothing has to be prepared while the camera moves */
   OPEN.shown=true;OPEN.t=openEnd;const a=OPEN.a;OPEN.a=p.a;openSail(0);update(.016);draw(.016);OPEN.a=a;openSail(0);for(let i=0;i<6;i++)boats[i].wake.clear();OPEN.shown=false;if(first)OPEN.t=0}
 /* where each boat runs: metres ahead of the leader, and metres farther out */
@@ -36,24 +36,25 @@ function openCam(dt){const o=OPEN,p=o.p;o.t+=dt;const u=clamp((o.t-OPENS.hold)/O
   /* room for the menu: on the left, or below on an upright screen */
   if(port)cam.setViewOffset(W,H,0,H*.1,W,H);else cam.setViewOffset(W,H,-W*.13,0,W,H);cam.updateProjectionMatrix();
   if(!o.shown&&k>.985){o.shown=true;$('title').classList.add('on');CHOICES[at_].focus({preventScroll:true})}
-  /* controllers: up and down to move, any other button to choose */
-  let up=false,dn=false,go=false;for(const g of found()){const b=[...g.buttons].map(down),y=g.axes[1]||0;up=up||b[12]||y<-.6;dn=dn||b[13]||y>.6;go=go||b.some((q,i)=>q&&(i<12||i>15))}const q=o.pad;if(up&&!q.up)pickItem(at_-1);if(dn&&!q.dn)pickItem(at_+1);if(go&&!q.go&&q.seen)openNext();o.pad={up,dn,go,seen:true};if(found().length!==o.nPad){o.nPad=found().length;openHint()}}
+  /* controllers, see menu.js */menuPad();if(found().length!==o.nPad){o.nPad=found().length;openHint()}}
 
 /* ---------- the main menu ---------- */
-const CHOICES=[...document.querySelectorAll('#titlenav button')];let at_=0;
+const CHOICES=[...document.querySelectorAll('#title [data-go]')];let at_=0;
 function pickItem(i){at_=(i+CHOICES.length)%CHOICES.length;CHOICES.forEach((b,j)=>b.classList.toggle('at',j===at_));if(OPEN&&OPEN.shown)CHOICES[at_].focus({preventScroll:true})}
-function openHint(){const c=pads()[0]||found()[0],e=$('titlehint');e.hidden=touch&&!c;e.innerHTML=c?`<span><i>${/057e|nintendo|switch|joy-?con/i.test(c.id)?'B':/054c|dualse|dualsh|playstation/i.test(c.id)?'X':'A'}</i>Select</span>`:'<span><i>&uarr;</i><i>&darr;</i>Move</span><span><i class="w">Enter</i>Select</span>'}
+/* the words on the title that depend on what was chosen last */
+function showTitle(){const r=REGIONS[pick.pc],b=BOATS[pick.bs[0]];$('titlequick').lastElementChild.textContent=innerWidth<innerHeight&&innerWidth<600?r.name.split(' to ')[0]+', '+r.mi+' miles':r.name+', '+r.mi+' miles';$('titlehouse').firstElementChild.src=FACES[pick.ds[0]]||'';$('titlehouse').querySelector('small').textContent=CHARS[pick.ds[0]].name+(innerWidth<600?'':', '+b.name.toLowerCase())}
+function openHint(){const c=pads()[0]||found()[0],e=$('titlehint');e.hidden=touch&&!c;e.textContent=c?(/057e|nintendo|switch|joy-?con/i.test(c.id)?'B':/054c|dualse|dualsh|playstation/i.test(c.id)?'X':'A')+' to select':'Arrows to move, Enter to select'}
 /* a press while the camera is still moving skips to the title; after that it chooses the marked item */
 function openNext(how){const o=OPEN;if(!o||o.done)return;if(!o.shown){o.t=Math.max(o.t,openEnd);return}openLeave(how||CHOICES[at_].dataset.go)}
-const covered=still?0:380;
-function openLeave(how){const e=$('title');OPEN.done=true;audio();e.classList.add('off');setTimeout(async()=>{OPEN=null;const was=pick.m;let load=false;const c=pick.c;
-  NET.mode=how==='far'?1:0;if(how==='quick')pick.m=0;else if(how==='race'){tab='race';if(pick.m===2)pick.m=0}else if(how==='cruise'){tab='race';pick.m=2}else{tab='crew';if(NET.mode&&pick.m===4)pick.m=0}
-  fixC();load=c!==pick.c;if(was!==pick.m)save();
+const covered=still?0:380,TAB_OF={far:'crew',boats:'boats',set:'set'},MODE_OF={cruise:2,mission:4,jail:5,quick:0};
+function openLeave(how){const e=$('title');OPEN.done=true;audio();e.classList.add('off');setTimeout(async()=>{OPEN=null;const was=pick.m,c=pick.c;trail=[];
+  NET.mode=0;tab=TAB_OF[how]||'race';if(how in MODE_OF)pick.m=MODE_OF[how];else if(how==='race'||how==='far'&&pick.m===4)pick.m=pick.rf;
+  fixC();const load=c!==pick.c;if(was!==pick.m)save();
   if(load)$('titlewait').hidden=false;if(load&&how==='quick')await go2();else{reset(true);if(load)go2()}
-  $('titlewait').hidden=true;if(how==='quick'&&!failed)start();else{$('menu').hidden=false;$('menu').scrollTop=0;ui();$('go').focus({preventScroll:true})}
+  $('titlewait').hidden=true;if(how==='quick'&&!failed)start();else{$('menu').hidden=false;showView()}
   e.classList.remove('on','off');e.classList.add('gone');setTimeout(()=>{e.hidden=true;e.classList.remove('gone')},still?0:450)},covered)}
-/* back from the race panel to the title */
-function toTitle(){if(OPEN||NET.on||NET.busy||busy||state!=='menu'||$('menu').hidden||!$('over').hidden)return;const e=$('title');e.hidden=false;e.classList.remove('on','gone');void e.offsetWidth;e.classList.add('off');setTimeout(()=>{$('menu').hidden=true;openStart(true);setTimeout(()=>e.classList.remove('off'),60)},covered)}
+/* back from a menu screen to the title */
+function toTitle(){if(OPEN||NET.on||NET.busy||busy||state!=='menu'||$('menu').hidden||!$('over').hidden)return;const e=$('title');e.hidden=false;e.classList.remove('on','gone');void e.offsetWidth;e.classList.add('off');setTimeout(()=>{$('menu').hidden=true;NET.mode=0;openStart(true);setTimeout(()=>e.classList.remove('off'),60)},covered)}
 CHOICES.forEach((b,i)=>{b.addEventListener('pointerenter',()=>pickItem(i));b.addEventListener('focus',()=>{if(at_!==i)pickItem(i)})});
-$('title').addEventListener('click',e=>{const b=e.target.closest('#titlenav button');if(OPEN&&!OPEN.shown)openNext();else if(b)openNext(b.dataset.go)});$('home').addEventListener('click',toTitle);
-addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(!OPEN){if(e.code==='Escape'&&state==='menu')toTitle();return}if(e.code==='Tab'&&OPEN.shown)return;e.preventDefault();e.stopImmediatePropagation();if(OPEN.shown&&/^(ArrowUp|KeyW)$/.test(e.code))pickItem(at_-1);else if(OPEN.shown&&/^(ArrowDown|KeyS)$/.test(e.code))pickItem(at_+1);else if(!e.repeat&&(!OPEN.shown||/^(Enter|NumpadEnter|Space)$/.test(e.code)))openNext()},true);
+$('title').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(OPEN&&!OPEN.shown)openNext();else if(b)openNext(b.dataset.go)});
+addEventListener('keydown',e=>{if(!OPEN||e.metaKey||e.ctrlKey||e.altKey)return;if(e.code==='Tab'&&OPEN.shown)return;e.preventDefault();e.stopImmediatePropagation();const d=DIRS[e.code];if(OPEN.shown&&d)step_(d);else if(!e.repeat&&(!OPEN.shown||/^(Enter|NumpadEnter|Space)$/.test(e.code)))openNext()},true);
