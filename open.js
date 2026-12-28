@@ -25,7 +25,8 @@ const LINE=[[0,0],[-11,40],[-23,27],[-.5,38],[10.5,19],[-24,41]];
 function openSail(dt){const o=OPEN,p=o.p,v=OPENS.v;o.a+=v/p.R*dt;LINE.forEach(([f,out],i)=>{const b=boats[i],w=Math.sin(T*.23+i*1.9),r=p.R+out+w*(i?1.1:.5),a=o.a+(f+Math.sin(T*.31+i*2.3)*(i?1.8:.7))/p.R,x=Math.cos(a),z=Math.sin(a),k=v*r/p.R,q={h:Math.atan2(z,-x),vx:-z*k,vz:x*k};
   Object.assign(b,q);if(dt)b.step(dt,v?.75:0,0,false,T);Object.assign(b,q,{x:p.x+x*r,z:p.z+z*r,air:false});b.y=wave(b.x,b.z,T)+.2;b.vy=0});
   /* the leader is close to the camera, so it gets a fuller plume */
-  const b=boats[0],l=b.t.len*.42;if(v&&dt)for(let i=Math.round(dt*950);i>0;i--){const q=i%3?Math.random()*.25:Math.random(),s=i%2?1:-1,e=s*(1.1+q*.3),k=1-q*.75,g=b.vx*(.3+.3*Math.random()),n=b.vz*(.3+.3*Math.random()),w=s*(2+3.5*Math.random());puff(b.x-b.fx*(l-q*7)-b.fz*e,b.y-.15,b.z-b.fz*(l-q*7)+b.fx*e,g-b.fz*w,1.5+5.6*Math.random()*k,n+b.fx*w,(.45+Math.random()*1.5)*k)}}
+  plume(boats[0],dt,950)}
+function plume(b,dt,n_){const l=b.t.len*.42;if(OPENS.v&&dt)for(let i=Math.round(dt*n_);i>0;i--){const q=i%3?Math.random()*.25:Math.random(),s=i%2?1:-1,e=s*(1.1+q*.3),k=1-q*.75,g=b.vx*(.3+.3*Math.random()),vz=b.vz*(.3+.3*Math.random()),w=s*(2+3.5*Math.random());puff(b.x-b.fx*(l-q*7)-b.fz*e,b.y-.15,b.z-b.fz*(l-q*7)+b.fx*e,g-b.fz*w,1.5+5.6*Math.random()*k,vz+b.fx*w,(.45+Math.random()*1.5)*k)}}
 /* called in place of the menu's camera */
 function openCam(dt){const o=OPEN,p=o.p;o.t+=dt;const u=clamp((o.t-OPENS.hold)/OPENS.tilt),k=u*u*u*(u*(6*u-15)+10),W=innerWidth,H=innerHeight,port=W<H;
   for(const g of gates)g.L.visible=g.R.visible=false;for(const l of logs)l.g.visible=false;for(const r of ramps)r.g.visible=false;for(const w of swells)for(const m of w.m)m.visible=false;
@@ -47,7 +48,7 @@ function openHint(){const c=pads()[0]||found()[0],e=$('titlehint');e.hidden=touc
 /* a press while the camera is still moving skips to the title; after that it chooses the marked item */
 function openNext(how){const o=OPEN;if(!o||o.done)return;if(!o.shown){o.t=Math.max(o.t,openEnd);return}openLeave(how||CHOICES[at_].dataset.go)}
 const covered=still?0:380,TAB_OF={far:'crew',boats:'boats',set:'set'},MODE_OF={cruise:2,mission:4,jail:5,quick:0};
-function openLeave(how){const e=$('title');OPEN.done=true;audio();e.classList.add('off');setTimeout(async()=>{OPEN=null;const was=pick.m,c=pick.c;trail=[];
+function openLeave(how){const e=$('title');OPEN.done=true;audio();e.classList.add('off');setTimeout(async()=>{OPEN=null;SAIL=null;const was=pick.m,c=pick.c;trail=[];
   NET.mode=0;tab=TAB_OF[how]||'race';if(how in MODE_OF)pick.m=MODE_OF[how];else if(how==='race'||how==='far'&&pick.m===4)pick.m=pick.rf;
   fixC();const load=c!==pick.c;if(was!==pick.m)save();
   if(load)$('titlewait').hidden=false;if(load&&how==='quick')await go2();else{reset(true);if(load)go2()}
