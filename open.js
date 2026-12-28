@@ -1,35 +1,59 @@
-/* The opening: the camera looks at the sky, tilts down past the hills to the lake, and stops on six boats in a half circle, where the title appears.
-   It uses the real sun, moon and stars for this moment, with fair weather. It plays once each time the page is opened. */
-const OPENS={hold:1.2,tilt:6.6,fair:{cloud:.3,wind:1.2,dir:225,rain:0,snow:0,vis:3e4,temp:null,deep:0,code:1,bolt:0}};
-/* open water near the start of the loaded course, facing the best hills */
-function openSpot_(){const mid=LK?LK.at:leg().a,A=[];for(const s of solids)A.push(s);for(const f of ferries)A.push({x:f.x,z:f.z,r:50});for(const r of ramps)A.push({x:r.x,z:r.z,r:14});for(const w of swells){const p=along(w.s,w.o);A.push({x:p.x,z:p.z,r:70})}let best=null;
-  const wet=(x,z,m)=>sd(x,z)<-m;
-  for(let k=0;k<=24;k++){const i=clamp(mid+(k-(LK?12:2))*3,2,PN-3),c=along(i*STEP);if(!wet(c.x,c.z,40)||A.some(o=>Math.hypot(o.x-c.x,o.z-c.z)<o.r+62))continue;
-    for(let j=0;j<32;j++){const h=j/32*Math.PI*2,fx=-Math.sin(h),fz=-Math.cos(h);let ok=true,shore=0;for(let d=-110;d<=140&&ok;d+=25)ok=wet(c.x+fx*d,c.z+fz*d,d<-60?14:24);if(!ok||A.some(o=>{const x=o.x-c.x,z=o.z-c.z,u=x*fx+z*fz;return u>-130&&u<170&&Math.abs(x*fz-z*fx)<o.r+45}))continue;
-      /* how high the skyline stands, across the picture */
-      let sum=0,lo=9,hi=0;for(let q=-3;q<=3;q++){const a=h+q*.17,gx=-Math.sin(a),gz=-Math.cos(a);let e=0;for(let d=150;d<4200;d*=1.09){const y=height(c.x+gx*d,c.z+gz*d);if(q===0&&!shore&&y>0)shore=d;e=Math.max(e,(y-5)/d)}sum+=e;lo=Math.min(lo,e);hi=Math.max(hi,e)}
-      const m=sum/7,v=-Math.abs(m-.13)*6+Math.min(hi-lo,.12)*3-(shore?Math.max(0,300-shore)/300+Math.max(0,shore-1500)/2500:1);if(!best||v>best.v)best={v,x:c.x,z:c.z,h,m,shore}}}
-  if(!best){const c=along(mid*STEP);best={x:c.x,z:c.z,h:c.h,v:-9}}return best}
-function openStart(){const e=$('title');OPEN={t:0,fast:still,done:false,shown:false};const p=OPEN.p=openSpot_();
-  setSky(pick.s);OPEN.f=[-Math.sin(p.h),-Math.cos(p.h)];
-  boats.forEach((b,i)=>{const on=i<6;b.active=b.mesh.visible=b.wake.m.visible=on;if(!on)return;b.driver=i;b.human=true;b.fit([5,0,1,2,3,4][i]);b.cheer=false;b.done=0});openPlace();humans=[boats[0]];
-  streamLand(humans,900);e.hidden=false;$('opengo').textContent=touch?'Tap to start':'Click or press any key to start';
+/* The title screen. The camera looks at the sky, tilts down past the hills to the lake, and joins six boats running in a half circle,
+   the player's own boat in front. Then the title and main menu appear. It uses the real sun, moon and stars for this moment, with fair weather.
+   The tilt plays once each time the page is opened. */
+const OPENS={hold:1.2,tilt:6.6,v:still?0:27,fair:{cloud:.3,wind:1.2,dir:225,rain:0,snow:0,vis:3e4,temp:null,deep:0,code:1,bolt:0}};
+/* The boats run round a wide circle, so the scene never has to stop. Find open water for it near the start of the loaded course */
+function openSpot_(){const mid=LK?LK.at:leg().a,A=solids.concat(ferries.map(f=>({x:f.x,z:f.z,r:60})));let best=null;
+  for(let k=0;k<=30;k++){const c=along(clamp(mid+(k-(LK?15:3))*3,2,PN-3)*STEP);
+    for(const R of[230,185,145,110]){if(best&&R<best.R-45)break;let ok=true;for(let j=0;j<28&&ok;j++){const a=j/28*6.2832,x=Math.cos(a),z=Math.sin(a);ok=sd(c.x+x*(R+50),c.z+z*(R+50))<-9&&sd(c.x+x*(R-24),c.z+z*(R-24))<-9}
+      if(!ok||A.some(o=>{const d=Math.hypot(o.x-c.x,o.z-c.z);return d>R-34-o.r&&d<R+58+o.r}))continue;
+      /* the best hills go behind the boats when the title appears, and the rest of the circle counts a little */
+      const e=[];for(let j=0;j<24;j++){const a=j/24*6.2832,x=Math.cos(a),z=Math.sin(a);let m=0;for(let d=R+60;d<4200;d*=1.12)m=Math.max(m,(height(c.x+x*d,c.z+z*d)-3)/(d-R+18));e.push(m)}
+      let v=-9,a0=0;for(let j=0;j<24;j++){const q=[-1,0,1,2].map(i=>e[(j+i+24)%24]),s=-Math.abs((q[0]+q[1]+q[2]+q[3])/4-.16)*6+Math.min(.12,Math.max(...q)-Math.min(...q))*2;if(s>v){v=s;a0=j/24*6.2832}}
+      v+=R/230*.5+Math.min(.12,e.reduce((s,q)=>s+q,0)/24)*2;if(!best||v>best.v)best={v,x:c.x,z:c.z,a:a0,R};break}}
+  if(!best){const c=along(mid*STEP);best={x:c.x,z:c.z,a:0,R:60,v:-9}}return best}
+const openEnd=OPENS.hold+OPENS.tilt;
+function openStart(again){const e=$('title');OPEN={t:0,done:false,shown:false,pad:{}};const p=OPEN.p=openSpot_(),first=!again&&!still;OPEN.a=p.a-(first?openEnd:0)*OPENS.v/p.R;setSky(pick.s);
+  /* your own driver and boat lead; the others are all different */
+  const ds=[pick.ds[0],...CHARS.map((_,i)=>i).filter(i=>i!==pick.ds[0])],lead=pick.bs[0],ts=[lead,...[5,1,4,2,3,0].filter(i=>i!==lead)];
+  boats.forEach((b,i)=>{const on=i<6;b.active=b.mesh.visible=b.wake.m.visible=on;if(!on)return;b.driver=ds[i];b.human=i===0;b.cheer=false;b.fit(ts[i]);Object.assign(b,{done:0,y:0,vy:0,st:0,roll:0,pitch:0,air:false,spin:0,on:false,boost:0,skill:1,h:0});b.wake.clear()});
+  humans=[boats[0]];openSail(0);streamLand(humans,900);e.hidden=false;pickItem(0);openHint();
   /* draw the last view once behind the loading screen, so nothing has to be prepared while the camera moves */
-  OPEN.shown=true;OPEN.t=OPENS.hold+OPENS.tilt;update(.016);draw(.016);OPEN.shown=false;if(!OPEN.fast)OPEN.t=0}
-/* upright screens get a deeper, narrower half circle so that all six boats fit */
-function openPlace(){const p=OPEN.p,[fx,fz]=OPEN.f,k=clamp((innerWidth/innerHeight-.5)/1.1),rx=lerp(8.6,18.5,k),rz=lerp(25,17,k);OPEN.w=innerWidth/innerHeight;OPEN.D=lerp(37,27.5,k);OPEN.y=lerp(11,6.6,k);
-  /* the last boats in the row are the nearest, and the trawler is the tallest, so it goes to the back */
-  [2,0,4,1,5,3].forEach((s,i)=>{const b=boats[i],a=(s-2.5)/2.5*1.42,x=p.x+fx*Math.cos(a)*rz-fz*Math.sin(a)*rx,z=p.z+fz*Math.cos(a)*rz+fx*Math.sin(a)*rx,tx=p.x-fx*OPEN.D*.75-x,tz=p.z-fz*OPEN.D*.75-z;Object.assign(b,{x,z,h:Math.atan2(-tx,-tz),vx:0,vz:0,vy:0,st:0,th:0,air:false});b.track(true);b.wake.clear()})}
+  OPEN.shown=true;OPEN.t=openEnd;const a=OPEN.a;OPEN.a=p.a;openSail(0);update(.016);draw(.016);OPEN.a=a;openSail(0);for(let i=0;i<6;i++)boats[i].wake.clear();OPEN.shown=false;if(first)OPEN.t=0}
+/* where each boat runs: metres ahead of the leader, and metres farther out */
+const LINE=[[0,0],[-11,40],[-23,27],[-.5,38],[10.5,19],[-24,41]];
+function openSail(dt){const o=OPEN,p=o.p,v=OPENS.v;o.a+=v/p.R*dt;LINE.forEach(([f,out],i)=>{const b=boats[i],w=Math.sin(T*.23+i*1.9),r=p.R+out+w*(i?1.1:.5),a=o.a+(f+Math.sin(T*.31+i*2.3)*(i?1.8:.7))/p.R,x=Math.cos(a),z=Math.sin(a),k=v*r/p.R,q={h:Math.atan2(z,-x),vx:-z*k,vz:x*k};
+  Object.assign(b,q);if(dt)b.step(dt,v?.75:0,0,false,T);Object.assign(b,q,{x:p.x+x*r,z:p.z+z*r,air:false});b.y=wave(b.x,b.z,T)+.2;b.vy=0});
+  /* the leader is close to the camera, so it gets a fuller plume */
+  const b=boats[0],l=b.t.len*.42;if(v&&dt)for(let i=Math.round(dt*950);i>0;i--){const q=i%3?Math.random()*.25:Math.random(),s=i%2?1:-1,e=s*(1.1+q*.3),k=1-q*.75,g=b.vx*(.3+.3*Math.random()),n=b.vz*(.3+.3*Math.random()),w=s*(2+3.5*Math.random());puff(b.x-b.fx*(l-q*7)-b.fz*e,b.y-.15,b.z-b.fz*(l-q*7)+b.fx*e,g-b.fz*w,1.5+5.6*Math.random()*k,n+b.fx*w,(.45+Math.random()*1.5)*k)}}
 /* called in place of the menu's camera */
-function openCam(dt){const o=OPEN,[fx,fz]=o.f,p=o.p;o.t+=dt;if(Math.abs(o.w-innerWidth/innerHeight)>.02)openPlace();const u=clamp((o.t-OPENS.hold)/OPENS.tilt),k=u*u*u*(u*(6*u-15)+10),port=innerWidth<innerHeight;
-  for(const g of gates)g.L.visible=g.R.visible=false;for(const l of logs)if(Math.hypot(l.x-p.x,l.z-p.z)<90)l.g.visible=false;
+function openCam(dt){const o=OPEN,p=o.p;o.t+=dt;const u=clamp((o.t-OPENS.hold)/OPENS.tilt),k=u*u*u*(u*(6*u-15)+10),W=innerWidth,H=innerHeight,port=W<H;
+  for(const g of gates)g.L.visible=g.R.visible=false;for(const l of logs)l.g.visible=false;for(const r of ramps)r.g.visible=false;for(const w of swells)for(const m of w.m)m.visible=false;
   /* enough light to see the boats and drivers after dark */fill.intensity=Math.max(fill.intensity,lerp(1.05,.55,clamp(LUX.day*1.3)));
-  const s=still?0:Math.sin(Math.max(0,o.t-OPENS.hold-OPENS.tilt)*.1)*2.2,x=p.x-fx*o.D-fz*s,z=p.z-fz*o.D+fx*s,y=o.y+(1-k)*7+wave(x,z,T)*.15,pitch=lerp(.98,port?.03:.055,k);
-  cam.clearViewOffset();cam.fov=port?62:46;cam.position.set(x,y,z);cam.lookAt(x+fx*Math.cos(pitch),y+Math.sin(pitch),z+fz*Math.cos(pitch));if(s)cam.rotateY(s*.02);cam.updateProjectionMatrix();
-  if(!o.shown&&k>.985){o.shown=true;$('title').classList.add('on')}
-  const pr=found().some(g=>[...g.buttons].some(down));if(pr&&!o.pr)openNext();o.pr=pr}
-/* the first press skips to the title, the next goes to the menu */
-function openNext(){const o=OPEN,e=$('title');if(!o||o.done)return;const end=OPENS.hold+OPENS.tilt;if(!o.shown){o.t=Math.max(o.t,end);return}
-  o.done=true;audio();e.classList.add('off');setTimeout(()=>{OPEN=null;reset(true);$('menu').hidden=false;ui();e.classList.remove('on');setTimeout(()=>e.remove(),still?0:450);$('go').focus({preventScroll:true})},still?0:380)}
-$('title').addEventListener('click',openNext);
-addEventListener('keydown',e=>{if(OPEN&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();e.stopImmediatePropagation();openNext()}},true);
+  /* beside the leader, a little ahead of it, looking out across the others to the shore */
+  const D=port?22.5:15.5,s=still?0:Math.sin(o.t*.17),x0=Math.cos(o.a),z0=Math.sin(o.a),f=(port?5:6.5)+s*1.6,x=p.x+x0*(p.R-D)-z0*f,z=p.z+z0*(p.R-D)+x0*f,y=(port?4.6:3.5)+(1-k)*7+wave(x,z,T)*.12,turn=port?-.23:-.36-s*.06,gx=x0*Math.cos(turn)-z0*Math.sin(turn),gz=z0*Math.cos(turn)+x0*Math.sin(turn),pitch=lerp(.98,port?-.045:-.02,k);
+  cam.fov=port?58:42;cam.position.set(x,y,z);cam.lookAt(x+gx*Math.cos(pitch),y+Math.sin(pitch),z+gz*Math.cos(pitch));
+  /* room for the menu: on the left, or below on an upright screen */
+  if(port)cam.setViewOffset(W,H,0,H*.1,W,H);else cam.setViewOffset(W,H,-W*.13,0,W,H);cam.updateProjectionMatrix();
+  if(!o.shown&&k>.985){o.shown=true;$('title').classList.add('on');CHOICES[at_].focus({preventScroll:true})}
+  /* controllers: up and down to move, any other button to choose */
+  let up=false,dn=false,go=false;for(const g of found()){const b=[...g.buttons].map(down),y=g.axes[1]||0;up=up||b[12]||y<-.6;dn=dn||b[13]||y>.6;go=go||b.some((q,i)=>q&&(i<12||i>15))}const q=o.pad;if(up&&!q.up)pickItem(at_-1);if(dn&&!q.dn)pickItem(at_+1);if(go&&!q.go&&q.seen)openNext();o.pad={up,dn,go,seen:true};if(found().length!==o.nPad){o.nPad=found().length;openHint()}}
+
+/* ---------- the main menu ---------- */
+const CHOICES=[...document.querySelectorAll('#titlenav button')];let at_=0;
+function pickItem(i){at_=(i+CHOICES.length)%CHOICES.length;CHOICES.forEach((b,j)=>b.classList.toggle('at',j===at_));if(OPEN&&OPEN.shown)CHOICES[at_].focus({preventScroll:true})}
+function openHint(){const c=pads()[0]||found()[0],e=$('titlehint');e.hidden=touch&&!c;e.innerHTML=c?`<span><i>${/057e|nintendo|switch|joy-?con/i.test(c.id)?'B':/054c|dualse|dualsh|playstation/i.test(c.id)?'X':'A'}</i>Select</span>`:'<span><i>&uarr;</i><i>&darr;</i>Move</span><span><i class="w">Enter</i>Select</span>'}
+/* a press while the camera is still moving skips to the title; after that it chooses the marked item */
+function openNext(how){const o=OPEN;if(!o||o.done)return;if(!o.shown){o.t=Math.max(o.t,openEnd);return}openLeave(how||CHOICES[at_].dataset.go)}
+const covered=still?0:380;
+function openLeave(how){const e=$('title');OPEN.done=true;audio();e.classList.add('off');setTimeout(async()=>{OPEN=null;const was=pick.m;let load=false;const c=pick.c;
+  NET.mode=how==='far'?1:0;if(how==='quick')pick.m=0;else if(how==='race'){tab='race';if(pick.m===2)pick.m=0}else if(how==='cruise'){tab='race';pick.m=2}else{tab='crew';if(NET.mode&&pick.m===4)pick.m=0}
+  fixC();load=c!==pick.c;if(was!==pick.m)save();
+  if(load)$('titlewait').hidden=false;if(load&&how==='quick')await go2();else{reset(true);if(load)go2()}
+  $('titlewait').hidden=true;if(how==='quick'&&!failed)start();else{$('menu').hidden=false;$('menu').scrollTop=0;ui();$('go').focus({preventScroll:true})}
+  e.classList.remove('on','off');e.classList.add('gone');setTimeout(()=>{e.hidden=true;e.classList.remove('gone')},still?0:450)},covered)}
+/* back from the race panel to the title */
+function toTitle(){if(OPEN||NET.on||NET.busy||busy||state!=='menu'||$('menu').hidden||!$('over').hidden)return;const e=$('title');e.hidden=false;e.classList.remove('on','gone');void e.offsetWidth;e.classList.add('off');setTimeout(()=>{$('menu').hidden=true;openStart(true);setTimeout(()=>e.classList.remove('off'),60)},covered)}
+CHOICES.forEach((b,i)=>{b.addEventListener('pointerenter',()=>pickItem(i));b.addEventListener('focus',()=>{if(at_!==i)pickItem(i)})});
+$('title').addEventListener('click',e=>{const b=e.target.closest('#titlenav button');if(OPEN&&!OPEN.shown)openNext();else if(b)openNext(b.dataset.go)});$('home').addEventListener('click',toTitle);
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(!OPEN){if(e.code==='Escape'&&state==='menu')toTitle();return}if(e.code==='Tab'&&OPEN.shown)return;e.preventDefault();e.stopImmediatePropagation();if(OPEN.shown&&/^(ArrowUp|KeyW)$/.test(e.code))pickItem(at_-1);else if(OPEN.shown&&/^(ArrowDown|KeyS)$/.test(e.code))pickItem(at_+1);else if(!e.repeat&&(!OPEN.shown||/^(Enter|NumpadEnter|Space)$/.test(e.code)))openNext()},true);

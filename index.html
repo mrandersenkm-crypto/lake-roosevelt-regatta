@@ -60,7 +60,7 @@ button[aria-pressed=true] small{color:#c9dcdc!important}
 .two,.four{grid-template-columns:repeat(2,minmax(0,1fr))}
 </style>
 <div id="menu" hidden>
-  <h1>Lake Roosevelt Regatta</h1>
+  <div id="head"><button id="home">Main menu</button><h1>Lake Roosevelt Regatta</h1></div>
   <div id="tabs" role="tablist"><button id="tab-race" role="tab" aria-controls="p-race">Race</button><button id="tab-crew" role="tab" aria-controls="p-crew">1 player</button></div>
   <div class="panel" id="p-race" role="tabpanel" aria-labelledby="tab-race">
     <p class="fine" id="ghost" hidden>The host picks the race.</p>
@@ -125,7 +125,7 @@ button[aria-pressed=true] small{color:#c9dcdc!important}
 .pts{font-style:normal;color:#ffd76a;margin-left:14px;white-space:nowrap}.pts i{font:600 15px Kurland,sans-serif;margin-left:7px;color:#fff}.quad .pts{margin-left:9px}.quad .pts i{font-size:12px}
 #card div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#card button{border:2px solid #1f4a5455;text-align:center}#card button.p{background:var(--red);color:#fff;border-color:var(--red)}
 @media(max-width:900px){#menu{width:min(390px,100%)}#menu .drv button{font-size:14px;padding-left:0;padding-right:0}#boats button{font-size:17px}.clock{left:112px;text-align:left}}
-@media(max-width:620px){#menu{width:100%}#menu h1{font-size:min(44px,8.9vw)}#menu .drv button{font-size:14px}#boats button{font-size:17px;padding:8px 7px}.clock{left:18px;max-width:240px}#hud .toast{bottom:auto;top:136px}.pos{font-size:46px}.speed{font-size:54px}.mini{width:104px;height:104px}.clock{top:62px;font-size:28px}.boost{bottom:82px;width:130px}.toast{max-width:60vw}.big{font-size:84px}body:not(.coarse) .item{left:auto;right:16px;top:178px;width:100px}}
+@media(max-width:620px){#menu{width:100%}#menu .drv button{font-size:14px}#boats button{font-size:17px;padding:8px 7px}.clock{left:18px;max-width:240px}#hud .toast{bottom:auto;top:136px}.pos{font-size:46px}.speed{font-size:54px}.mini{width:104px;height:104px}.clock{top:62px;font-size:28px}.boost{bottom:82px;width:130px}.toast{max-width:60vw}.big{font-size:84px}body:not(.coarse) .item{left:auto;right:16px;top:178px;width:100px}}
 .ph{position:absolute;inset:0}
 .lockt{position:absolute;left:18px;top:212px;font:600 17px/1.2 Kurland,"Arial Narrow",sans-serif;color:#ffd23d}
 .lev{--p:0px;position:absolute;right:262px;bottom:18px;width:22px;height:96px;border:2px solid #fff;border-radius:6px;background:linear-gradient(#d9381e,#e2b457 60%,#fff 62%,#fff 64%,#14606e 66%)}
@@ -173,36 +173,52 @@ button[aria-pressed=true] small{color:#c9dcdc!important}
 <div id="over" hidden><div id="card"></div></div>
 <style>
 #load{transition:opacity .7s}#load.gone{opacity:0;pointer-events:none}
-#title{position:fixed;inset:0;z-index:4;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(6vh + var(--st)) 16px calc(4vh + var(--sb))}
-#title::after{content:"";position:absolute;inset:0;background:var(--deep);opacity:0;pointer-events:none;transition:opacity .38s}#title.off::after{opacity:1}
-#title.off:not(.on)::after{opacity:0}
-#title svg{width:min(88vw,80vh,780px);height:auto;overflow:visible}
-#title text{font-family:Kurland,"Arial Narrow",sans-serif;font-weight:800;text-anchor:middle;paint-order:stroke;stroke:#0c3b47;stroke-linejoin:round;fill:#fff}
-#title .rise{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .9s cubic-bezier(.2,.8,.3,1)}#title .rise+.rise{transition-delay:.18s}#title .rise+.rise+.rise{transition-delay:.4s}
-#title.on .rise{opacity:1;transform:none}
-#opengo{position:relative;background:var(--red);color:#fff;font-weight:800;font-size:26px;text-align:center;padding:12px 30px;min-height:54px;opacity:0;pointer-events:none;transition:opacity .6s 1s}#title.on #opengo{opacity:1;pointer-events:auto}
-@media(max-height:540px){#title{padding-top:calc(3vh + var(--st));padding-bottom:calc(3vh + var(--sb))}#title svg{width:min(60vw,96vh)}#opengo{font-size:21px;min-height:46px;padding:8px 24px}}
+#title{--navy:#04142b;--orange:#ff7a14;position:fixed;inset:0;z-index:4;cursor:pointer;color:#fff;overflow:hidden}#title.on{cursor:default}#title.gone{pointer-events:none}
+/* a dark side for the words, and a full cover for going in and out */
+#title::before,#title::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0}#title::before{background:linear-gradient(90deg,#04142bf2 0,#04142be0 14%,#04142bb8 24%,#04142b80 33%,#04142b45 42%,#04142b1c 50%,#04142b08 56%,#04142b00 62%);transition:opacity .9s}#title.on::before{opacity:1}
+#title::after{background:var(--navy);transition:opacity .38s;z-index:2}#title.off::after{opacity:1}
+#titlebox{position:absolute;z-index:1;left:calc(clamp(24px,4.6vw,88px) + var(--sl));top:calc(9vh + var(--st));bottom:calc(6vh + var(--sb));display:flex;flex-direction:column;align-items:flex-start}
+#title svg{height:clamp(96px,23vh,230px);width:auto;overflow:visible;flex:none}
+#title text{font-family:Kurland,"Arial Narrow",sans-serif;font-weight:800;fill:#fff;stroke:#fff;stroke-linejoin:round}
+#title .rise{opacity:0;transform:translateX(-46px);transition:opacity .5s,transform .7s cubic-bezier(.2,.8,.3,1)}#title.on .rise{opacity:1;transform:none}#title .rise+.rise{transition-delay:.12s}
+#titlenav{display:grid;justify-items:start;gap:clamp(2px,1vh,12px);margin:clamp(12px,6vh,64px) 0 0 -22px}
+#titlenav button{position:relative;color:#fff;font-weight:800;font-size:clamp(23px,4.5vh,44px);line-height:1;padding:.3em 2.5em .3em 22px;min-height:44px;text-transform:uppercase;white-space:nowrap;outline:0;opacity:0;transform:translateX(-46px);transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.3,1),color .12s;text-shadow:0 1px 8px #04142b}
+#title.on #titlenav button{opacity:1;transform:none}#titlenav button:nth-child(1){transition-delay:.25s}#titlenav button:nth-child(2){transition-delay:.32s}#titlenav button:nth-child(3){transition-delay:.39s}#titlenav button:nth-child(4){transition-delay:.46s}#titlenav button:nth-child(5){transition-delay:.53s}
+#titlenav span{position:relative;display:inline-block;transform:skewX(-9deg)}
+#titlenav button::before{content:"";position:absolute;inset:0;background:var(--orange);transform:skewX(-20deg) scaleX(0);transform-origin:left;transition:transform .16s}#titlenav .at::before{transform:skewX(-20deg)}
+#titlenav .at{color:var(--navy);text-shadow:none}
+/* two chevrons at the end of the bar */
+#titlenav button::after{content:"";position:absolute;right:.75em;top:50%;width:.95em;height:.62em;margin-top:-.31em;background:var(--navy);opacity:0;clip-path:polygon(0 0,20% 0,50% 50%,20% 100%,0 100%,30% 50%,0 0,50% 0,70% 0,100% 50%,70% 100%,50% 100%,80% 50%,50% 0)}#titlenav .at::after{opacity:1}
+#titlehint{margin-top:auto;display:flex;gap:26px;font-size:18px;opacity:0;transition:opacity .6s .8s}#title.on #titlehint{opacity:1}#titlehint span{display:flex;align-items:center;gap:6px}#titlehint i{font-style:normal;font-weight:800;font-size:15px;min-width:28px;height:28px;line-height:24px;text-align:center;border:2px solid #fff;border-radius:14px}#titlehint .w{padding:0 9px}#titlehint span i:last-of-type{margin-right:4px}
+#titlewait{position:absolute;inset:0;z-index:3;display:grid;place-content:center;font-size:22px}
+@media(max-height:540px){#titlebox{top:calc(5vh + var(--st));bottom:calc(4vh + var(--sb))}#titlenav{margin-top:8px;gap:0}#titlenav button{font-size:22px;padding-top:.2em;padding-bottom:.2em;min-height:42px}#titlehint{display:none}}
+@media(orientation:portrait){#title::before{background:linear-gradient(#04142bcc 0,#04142b00 30%,#04142b00 48%,#04142bd9 72%,#04142bf5)}#titlebox{top:calc(5vh + var(--st));right:24px}#title svg{height:auto;width:min(82vw,480px)}#titlenav{margin-top:auto}#titlenav button{font-size:clamp(23px,3.4vh,44px)}#titlehint{margin-top:3vh}}
+#home{font-size:16px;border:2px solid #1f4a5433;min-height:40px;padding:6px 10px;flex:none}#head{display:flex;align-items:center;gap:12px}#menu #head h1{font-size:clamp(24px,min(7vw,4.6vh),35px)}@media(max-width:620px){#home{font-size:15px;padding:6px 8px}#head{gap:10px}#menu #head h1{font-size:min(6vw,28px);white-space:nowrap}}
 </style>
-<div id="title" hidden><svg viewBox="70 0 860 440" role="img" aria-label="Lake Roosevelt Regatta"><g class="rise"><path d="M70 14Q500 102 930 14" fill="none" stroke="#0c3b47" stroke-width="7"/><path d="M128 29h44l-22 50z" fill="#d9381e"/><path d="M198 39h44l-22 50z" fill="#f6ecd6"/><path d="M268 48h44l-22 50z" fill="#1f5fa8"/><path d="M338 53h44l-22 50z" fill="#efb21e"/><path d="M408 57h44l-22 50z" fill="#2c7a4b"/><path d="M478 58h44l-22 50z" fill="#d9381e"/><path d="M548 57h44l-22 50z" fill="#f6ecd6"/><path d="M618 53h44l-22 50z" fill="#1f5fa8"/><path d="M688 48h44l-22 50z" fill="#efb21e"/><path d="M758 39h44l-22 50z" fill="#2c7a4b"/><path d="M828 29h44l-22 50z" fill="#d9381e"/></g><g class="rise"><text x="500" y="212" font-size="122" stroke-width="18">Lake Roosevelt</text></g><g class="rise"><text x="492" y="392" font-size="222" stroke-width="22">Regatta</text></g></svg><button id="opengo">Tap to start</button></div>
+<div id="title" hidden><div id="titlebox">
+  <svg viewBox="0 0 700 300" role="img" aria-label="Lake Roosevelt Regatta"><g class="rise"><g transform="skewX(-9) translate(22 0)"><text x="0" y="92" font-size="104" stroke-width="2.5" textLength="560" lengthAdjust="spacingAndGlyphs">Lake Roosevelt</text></g></g><g class="rise"><g transform="skewX(-9) translate(44 0)"><text x="0" y="250" font-size="196" stroke-width="4" textLength="560" lengthAdjust="spacingAndGlyphs">Regatta</text></g>
+    <!-- the wake behind the name --><path d="M2 292C150 262 300 318 440 290S640 268 700 280C640 284 590 296 460 308S180 286 2 292Z" fill="#ff7a14"/></g></svg>
+  <nav id="titlenav" aria-label="Main menu"><button data-go="quick"><span>Quick race</span></button><button data-go="race"><span>Choose a race</span></button><button data-go="cruise"><span>Cruise</span></button><button data-go="boats"><span>Boathouse</span></button><button data-go="far"><span>Play together</span></button></nav>
+  <div id="titlehint" aria-hidden="true"></div></div><p id="titlewait" hidden>Loading the lake</p></div>
 <div id="load"><b>Lake Roosevelt Regatta</b><span id="loadmsg">Loading the lake</span></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="geo.js?v=20261227b"></script>
-<script src="decode.js?v=20261227b"></script>
-<script src="world.js?v=20261227b"></script>
-<script src="hulls.js?v=20261227b"></script>
-<script src="fleet.js?v=20261227b"></script>
-<script src="boats.js?v=20261227b"></script>
-<script src="chars.js?v=20261227b"></script>
-<script src="game.js?v=20261227b"></script>
-<script src="open.js?v=20261227b"></script>
-<script src="items.js?v=20261227b"></script>
-<script src="air.js?v=20261227b"></script>
-<script src="storm.js?v=20261227b"></script>
-<script src="missions.js?v=20261227b"></script>
-<script src="jail.js?v=20261227b"></script>
-<script src="live.js?v=20261227b"></script>
-<script src="lake.js?v=20261227b"></script>
-<script src="wild.js?v=20261227b"></script>
-<script src="relay.js?v=20261227b"></script>
-<script src="net.js?v=20261227b"></script>
+<script src="geo.js?v=20261227c"></script>
+<script src="decode.js?v=20261227c"></script>
+<script src="world.js?v=20261227c"></script>
+<script src="hulls.js?v=20261227c"></script>
+<script src="fleet.js?v=20261227c"></script>
+<script src="boats.js?v=20261227c"></script>
+<script src="chars.js?v=20261227c"></script>
+<script src="game.js?v=20261227c"></script>
+<script src="open.js?v=20261227c"></script>
+<script src="items.js?v=20261227c"></script>
+<script src="air.js?v=20261227c"></script>
+<script src="storm.js?v=20261227c"></script>
+<script src="missions.js?v=20261227c"></script>
+<script src="jail.js?v=20261227c"></script>
+<script src="live.js?v=20261227c"></script>
+<script src="lake.js?v=20261227c"></script>
+<script src="wild.js?v=20261227c"></script>
+<script src="relay.js?v=20261227c"></script>
+<script src="net.js?v=20261227c"></script>
 </body></html>

@@ -151,7 +151,7 @@ const MEN={},SEAT={runabout:[-.44,.96,.34,1.0],hydro:[0,.66,-.5,1.0],jet:[-.5,1.
 {const fit0=Boat.prototype.fit;Boat.prototype.fit=function(type){fit0.call(this,type);this.man=null;const c=this.driver;if(c==null)return;
     const S=SEAT[this.t.id],key=c+(this.human?'':'r'),g=this.man=MEN[key]||(MEN[key]=buildChar(CHARS[c],!this.human));g.position.set(S[0],S[1],S[2]);g.scale.setScalar(S[3]*(CHARS[c].size||1));if(g.userData.wheel)g.remove(g.userData.wheel.parent);
     const w=new THREE.Group();w.add(new THREE.Mesh(new THREE.TorusGeometry(.24,.035,8,22),cm('#1d2224')),bx(.44,.04,.03,'#8d9496',0,0,0),bx(.04,.24,.03,'#8d9496',0,-.12,0));const h=new THREE.Group();h.add(w);h.position.set(0,.6,-.66);h.rotation.x=-.5;g.add(h);g.userData.wheel=w;this.body.add(g)};
- const draw0=Boat.prototype.draw;Boat.prototype.draw=function(t){draw0.call(this,t);if(this.man&&this.active){const n=performance.now(),dt=window.TEST?1/60:Math.min(.05,(n-(this.manT||n))/1000);this.manT=n;poseChar(this.man,this,dt)}}}
+ const draw0=Boat.prototype.draw;Boat.prototype.draw=function(t,near){draw0.call(this,t,near);if(this.man&&this.active){const n=performance.now(),dt=window.TEST?1/60:Math.min(.05,(n-(this.manT||n))/1000);this.manT=n;poseChar(this.man,this,dt)}}}
 /* menu pictures, drawn once from the same models */
 const FACES=[];function drawFaces(){const s=new THREE.Scene(),c=new THREE.PerspectiveCamera(24,1,.1,50),ex=R.toneMappingExposure;s.background=col('#a9c6d8');s.add(new THREE.HemisphereLight('#fff','#a89880',2.1));const d=new THREE.DirectionalLight('#fff3e0',2.2);d.position.set(-3,4,-6);s.add(d);
   R.setPixelRatio(1);R.setSize(176,176,false);R.toneMappingExposure=1;R.setScissorTest(false);R.setViewport(0,0,176,176);
