@@ -183,7 +183,7 @@ const gameKind=()=>pick.m===2?'cruise':pick.m===5?'jail':mission()?'mission':'ra
 const weatherNow=()=>live()?['Live','Calm','Stormy'][pick.lw]:pick.w?'Stormy':'Calm',timeNow=()=>live()?pick.lh<0?liveClock():clock12(pick.lh):pick.w?'':SKY[pick.s].name.toLowerCase(),conditions=()=>[weatherNow(),timeNow()].filter(Boolean).join(', ');
 /* which boat a player will really have: missions and police have their own rules */
 const boatOf=i=>mission()?missionBoat():jb()?jailType(pick.ks[i],pick.bs[i]):pick.bs[i],fixedHull=t=>/skiff|police/.test(BOATS[t].id);
-let warm=0,houseOld=true;
+let warm=0,houseOld=true,bay=0;
 /* a place on the whole lake: the listed one the boat is at, or the nearest */
 const spotHere=()=>!NET.guest()&&Array.isArray(pick.lx)&&pick.lx.length===3?pick.lx:LK.spot,spotAt_=()=>{const s=spotHere(),on=LK.spots.findIndex(q=>q[2]&&Math.hypot(q[5]-s[0],q[6]-s[1])<250);return on<0?nearSpot(LK,s[0],s[1])[0]:on};
 /* what someone else already has is left out, so two people never share a driver or a color */
@@ -192,7 +192,7 @@ const CLOCKS=[-1,6,9,12,15,18,21,0];
 /* the settings that change with an arrow on each side: what they can be, what they are now, and which choice they make */
 const STEPS={mode:[()=>[0,1,3,2,5],()=>pick.m,'modes'],course:[()=>all(LAKEI),()=>pick.c,'courses'],spot:[()=>LK?all(LK.spots.length).filter(i=>LK.spots[i][2]):[],()=>LK?spotAt_():-1,'courses'],
   weather:[()=>all(live()?3:2),()=>live()?pick.lw:pick.w,'weather'],hour:[()=>all(CLOCKS.length),()=>Math.max(0,CLOCKS.indexOf(pick.lh)),'hours'],light:[()=>all(SKY.length),()=>pick.s,'times'],speed:[()=>all(SPEEDS.length),()=>pick.v,'speeds'],
-  driver:[()=>spare('d',CHARS.length),()=>pick.ds[sel],'drivers'],boat:[()=>all(BOATS.length).filter(i=>!(jb()&&i===4)),()=>pick.bs[sel],'boats'],color:[()=>spare('c',PAINT.length),()=>pick.cs[sel],'colors'],throttle:[()=>[0,1],()=>pick.t,'throttle'],sound:[()=>[0,1],()=>+muted,'sounds']};
+  throttle:[()=>[0,1],()=>pick.t,'throttle'],sound:[()=>[0,1],()=>+muted,'sounds']};
 const HOSTS=/courses|modes|times|speeds|weather|sizes|hours/;
 function turn(k,d){const[L,at,id]=STEPS[k],e=$('s-'+k);if(e.classList.contains('fixed'))return;const l=L(),i=l.indexOf(at());if(!l.length)return;apply_(id,l[((i<0&&d<0?0:i)+d+l.length)%l.length])}
 function putStep(k,small,big,fixed){const e=$('s-'+k),lock=fixed||NET.guest()&&HOSTS.test(STEPS[k][2]);e.classList.toggle('fixed',!!lock);e.tabIndex=lock?-1:0;e.setAttribute('role',lock?'group':'spinbutton');const plain=small+': '+big.replace(/<[^>]*>/g,'');e.setAttribute('aria-label',plain);if(!lock)e.setAttribute('aria-valuetext',plain);e.innerHTML=`<button tabindex="-1" aria-hidden="true" data-d="-1">${icon('open')}</button><span><small>${small}</small>${big}</span><button tabindex="-1" aria-hidden="true" data-d="1">${icon('open')}</button>`}
@@ -203,7 +203,8 @@ function ui(){const spot_=spotNow();if(pick.m===4&&!mission()){pick.m=pick.rf;fi
   const seg=(id,L,on,skip)=>{$(id).innerHTML=L.map((t,i)=>`<button data-i="${i}" aria-pressed="${on===i}"${skip&&skip(i)?' hidden':''}${guest&&HOSTS.test(id)?' disabled':''}>${t}</button>`).join('')};
   $('mtitle').textContent=TITLES[V];$('home').hidden=(NET.on||NET.busy)&&tab==='crew'&&!trail.length;$('ghost').hidden=!guest;
   /* the game */
-  seg('modes',MODES,pick.m,i=>!RACES.includes(i));if(G==='race')putStep('course',`Course ${pick.c+1} of ${LAKEI}, ${REGIONS[pick.c].mi} miles`,COURSES[pick.c].name);
+  seg('modes',MODES,pick.m,i=>!RACES.includes(i));if(G==='race')putStep('course',`Course ${pick.c+1} of ${LAKEI}, ${REGIONS[pick.c].mi} miles`,COURSES[pick.c].name);$('courses').innerHTML=G!=='race'?'':COURSES.map((c,i)=>i===LAKEI?'':`<button data-i="${i}" aria-pressed="${pick.c===i}"${guest?' disabled':''}><span>${i+1}. ${c.name}</span><small>${REGIONS[i].mi} miles</small></button>`).join('');
+  $('spots').innerHTML=live()&&LK?LK.spots.map((q,i)=>q[2]?`<button data-i="${i}" aria-pressed="${spotAt_()===i}"${guest?' disabled':''}>${q[0]}</button>`:'').join(''):'';
   if(live()){const q=LK&&LK.spots[spotAt_()];putStep('spot',q?`Start here, or tap the map`:'The whole lake',q?q[0]:'Loading',!q)}
   $('mname').textContent=MISSIONS[0].name;$('mtext').textContent=MISSIONS[0].note+' Stay out of sight for ten seconds, or find two life jackets in the water and stop.';
   $('zrow').hidden=$('krow').hidden=!jb();seg('sizes',['3','4','5'],pick.z-3);seg('sides_',['Police','Runners'],pick.ks[sel]);$('khead').textContent=many?'Player '+(sel+1):'Your side';
@@ -213,15 +214,16 @@ function ui(){const spot_=spotNow();if(pick.m===4&&!mission()){pick.m=pick.rf;fi
   seg('players',['1','2','3','4'],pick.p);$('prow').hidden=touch||!!NET.mode||NET.on;$('cards').hidden=!many;putStep('mode','Game',MODES[pick.m]);putLink('tab-race','race',G==='race'?'Course':G==='cruise'?'Start':'Round',G==='race'?COURSES[pick.c].name:G==='cruise'?LK?LK.spots[spotAt_()][0]:'':pick.z+' boats a side');
   $('cards').innerHTML=many?humans4(n).map(i=>`<button data-i="${i}" aria-pressed="${sel===i}" aria-label="Player ${i+1}, ${CHARS[pick.ds[i]].name}" style="--pc:${PAINT[pick.cs[i]][0]};--pf:${onHue(pick.cs[i])}"><em>${i+1}</em><img alt="" src="${FACES[pick.ds[i]]}"><span>${CHARS[pick.ds[i]].name}<small>${padNo(i)>=0?'Controller '+(padNo(i)+1):KEYS[i][0]}</small></span></button>`).join(''):'';
   /* Boathouse */
-  const bt=boatOf(sel),b=BOATS[bt],cop=jb()&&!pick.ks[sel],D=CHARS[pick.ds[sel]],L=STEPS.boat[0]();
-  putStep('driver','Driver',D.name);putStep('boat',cop?'Police all drive this boat':mission()?'The boat for this mission':`Boat ${L.indexOf(bt)+1} of ${L.length}`,b.name,cop||mission());putStep('color',fixedHull(bt)?'Number color':'Color',`<i id="swatch" style="background:${PAINT[pick.cs[sel]][0]}"></i>${HUES[pick.cs[sel]]}`);
-  $('info').innerHTML=[['Speed',0],['Turning',1]].map(([t,k])=>`<div class="bar"><span>${t}</span><i><i style="width:${b.bars[k]*100}%"></i></i></div>`).join('');
+  const bt=boatOf(sel),b=BOATS[bt],cop=jb()&&!pick.ks[sel],D=CHARS[pick.ds[sel]],fixed=cop||mission();
+  seg('parts',['Boat','Driver','Color'],bay);const who=(k,i)=>(NET.on?NET.R.map(r=>r[k]):pick[k+'s'].slice(0,n)).findIndex((v,j)=>v===i&&j!==(NET.on?NET.me:sel)),one=(i,on,pic,t,k)=>{const o=k?who(k,i):-1;return`<button data-i="${i}" aria-pressed="${on}"${o>=0?` disabled title="Player ${o+1} has this"`:''}><i>${pic}${o>=0?`<em>${o+1}</em>`:''}</i>${t}</button>`};
+  $('picks').className='p'+bay;$('picks').innerHTML=bay===0?fixed?'':BOATS.map((q,i)=>jb()&&i===4?'':one(i,bt===i,`<img alt="" src="menu/boat${i}-${pick.cs[sel]}.jpg">`,q.name)).join(''):bay===1?CHARS.map((c,i)=>one(i,pick.ds[sel]===i,`<img alt="" src="${FACES[i]}">`,c.name,'d')).join(''):PAINT.map((p,i)=>one(i,pick.cs[sel]===i,`<u style="background:linear-gradient(${p[0]} 66%,${p[1]} 66% 82%,${p[0]} 82%)"></u>`,HUES[i],'c')).join('');
+  $('info').innerHTML=bay===0?`<b>${b.name}</b><p class="fine">${cop?'Police all drive this boat. Choose Runners to use your own.':mission()?'This mission is played in this boat.':b.note+'.'}</p>`+[['Speed',0],['Turning',1]].map(([t,k])=>`<div class="bar"><span>${t}</span><i><i style="width:${b.bars[k]*100}%"></i></i></div>`).join(''):bay===1?`<b>${D.name}</b><p class="fine">Driving the ${b.name.toLowerCase()}.</p>`:`<b>${HUES[pick.cs[sel]]}</b><p class="fine">${fixedHull(bt)?'The '+b.name.toLowerCase()+' keeps its own paint. This is the color of its number.':'The color of your boat, and of your marker on the map.'}</p>`;
   putLink('tab-boats','boat',many?'Drivers and boats':'Driver and boat',many?n+' players':mission()?D.name:D.name+', '+b.name.toLowerCase());
   /* settings */
   $('s-throttle').hidden=touch;putStep('throttle','Throttle',THROTTLE[pick.t]);putStep('sound','Sound',muted?'Off':'On');$('pads').hidden=touch;
   $('help').textContent=(touch?'Slide the lever to set your speed. In a goofy race, tap a boat to throw at it.':many?humans4(n).map(i=>`Player ${i+1}: ${how(i)}.`).join(' '):'Arrows or WASD to drive, Space to boost. In a goofy race, F throws and Q marks another boat.')+' A gate scores 10, or 15 through the middle, and five in a row add 25. First place adds 150, last adds 30.';
   $('tab-crew').hidden=V!==G;$('tab-crew').innerHTML=icon('together')+`<span>${NET.on?'Room '+NET.code+': '+NET.R.length:many?n+' players':'Solo'}</span>`;
-  if(!busy)goText();
+  if(!busy||panel())goText();
   $('map').setAttribute('aria-label','Map of Lake Roosevelt. Tap the water to choose where to start');$('map').innerHTML=live()?lakeDots():'';paint_(pic);showTitle();spotBack(spot_)}
 /* the red button starts the game, or closes a small panel */
 const panel=()=>tab==='boats'||tab==='cond'||tab==='set';
@@ -229,7 +231,7 @@ function goText(){const w=panel()?'':blocked();$('go').disabled=!!w;$('go').inne
 /* one way to make any choice, from an arrow, a button or a key */
 const CH={},choose=(id,f)=>{CH[id]=f};
 function apply_(id,i){if(NET.guest()&&HOSTS.test(id))return;CH[id](i);changed();save();ui();if(id==='courses'&&!offShore())loadSoon();else if(!busy)reset()}
-for(const id of['modes','sizes','sides_','players','cards'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.i;apply_(id,i);const c=$(id).querySelector(`[data-i="${i}"]`);if(c)c.focus()});
+for(const id of['modes','sizes','sides_','players','cards','courses','spots','parts','picks'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.i;if(id==='parts'){bay=i;ui()}else apply_(id==='spots'?'courses':id==='picks'?['boats','drivers','colors'][bay]:id,i);const c=$(id).querySelector(`[data-i="${i}"]`);if(c)c.focus()});
 $('body').addEventListener('click',e=>{const s=e.target.closest('.step');if(!s||s.classList.contains('fixed'))return;const b=e.target.closest('button');turn(s.id.slice(2),b?+b.dataset.d:1);s.focus({preventScroll:true})});
 choose('sizes',i=>pick.z=i+3);choose('sides_',i=>pick.ks[sel]=i);choose('courses',i=>{if(offShore())return;if(live())return lakePick(i);if(pick.c!==i)pick.s=COURSES[i].sky;pick.c=pick.pc=i});choose('modes',i=>{const c=pick.c;pick.m=i;fixC();if(pick.c!==c)loadSoon()});choose('times',i=>pick.s=i);choose('weather',i=>{if(live())pick.lw=i;else pick.w=i});
 choose('hours',i=>{pick.lh=CLOCKS[i];hourFrom=window.NOW||Date.now();if(live())liveSky()});
