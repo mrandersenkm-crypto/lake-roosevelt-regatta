@@ -61,11 +61,8 @@ function spotOf(j,i){const q=j.spots[i];if(!q)return null;const k=q[7],dx=j.path
 const nearSpot=(L,x,z)=>{let b=1e18,k=0;L.spots.forEach((q,i)=>{const d=(q[3]-x)**2+(q[4]-z)**2;if(d<b){b=d;k=i}});return[k,Math.sqrt(b)]};
 const lakeSpot=()=>LK&&LK.spot?LK.spot.map((v,i)=>Math.round(v*(i<2?1:100))/(i<2?1:100)):pick.lx,lakeMoved=()=>!LK||!LK.spot||!!pick.lx&&Math.hypot(pick.lx[0]-LK.spot[0],pick.lx[1]-LK.spot[1])>60;
 const mileOf=k=>Math.round(REG.mi[clamp(k,0,PN-1)|0]);
-function lakeList(){if(!LK)return'<p class="fine">Loading the whole lake</p>';const s=LK.spot,o=nearSpot(LK,s[0],s[1]),on=LK.spots.findIndex((q,i)=>q[2]&&Math.hypot(q[5]-s[0],q[6]-s[1])<250);
-  return'<p class="fine">Choose where to start, or tap the map. The whole lake is open.</p>'+(on<0?`<button class="wide" data-i="-1" aria-pressed="true">Where you left off<small>Near ${LK.spots[o[0]][0]}, mile ${mileOf(LK.at)}</small></button>`:'')+LK.spots.map((q,i)=>q[2]?`<button data-i="${i}" aria-pressed="${on===i}">${q[0]}<small>${Math.hypot(REG.path[2*q[7]]-q[5],REG.path[2*q[7]+1]-q[6])>2600?'Spokane arm':'Mile '+mileOf(q[7])}</small></button>`:'').join('')}
-const lakeFrom=()=>{if(!LK)return'The whole lake';const s=LK.spot;return'From near '+LK.spots[nearSpot(LK,s[0],s[1])[0]][0]};
 function lakePick(i){if(!LK||i<0)return;pick.lx=spotOf(LK.j,i)}
-const lakeDots=()=>LK?LK.spots.map((q,i)=>q[2]?`<circle cx="${q[3]+REG.ox}" cy="${q[4]+REG.oz}" r="1300" fill="#fff"/>`:'').join('')+`<circle cx="${LK.spot[0]+REG.ox}" cy="${LK.spot[1]+REG.oz}" r="2500" fill="#d9381e" stroke="#fff" stroke-width="900"/>`:'';
+const lakeDots=()=>LK?LK.spots.map((q,i)=>q[2]?`<circle cx="${q[3]+REG.ox}" cy="${q[4]+REG.oz}" r="1300" fill="#fff"/>`:'').join('')+`<circle cx="${spotHere()[0]+REG.ox}" cy="${spotHere()[1]+REG.oz}" r="2500" fill="#d9381e" stroke="#fff" stroke-width="900"/>`:'';
 $('map').addEventListener('click',e=>{if(!live()||!LK||busy||NET.guest())return;const m=$('map').getScreenCTM();if(!m)return;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse()),k=nearIdx(LK.j,p.x-REG.ox,p.y-REG.oz),j=LK.j.path;pick.lx=[j[2*k],j[2*k+1],Math.round(Math.atan2(-(j[2*k+8]-j[2*k]),-(j[2*k+9]-j[2*k+1]))*100)/100];changed();save();go2()});
 /* ---------- going to a place, from the menu ---------- */
 async function loadLake(ok){const L=await lakeData();if(ok&&!ok())return false;let s=pick.lx;if(!Array.isArray(s)||s.length!==3||!s.every(Number.isFinite)||s[0]<L.j.win[0]||s[0]>L.j.win[2]||s[1]<-46000||s[1]>L.j.win[3])s=spotOf(L.j,Math.max(0,L.spots.findIndex(q=>q[0]==='Jones Bay')));
