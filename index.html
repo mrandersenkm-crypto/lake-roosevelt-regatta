@@ -169,24 +169,38 @@ button[aria-pressed=true] small{color:#c9dcdc!important}
   <div id="touch"><button id="tl" aria-label="Steer left">Left</button><button id="tr" aria-label="Steer right">Right</button><button id="tb">Boost</button></div>
 </div>
 <div id="over" hidden><div id="card"></div></div>
+<style>
+#load{transition:opacity .7s}#load.gone{opacity:0;pointer-events:none}
+#title{position:fixed;inset:0;z-index:4;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(6vh + var(--st)) 16px calc(4vh + var(--sb))}
+#title::after{content:"";position:absolute;inset:0;background:var(--deep);opacity:0;pointer-events:none;transition:opacity .38s}#title.off::after{opacity:1}
+#title.off:not(.on)::after{opacity:0}
+#title svg{width:min(88vw,80vh,780px);height:auto;overflow:visible}
+#title text{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-style:italic;font-weight:800;text-anchor:middle;paint-order:stroke;stroke:#0c3b47;stroke-linejoin:round;fill:#fff}
+#title .rise{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .9s cubic-bezier(.2,.8,.3,1)}#title .rise+.rise{transition-delay:.18s}#title .rise+.rise+.rise{transition-delay:.4s}
+#title.on .rise{opacity:1;transform:none}
+#opengo{position:relative;background:var(--red);color:#fff;font-weight:800;font-size:26px;text-align:center;padding:12px 30px;min-height:54px;opacity:0;pointer-events:none;transition:opacity .6s 1s}#title.on #opengo{opacity:1;pointer-events:auto}
+@media(max-height:540px){#title{padding-top:calc(3vh + var(--st));padding-bottom:calc(3vh + var(--sb))}#title svg{width:min(60vw,96vh)}#opengo{font-size:21px;min-height:46px;padding:8px 24px}}
+</style>
+<div id="title" hidden><svg viewBox="70 0 860 440" role="img" aria-label="Lake Roosevelt Regatta"><g class="rise"><path d="M70 14Q500 102 930 14" fill="none" stroke="#0c3b47" stroke-width="7"/><path d="M128 29h44l-22 50z" fill="#d9381e"/><path d="M198 39h44l-22 50z" fill="#f6ecd6"/><path d="M268 48h44l-22 50z" fill="#1f5fa8"/><path d="M338 53h44l-22 50z" fill="#efb21e"/><path d="M408 57h44l-22 50z" fill="#2c7a4b"/><path d="M478 58h44l-22 50z" fill="#d9381e"/><path d="M548 57h44l-22 50z" fill="#f6ecd6"/><path d="M618 53h44l-22 50z" fill="#1f5fa8"/><path d="M688 48h44l-22 50z" fill="#efb21e"/><path d="M758 39h44l-22 50z" fill="#2c7a4b"/><path d="M828 29h44l-22 50z" fill="#d9381e"/></g><g class="rise"><text x="500" y="212" font-size="122" stroke-width="18">Lake Roosevelt</text></g><g class="rise"><text x="492" y="392" font-size="222" stroke-width="22">Regatta</text></g></svg><button id="opengo">Tap to start</button></div>
 <div id="load"><b>Lake Roosevelt Regatta</b><span id="loadmsg">Loading the lake</span></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="geo.js?v=20261226a"></script>
-<script src="decode.js?v=20261226a"></script>
-<script src="world.js?v=20261226a"></script>
-<script src="hulls.js?v=20261226a"></script>
-<script src="fleet.js?v=20261226a"></script>
-<script src="boats.js?v=20261226a"></script>
-<script src="chars.js?v=20261226a"></script>
-<script src="game.js?v=20261226a"></script>
-<script src="items.js?v=20261226a"></script>
-<script src="air.js?v=20261226a"></script>
-<script src="storm.js?v=20261226a"></script>
-<script src="missions.js?v=20261226a"></script>
-<script src="jail.js?v=20261226a"></script>
-<script src="live.js?v=20261226a"></script>
-<script src="lake.js?v=20261226a"></script>
-<script src="wild.js?v=20261226a"></script>
-<script src="relay.js?v=20261226a"></script>
-<script src="net.js?v=20261226a"></script>
+<script src="geo.js?v=20261227a"></script>
+<script src="decode.js?v=20261227a"></script>
+<script src="world.js?v=20261227a"></script>
+<script src="hulls.js?v=20261227a"></script>
+<script src="fleet.js?v=20261227a"></script>
+<script src="boats.js?v=20261227a"></script>
+<script src="chars.js?v=20261227a"></script>
+<script src="game.js?v=20261227a"></script>
+<script src="open.js?v=20261227a"></script>
+<script src="items.js?v=20261227a"></script>
+<script src="air.js?v=20261227a"></script>
+<script src="storm.js?v=20261227a"></script>
+<script src="missions.js?v=20261227a"></script>
+<script src="jail.js?v=20261227a"></script>
+<script src="live.js?v=20261227a"></script>
+<script src="lake.js?v=20261227a"></script>
+<script src="wild.js?v=20261227a"></script>
+<script src="relay.js?v=20261227a"></script>
+<script src="net.js?v=20261227a"></script>
 </body></html>
