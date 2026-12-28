@@ -44,7 +44,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 #pane{position:absolute;left:var(--x);top:var(--y);bottom:var(--yb);width:var(--w);display:flex;flex-direction:column;gap:18px}
 #head{display:flex;align-items:flex-start;gap:20px;flex:none}#head h1{font-weight:800;font-size:46px;line-height:.95;transform:skewX(-9deg);white-space:nowrap}#head .wk{width:150px;margin-top:5px}
 /* the shapes lean and the words stand upright. Room is left at the sides for the lean and for the focus outline */
-#body{flex:1 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:14px;align-items:flex-start;padding:8px 16px 20px 32px;margin:-8px -16px -10px -32px;-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),#0000);mask-image:linear-gradient(#000 calc(100% - 20px),#0000);scrollbar-width:thin;scrollbar-color:#8fb0b3 transparent}#body>*{flex:none;max-width:100%}
+#body{flex:1 1 auto;min-height:0;overflow:hidden auto;touch-action:pan-y;display:flex;flex-direction:column;gap:14px;align-items:flex-start;padding:8px 16px 20px 32px;margin:-8px -16px -10px -32px;-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),#0000);mask-image:linear-gradient(#000 calc(100% - 20px),#0000);scrollbar-width:thin;scrollbar-color:#8fb0b3 transparent}#body>*{flex:none;max-width:100%}
 #foot{flex:none}
 #menu[data-view=race] [data-v]:not([data-v~=race]){display:none!important}#menu[data-view=cruise] [data-v]:not([data-v~=cruise]){display:none!important}#menu[data-view=mission] [data-v]:not([data-v~=mission]){display:none!important}#menu[data-view=jail] [data-v]:not([data-v~=jail]){display:none!important}#menu[data-view=crew] [data-v]:not([data-v~=crew]){display:none!important}#menu[data-view=boats] [data-v]:not([data-v~=boats]){display:none!important}#menu[data-view=set] [data-v]:not([data-v~=set]){display:none!important}
 #menu [hidden]{display:none!important}
@@ -256,24 +256,24 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
   <div id="titlehint" class="plate" aria-hidden="true"></div><p id="titlewait" hidden>Loading the lake</p></div>
 <div id="load"><b>Lake Roosevelt Regatta</b><span id="loadmsg">Loading the lake</span></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="geo.js?v=20261227d"></script>
-<script src="decode.js?v=20261227d"></script>
-<script src="world.js?v=20261227d"></script>
-<script src="hulls.js?v=20261227d"></script>
-<script src="fleet.js?v=20261227d"></script>
-<script src="boats.js?v=20261227d"></script>
-<script src="chars.js?v=20261227d"></script>
-<script src="game.js?v=20261227d"></script>
-<script src="open.js?v=20261227d"></script>
-<script src="items.js?v=20261227d"></script>
-<script src="air.js?v=20261227d"></script>
-<script src="storm.js?v=20261227d"></script>
-<script src="missions.js?v=20261227d"></script>
-<script src="jail.js?v=20261227d"></script>
-<script src="live.js?v=20261227d"></script>
-<script src="lake.js?v=20261227d"></script>
-<script src="wild.js?v=20261227d"></script>
-<script src="relay.js?v=20261227d"></script>
-<script src="net.js?v=20261227d"></script>
-<script src="menu.js?v=20261227d"></script>
+<script src="geo.js?v=20261227e"></script>
+<script src="decode.js?v=20261227e"></script>
+<script src="world.js?v=20261227e"></script>
+<script src="hulls.js?v=20261227e"></script>
+<script src="fleet.js?v=20261227e"></script>
+<script src="boats.js?v=20261227e"></script>
+<script src="chars.js?v=20261227e"></script>
+<script src="game.js?v=20261227e"></script>
+<script src="open.js?v=20261227e"></script>
+<script src="items.js?v=20261227e"></script>
+<script src="air.js?v=20261227e"></script>
+<script src="storm.js?v=20261227e"></script>
+<script src="missions.js?v=20261227e"></script>
+<script src="jail.js?v=20261227e"></script>
+<script src="live.js?v=20261227e"></script>
+<script src="lake.js?v=20261227e"></script>
+<script src="wild.js?v=20261227e"></script>
+<script src="relay.js?v=20261227e"></script>
+<script src="net.js?v=20261227e"></script>
+<script src="menu.js?v=20261227e"></script>
 </body></html>
