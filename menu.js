@@ -18,7 +18,7 @@ let picOn='';
 /* the course map, shown on its own screen */
 function paint_(V){if($('menu').hidden)return;if(V==='spot'){const e=$('lakepic');if(!e.src){e.src='menu/cruise.jpg';lakeNames()}}
   if(!paint_.all){paint_.all=1;setTimeout(()=>{for(let i=0;i<LAKEI;i++)new Image().src=`menu/course${i}.jpg`},1500)}
-  if(V!=='course')return;fit_();const k='course'+pick.c;if(k===picOn)return;picOn=k;const e=$('scene'),i=new Image();e.classList.add('swap');$('marks').classList.add('swap');
+  if(V!=='course')return;fetchAhead();fit_();const k='course'+pick.c;if(k===picOn)return;picOn=k;const e=$('scene'),i=new Image();e.classList.add('swap');$('marks').classList.add('swap');
   const put=ok=>{if(picOn!==k)return;if(ok){$('pic').src=i.src;$('stage').style.setProperty('--back',`url(${new URL(`menu/edge${pick.c}.jpg`,location.href)})`)}$('pic').style.visibility=ok?'':'hidden';drawLine(pick.c);e.classList.remove('swap');$('marks').classList.remove('swap')};i.onload=()=>setTimeout(put,still?0:120,true);i.onerror=()=>{picOn=picOn===k?'?':picOn;put(false)};i.src='menu/'+k+'.jpg'}
 /* the small drawing of the course line inside the panel. The long way always runs across, so a course that goes north is turned on its side */
 function sketch(G){const e=$('sketch');let q=null;if(G==='race')q=ROUTES[pick.pc];const key=G+(q?q.length+','+q[0]:'');if(e.key===key)return;e.key=key;if(!q){e.innerHTML='';return}
@@ -60,7 +60,7 @@ function menuPad(){const c=inCard();if(teach)return;const N={};for(const g of fo
   for(const k in PADM)delete PADM[k];Object.assign(PADM,N,{seen:1})}
 
 /* ---------- each frame while a menu screen is open ---------- */
-function menuFrame(dt){menuPad();if(state!=='menu'||OPEN)return;$('menu').classList.toggle('wait',busy);if(busy)return;const V=view();if(V==='boats'){if(houseOld)drawHouse()}else if(V==='course'){if(warm>0){warm--;draw(dt)}}else if(!touch||frames%2)draw(dt)}
+function menuFrame(dt){menuPad();if(state!=='menu'||OPEN)return;const V=view();/* the course map and the lake map are pictures of their own, so they stay clear while the 3D lake loads behind them */$('menu').classList.toggle('wait',busy&&V!=='course'&&V!=='spot');if(busy)return;if(V==='boats'){if(houseOld)drawHouse()}else if(V==='course'){if(warm>0){warm--;draw(dt)}}else if(!touch||frames%2)draw(dt)}
 
 /* ---------- the boat behind the menus ---------- */
 /* The chosen boat and driver run in a wide circle on the chosen course, in the chosen weather and light, as on the title screen */

@@ -26,7 +26,7 @@ function vn(x,z){const i=Math.floor(x),j=Math.floor(z);let a=x-i,b=z-j;a=a*a*(3-
 let WK=null,jobN=0;const JOBS=new Map();try{WK=new Worker('worker.js'+new URL(document.currentScript.src).search);WK.onmessage=e=>{const j=JOBS.get(e.data.id);if(!j)return;JOBS.delete(e.data.id);e.data.err?DECODE[j.kind](j.arg).then(j.ok,j.no):j.ok(e.data.r)};
   WK.onerror=()=>{WK=null;for(const j of JOBS.values())DECODE[j.kind](j.arg).then(j.ok,j.no);JOBS.clear()}}catch(e){WK=null}
 const job=(kind,arg)=>WK?new Promise((ok,no)=>{const id=++jobN;JOBS.set(id,{kind,arg,ok,no});WK.postMessage({id,kind,arg})}):DECODE[kind](arg);
-const bytes=async f=>{const r=await fetch(f);if(!r.ok)throw Error(f+' '+r.status);return r.arrayBuffer()};
+const RAW=new Map(),fetch_=async f=>{const r=await fetch(f);if(!r.ok)throw Error(f+' '+r.status);return r.arrayBuffer()},bytes=f=>RAW.get(f)||fetch_(f);
 const heights=async(f,q,half)=>job('heights',{buf:await bytes(f),q,half}),canopy=async f=>job('canopy',{buf:await bytes(f)});
 let FAR,FINE,MID;const FX=-66000,FZ=-82800,FC=120;
 function grid4(m,u,v){const w=m.w;u=clamp(u,0,w-1.001);v=clamp(v,0,m.h-1.001);const i=u|0,j=v|0,k=j*w+i,a=u-i,b=v-j,o=m.o;return lerp(lerp(o[k],o[k+1],a),lerp(o[k+w],o[k+w+1],a),b)}
@@ -158,7 +158,7 @@ function halfTex(o,w,h){const t=new THREE.DataTexture(o,w,h,THREE.RedFormat,THRE
 /* ground color from USGS aerial photos: 5 m near the race, 24 m around it, 120 m far away */
 const PH={uC1:{value:null},uC2:{value:null},uC3:{value:null},uE1:{value:new THREE.Vector4()},uE2:{value:new THREE.Vector4()},uE3:{value:new THREE.Vector4()},uOff:{value:new THREE.Vector2()},uRk:{value:null}}; // uRk: rock detail taken from a photo of the cliffs by Jones Bay
 photo('rock.jpg').then(t=>{t.colorSpace=THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;PH.uRk.value=t});
-async function photo(f){const m=await createImageBitmap(await(await fetch(f)).blob(),{imageOrientation:'none'}),t=new THREE.Texture(m);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;return t}
+async function photo(f){const m=await createImageBitmap(new Blob([await bytes(f)],{type:'image/jpeg'}),{imageOrientation:'none'}),t=new THREE.Texture(m);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;return t}
 const PHGL=`uniform sampler2D uC1,uC2,uC3;uniform vec4 uE1,uE2,uE3;uniform vec2 uOff;
   vec3 photo(vec2 p){vec2 a=(p-uE1.xy)/uE1.zw,b=(p-uE2.xy)/uE2.zw,c=(p+uOff+vec2(66060.,82860.))/vec2(132000.,159600.);vec2 da=min(a,1.-a),db=min(b,1.-b);
     vec3 r=texture2D(uC3,clamp(c,0.,1.)).rgb;r=mix(r,texture2D(uC2,clamp(b,0.,1.)).rgb,smoothstep(0.,.05,min(db.x,db.y)));return mix(r,texture2D(uC1,(p-uE3.xy)/uE3.zw).rgb,smoothstep(0.,.06,min(da.x,da.y)));}`;
@@ -315,8 +315,13 @@ function buildMarks(D=REG.k){const O={white:[-10000,44200],jones:[-18100,41000],
 /* everything one region needs, kept in memory so going back to it is instant */
 const KEEP=matchMedia('(pointer:coarse)').matches?2:5,STORE=new Map();let NOWR=null,farP=null;
 const farMaps=()=>farP||(farP=Promise.all([photo('far_color.jpg').then(t=>{PH.uC3.value=t}),canopy('far_trees.png').then(q=>{TF=q}),heights('far.png',4).then(m=>{FAR=m})]).catch(e=>{farP=null;throw e}));
+/* phones and tablets unpack only two courses at a time, but keep the small downloaded files of each, so a course can be chosen without waiting for the network */
+const FILES_=['.json','_fine.png','_mid.png','_trees.png','_treesmid.png','_color.jpg','_colormid.jpg'];
+const keepRaw=k=>Promise.all(FILES_.map(e=>{const f=k+e;let p=RAW.get(f);if(!p){p=fetch_(f);RAW.set(f,p);p.catch(()=>RAW.delete(f))}return p}));
+let fetching=false;async function fetchAhead(){if(fetching||KEEP>=5||(navigator.connection&&navigator.connection.saveData))return;fetching=true;for(const r of REGIONS)if(r.k!=='lake'){try{await keepRaw(r.k)}catch(e){fetching=false;return}}}
 function regionData(k){let p=STORE.get(k);if(p){STORE.delete(k);STORE.set(k,p);return p}
-  p=(async()=>{const J=fetch(k+'.json').then(r=>{if(!r.ok)throw Error(k);return r.json()}),[j,S,f,m,tn,tm,c1,c2]=await Promise.all([J,J.then(j=>job('shore',{rings:j.rings,CELL})),heights(k+'_fine.png',8),heights(k+'_mid.png',8,true),canopy(k+'_trees.png'),canopy(k+'_treesmid.png'),photo(k+'_color.jpg'),photo(k+'_colormid.jpg'),farMaps()]);
+  if(KEEP<5)keepRaw(k).catch(()=>{});
+  p=(async()=>{const J=bytes(k+'.json').then(b=>JSON.parse(new TextDecoder().decode(b))),[j,S,f,m,tn,tm,c1,c2]=await Promise.all([J,J.then(j=>job('shore',{rings:j.rings,CELL})),heights(k+'_fine.png',8),heights(k+'_mid.png',8,true),canopy(k+'_trees.png'),canopy(k+'_treesmid.png'),photo(k+'_color.jpg'),photo(k+'_colormid.jpg'),farMaps()]);
     return{k,j,S,f,m,tn,tm,c1,c2,tSD:halfTex(S.half,S.GW,S.GH),tH:halfTex(m.half,m.w,m.h)}})();
   STORE.set(k,p);p.catch(()=>STORE.delete(k));
   for(const q of [...STORE.keys()])if(STORE.size>KEEP&&q!==k&&(!NOWR||q!==NOWR.k)){const o=STORE.get(q);STORE.delete(q);o.then(d=>{if(d!==NOWR)for(const t of[d.c1,d.c2,d.tSD,d.tH])t.dispose()},()=>{})}

@@ -228,7 +228,7 @@ function ui(){const spot_=spotNow();if(pick.m===4&&!mission()){pick.m=pick.rf;fi
   $('f-throttle').hidden=touch;seg('throttle',THROTTLE,pick.t);seg('sounds',['On','Off'],+muted);seg('music',MUSIC,pick.mu);$('pads').hidden=touch;
   $('help').textContent=(touch?'Slide the lever to set your speed. In a goofy race, tap a boat to throw at it.':many?humans4(n).map(i=>`Player ${i+1}: ${how(i)}.`).join(' '):'Arrows or WASD to drive, Space to boost. In a goofy race, F throws and Q marks another boat.')+' A gate scores 10, or 15 through the middle, and five in a row add 25. First place adds 150, last adds 30.';
   $('tab-crew').hidden=V!==G;$('tab-crew').innerHTML=icon(NET.on||many?'together':'driver')+`<span>${NET.on?'Room '+NET.code+': '+NET.R.length:many?n+' players':'Solo'}</span>`;
-  if(!busy||panel())goText();
+  if(!busy||panel())goText();else{$('go').disabled=true;$('go').innerHTML='<span>Loading</span>'}
   $('map').setAttribute('aria-label','Map of Lake Roosevelt. Tap the water to choose where to start');$('map').innerHTML=live()?lakeDots():'';paint_(V);showTitle();spotBack(spot_)}
 /* the red button starts the game, or closes a small panel */
 const panel=()=>tab==='course'||tab==='spot'||tab==='boats'||tab==='cond'||tab==='set';
