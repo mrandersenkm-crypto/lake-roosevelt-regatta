@@ -49,7 +49,7 @@ Missions are for one player and live in `missions.js`. In the first, the police 
 
 The music is original and was synthesized in code, so it contains no samples or recordings. The files are in `music/`, and `music.js` decides what plays. The table `SONGS` at the top holds each file's volume and the times where it repeats and ends.
 
-The title and menus have their own piece. Races, time trials, goofy races, Jailbreak and mission chases have surf rock, or bluegrass if player 1 is in the classic aluminum boat. The opening plays over the countdown so the band comes in on Go, and a short ending plays at the finish. Cruise has a slower piece that plays once, then again after 75 seconds of quiet, with only the guitars after dark. Settings has a Music choice of On, Low or Off.
+The title and menus have their own piece. Races, time trials and goofy races have surf rock, or bluegrass if player 1 is in the classic aluminum boat. Jailbreak and mission chases have 1970s funk. The opening plays over the countdown so the band comes in on Go, and a short ending plays at the finish. Cruise has a slower piece that plays once, then again after 75 seconds of quiet, with only the guitars after dark. Settings has a Music choice of On, Low or Off.
 
 Browsers keep sound off until someone presses something, so the title page waits for a press before the camera moves.
 

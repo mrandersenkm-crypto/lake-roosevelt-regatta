@@ -6,6 +6,7 @@
 const SONGS={title:{file:'title',go:6,from:19.6,to:48.4,level:.8},
   surf:{file:'surf',go:3,from:7,to:79,end:84,level:.5},
   bluegrass:{file:'bluegrass',go:1.952,from:5.952,to:44.992,end:50.752,level:.55},
+  funk:{file:'funk',go:3.12,from:7.28,to:90.48,end:95.42,level:.54},
   day:{file:'cruise-day',go:0,level:.72},night:{file:'cruise-night',go:0,level:.72}};
 /* quiet time in Cruise before the first piece and between pieces */
 const CALM_={first:4,rest:75};
@@ -26,13 +27,14 @@ function songPlay(k,from,fade,tail){songStop(tail?.12:.06);const S=SONGS[k],s=PL
   s.onended=()=>{if(PLAY.src===s){PLAY.src=PLAY.g=null;PLAY.again=AC.currentTime+CALM_.rest}}}
 function songStop(over){const s=PLAY.src,g=PLAY.g;if(!s)return;PLAY.src=PLAY.g=null;const t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+over);s.stop(t+over+.05)}
 /* which piece goes with what is on the screen, or null for none */
-const raceSong=()=>{const b=humans[0];return b&&b.t.id==='skiff'?'bluegrass':'surf'};
+/* police chases have their own piece, whatever the boat */
+const chasing=()=>pick.m===4||pick.m===5,raceSong=id=>chasing()?'funk':id==='skiff'?'bluegrass':'surf';
 const cruising=()=>pick.m===2,cruiseSong=()=>LUX.el<-3?'night':'day';
 const songDone=()=>M?M.phase==='end':J?J.end!==null:humans.length>0&&humans.every(b=>b.done);
 /* called each frame */
 function songTick(){
   /* have the likely next piece ready while the menu is open */
-  if(state==='menu'&&!OPEN&&frames%60===0&&loud()){const k=cruising()?cruiseSong():BOATS[pick.bs[0]].id==='skiff'?'bluegrass':'surf';if(!SONGS[k].buf)songDrop(k);songLoad(k)}
+  if(state==='menu'&&!OPEN&&frames%60===0&&loud()){const k=cruising()?cruiseSong():raceSong(BOATS[pick.bs[0]].id);if(!SONGS[k].buf)songDrop(k);songLoad(k)}
   if(!AC||AC.state!=='running')return;const P=PLAY;
   if(!loud()){songStop(.3);P.held=null;return}
   if(state==='menu'){P.held=null;if(OPEN&&OPEN.wait){songStop(.9);return}const S=SONGS.title,moving=OPEN&&!OPEN.shown;if(!S.buf)return;
@@ -50,9 +52,9 @@ function songTick(){
   if(songDone()){if(P.src&&!P.tail&&SONGS[P.k].end)songPlay(P.k,SONGS[P.k].end,0,true);return}
   /* nothing while the officer is talking */
   if(M&&M.phase!=='run'&&M.phase!=='chase')return;
-  if(P.src||P.tail)return;const k=raceSong(),S=SONGS[k];if(!S.buf){songDrop(k);songLoad(k);return}
+  if(P.src||P.tail)return;const k=raceSong(humans[0]&&humans[0].t.id),S=SONGS[k];if(!S.buf){songDrop(k);songLoad(k);return}
   /* the opening is played over the countdown, so the band comes in on Go */
-  if(state==='count'){const at=S.go-count;if(at>=0)songPlay(k,at,at<.08?0:.05)}else songPlay(k,S.go,.1)}
+  if(state==='count'){const at=S.go-count;if(at>=0)songPlay(k,at,at<.08?0:.05)}else songPlay(k,M?0:S.go,.1)}
 /* change the setting while something is playing */
 function songLevel(){if(PLAY.g&&AC)PLAY.g.gain.setTargetAtTime(SONGS[PLAY.k].level*loud(),AC.currentTime,.08)}
 /* browsers keep sound off until someone presses something on the page */
