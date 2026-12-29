@@ -172,9 +172,9 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 #tools{position:absolute;z-index:3;right:12px;top:10px;display:flex;gap:6px;pointer-events:auto}
 #tools button{background:#082f38cc;color:#fff;font-size:18.5px;text-align:center;text-shadow:none}
 #hud,#hud *,canvas{touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#touch{position:absolute;z-index:2;inset:auto 0 0;height:230px;display:none}
-#touch button{position:absolute;pointer-events:auto;width:84px;height:84px;border-radius:50%;background:#082f3899;border:2px solid #fffa;color:#fff;text-align:center;font-size:23px;padding:0;touch-action:none}
-#tl{left:16px;bottom:22px}#tr{left:112px;bottom:22px}#tb{right:16px;bottom:22px}#ts{right:112px;bottom:22px}
+#touch{--b:clamp(54px,calc((100vw - 150px)/3),84px);position:absolute;z-index:2;inset:auto 0 0;height:230px;display:none}
+#touch button{position:absolute;pointer-events:auto;width:var(--b);height:var(--b);border-radius:50%;background:#082f3899;border:2px solid #fffa;color:#fff;text-align:center;font-size:clamp(17px,calc(var(--b)*.29),23px);padding:0;touch-action:none}
+#tl{left:16px;bottom:22px}#tr{left:calc(28px + var(--b));bottom:22px}#tb{right:16px;bottom:22px}#ts{right:112px;bottom:22px}
 .item{position:absolute;left:18px;top:92px;width:112px;min-height:112px;padding:8px;pointer-events:auto;background:#faf6e9e8;color:var(--ink);border:3px solid var(--tawny);border-radius:10px;text-shadow:none;text-align:center;font-size:18px;display:grid;place-items:center;touch-action:none}.item svg{width:64px;height:64px}
 .coarse .item{left:auto;right:108px;top:auto;bottom:122px;width:94px;min-height:96px;font-size:16px}.coarse .item svg{width:52px;height:52px}.coarse .lockt{left:auto;right:108px;top:auto;bottom:226px;text-align:right}.coarse #touch{display:block}.coarse .speed{right:auto;left:18px;bottom:120px;text-align:left;font-size:54px}.coarse .boost{right:auto;left:18px;bottom:180px;width:130px}
 .coarse .lev{--p:22px;right:18px;bottom:22px;width:74px;height:234px;border-width:3px;border-radius:14px;pointer-events:auto;touch-action:none;z-index:3}.coarse .lev i{height:40px;margin-bottom:-20px;left:-5px;right:-5px;border-radius:9px;border-width:3px}
@@ -207,6 +207,13 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 /* a phone held sideways: the map sits beside the throttle lever, and what was there moves over */
 @media(max-height:540px) and (orientation:landscape){.coarse .mini{right:108px;width:120px;height:120px}.coarse .item{right:224px;bottom:22px}.coarse .lockt{right:224px;bottom:128px}.coarse .jailed .mini{right:16px;width:min(300px,38vw);height:min(300px,38vw)}}
 @media(max-height:540px) and (max-width:760px) and (orientation:landscape){.coarse .item{right:206px;width:72px;min-height:72px;font-size:14px}.coarse .item svg{width:40px;height:40px}.coarse .lockt{right:206px;bottom:102px}}
+/* small phones: upright, the countdown sits below the tip, and on the narrowest ones the map, clock and bars take less room */
+@media(max-width:620px) and (orientation:portrait){body:not(.split):not(.quad) .big{top:max(26%,284px)}}
+@media(max-width:380px) and (orientation:portrait){body:not(.split):not(.quad) .ph:not(.jailed) .mini{width:92px;height:92px;right:12px}.clock{max-width:calc(100vw - 126px)}.clock small{font-size:14px;line-height:1.25}#parts .link .ic{display:none}#parts .link{justify-content:center}}
+@media(max-width:340px) and (orientation:portrait){.coarse .boost{width:92px}.side{font-size:19px;padding:3px 7px 4px}.pos small{font-size:20px}#tools{gap:3px;right:6px}#tools button{font-size:16px;padding-left:8px;padding-right:8px}.big{font-size:60px}}
+@media(max-height:540px) and (max-width:760px) and (orientation:landscape){.coarse:not(.split):not(.quad) .clock{left:112px;top:14px;max-width:230px}.coarse .lev{height:min(234px,calc(100vh - 86px))}.coarse .ph:not(.jailed) .mini{width:96px;height:96px}.coarse:not(.split):not(.quad) #hud .toast{top:84px;font-size:14px;line-height:1.3;padding:7px 12px}.toast b{font-size:22px}.coarse:not(.split):not(.quad) .big{top:auto;bottom:18px;font-size:68px}}
+@media(max-height:540px) and (max-width:640px) and (orientation:landscape){#tools button{font-size:16px;padding-left:9px;padding-right:9px}#menu #games{gap:3px}#menu #games button{font-size:11.5px!important}}
+@media(max-height:540px) and (max-width:760px) and (orientation:landscape){#menu #games button{font-size:13.5px;padding-left:1px;padding-right:1px}}
 .split .item{top:62px;width:92px;min-height:84px;padding:5px;font-size:16px}.split .item svg{width:46px;height:46px}
 </style>
 <div id="hud" hidden>
@@ -253,25 +260,25 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
   <div id="titlehint" class="plate" aria-hidden="true"></div><p id="titlepress" hidden><b></b><small hidden>For sound, press a key or click the page</small></p><p id="titlewait" hidden>Loading the lake</p></div>
 <div id="load"><b>Lake Roosevelt Regatta</b><span id="loadmsg">Loading the lake</span></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="geo.js?v=20261228k"></script>
-<script src="decode.js?v=20261228k"></script>
-<script src="world.js?v=20261228k"></script>
-<script src="hulls.js?v=20261228k"></script>
-<script src="fleet.js?v=20261228k"></script>
-<script src="boats.js?v=20261228k"></script>
-<script src="chars.js?v=20261228k"></script>
-<script src="game.js?v=20261228k"></script>
-<script src="music.js?v=20261228k"></script>
-<script src="open.js?v=20261228k"></script>
-<script src="items.js?v=20261228k"></script>
-<script src="air.js?v=20261228k"></script>
-<script src="storm.js?v=20261228k"></script>
-<script src="missions.js?v=20261228k"></script>
-<script src="jail.js?v=20261228k"></script>
-<script src="live.js?v=20261228k"></script>
-<script src="lake.js?v=20261228k"></script>
-<script src="wild.js?v=20261228k"></script>
-<script src="relay.js?v=20261228k"></script>
-<script src="net.js?v=20261228k"></script>
-<script src="menu.js?v=20261228k"></script>
+<script src="geo.js?v=20261228l"></script>
+<script src="decode.js?v=20261228l"></script>
+<script src="world.js?v=20261228l"></script>
+<script src="hulls.js?v=20261228l"></script>
+<script src="fleet.js?v=20261228l"></script>
+<script src="boats.js?v=20261228l"></script>
+<script src="chars.js?v=20261228l"></script>
+<script src="game.js?v=20261228l"></script>
+<script src="music.js?v=20261228l"></script>
+<script src="open.js?v=20261228l"></script>
+<script src="items.js?v=20261228l"></script>
+<script src="air.js?v=20261228l"></script>
+<script src="storm.js?v=20261228l"></script>
+<script src="missions.js?v=20261228l"></script>
+<script src="jail.js?v=20261228l"></script>
+<script src="live.js?v=20261228l"></script>
+<script src="lake.js?v=20261228l"></script>
+<script src="wild.js?v=20261228l"></script>
+<script src="relay.js?v=20261228l"></script>
+<script src="net.js?v=20261228l"></script>
+<script src="menu.js?v=20261228l"></script>
 </body></html>
