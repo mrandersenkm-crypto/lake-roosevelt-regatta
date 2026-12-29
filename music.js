@@ -15,7 +15,9 @@ const MUSIC=['On','Low','Off'],loud=()=>[1,.4,0][pick.mu]??1;
 /* read and decode a recording. This kind of audio context may decode before anyone has pressed anything. Phones keep less detail, to save memory */
 function songLoad(k){const S=SONGS[k];if(S.buf||S.busy||S.bad>2)return;S.busy=true;const url='music/'+S.file+'.mp3';
   (FILES[k]?Promise.resolve(FILES[k]):fetch(url).then(r=>{if(!r.ok)throw Error(url);return r.arrayBuffer()})).then(b=>new OfflineAudioContext(2,1,touch?32000:44100).decodeAudioData((FILES[k]=b).slice(0))).then(b=>{S.buf=b}).catch(e=>{S.bad=(S.bad||0)+1;console.warn('No music',e)}).finally(()=>{S.busy=false})}
-songLoad('title');
+/* the music is being rewritten, so there are no recordings here for now. Set this to true once they are back in music/ */
+const HAVE_MUSIC=false;
+if(HAVE_MUSIC)songLoad('title');
 /* decoded music is large, so keep the title and only the one other piece in use */
 function songDrop(k){for(const n in SONGS)if(n!=='title'&&n!==k&&n!==PLAY.k)SONGS[n].buf=null}
 const songReady=()=>!!SONGS.title.buf&&!muted&&loud()>0;
@@ -32,7 +34,7 @@ const chasing=()=>pick.m===4||pick.m===5,raceSong=id=>chasing()?'funk':id==='ski
 const cruising=()=>pick.m===2,cruiseSong=()=>LUX.el<-3?'night':'day';
 const songDone=()=>M?M.phase==='end':J?J.end!==null:humans.length>0&&humans.every(b=>b.done);
 /* called each frame */
-function songTick(){
+function songTick(){if(!HAVE_MUSIC)return;
   /* have the likely next piece ready while the menu is open */
   if(state==='menu'&&!OPEN&&frames%60===0&&loud()){const k=cruising()?cruiseSong():raceSong(BOATS[pick.bs[0]].id);if(!SONGS[k].buf)songDrop(k);songLoad(k)}
   if(!AC||AC.state!=='running')return;const P=PLAY;
