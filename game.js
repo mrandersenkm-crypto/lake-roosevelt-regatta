@@ -228,11 +228,11 @@ function ui(){const spot_=spotNow();if(pick.m===4&&!mission()){pick.m=pick.rf;fi
   $('f-throttle').hidden=touch;seg('throttle',THROTTLE,pick.t);seg('sounds',['On','Off'],+muted);seg('music',MUSIC,pick.mu);$('pads').hidden=touch;
   $('help').textContent=(touch?'Slide the lever to set your speed. In a goofy race, tap a boat to throw at it.':many?humans4(n).map(i=>`Player ${i+1}: ${how(i)}.`).join(' '):'Arrows or WASD to drive, Space to boost. In a goofy race, F throws and Q marks another boat.')+' A gate scores 10, or 15 through the middle, and five in a row add 25. First place adds 150, last adds 30.';
   $('tab-crew').hidden=V!==G;$('tab-crew').innerHTML=icon(NET.on||many?'together':'driver')+`<span>${NET.on?'Room '+NET.code+': '+NET.R.length:many?n+' players':'Solo'}</span>`;
-  if(!busy||panel())goText();else{$('go').disabled=true;$('go').innerHTML='<span>Loading</span>'}
+  if(!busy||panel())goText();else{$('go').disabled=true;$('go').was='';$('go').innerHTML='<span>Loading</span>'}
   $('map').setAttribute('aria-label','Map of Lake Roosevelt. Tap the water to choose where to start');$('map').innerHTML=live()?lakeDots():'';paint_(V);showTitle();spotBack(spot_)}
 /* the red button starts the game, or closes a small panel */
 const panel=()=>tab==='course'||tab==='spot'||tab==='boats'||tab==='cond'||tab==='set';
-function goText(){const w=panel()?'':blocked();$('go').disabled=!!w;$('go').innerHTML='<span>'+(w||(panel()?'Done':['Start race','Start time trial','Start cruise','Start goofy race','Start mission',`Start ${pick.z} vs ${pick.z}`][pick.m]))+'</span>'+icon('go')}
+function goText(){const g=$('go');if(NET.guest()&&!panel())return readyBtn(g,COURSES[pick.c].name);g.classList.remove('rdy');g.removeAttribute('aria-pressed');g.was='';const w=panel()?'':blocked();$('go').disabled=!!w;$('go').innerHTML='<span>'+(w||(panel()?'Done':['Start race','Start time trial','Start cruise','Start goofy race','Start mission',`Start ${pick.z} vs ${pick.z}`][pick.m]))+'</span>'+icon('go')}
 /* one way to make any choice, from an arrow, a button or a key */
 const CH={},choose=(id,f)=>{CH[id]=f};
 function apply_(id,i){if(NET.guest()&&HOSTS.test(id))return;CH[id](i);changed();save();ui();if(id==='courses'&&!offShore())loadSoon();else if(!busy)reset()}
@@ -244,15 +244,15 @@ choose('speeds',i=>pick.v=i);choose('throttle',i=>pick.t=i);choose('sounds',i=>{
 choose('drivers',i=>{if(spare('d',CHARS.length).includes(i))pick.ds[sel]=i});choose('colors',i=>{if(spare('c',PAINT.length).includes(i))pick.cs[sel]=i});
 for(const t of['race','course','spot','crew','boats','cond'])$('tab-'+t).onclick=()=>goTo(t);
 /* wait a moment before loading, in case someone is stepping through the courses */
-let soon=0;function loadSoon(){want++;busy=true;failed=false;if(!panel()){$('go').disabled=true;$('go').innerHTML='<span>Loading</span>'}clearTimeout(soon);soon=setTimeout(go2,320)}
+let soon=0;function loadSoon(){want++;busy=true;failed=false;if(!panel()){$('go').disabled=true;$('go').was='';$('go').innerHTML='<span>Loading</span>'}clearTimeout(soon);soon=setTimeout(go2,320)}
 /* load the chosen region, then show it behind the menu */
 /* with different devices chosen, nobody can start alone by mistake */
 /* rooms too big for a race, or a side too big for Jailbreak */
 const jamJ=()=>jb()?[0,1].some(k=>NET.R.filter(r=>r.k===k).length>5)?'Five is the most on one side':'':NET.R.length>6?'Races hold six. Choose Jailbreak':'';
-const blocked=()=>NET.guest()?`Waiting for the host<small>${COURSES[pick.c].name}</small>`:NET.on&&jamJ()?jamJ()+`<small>Room ${NET.code}</small>`:NET.on&&NET.R.length<2?`Waiting for others to join<small>Room ${NET.code}</small>`:!NET.on&&(NET.mode===1||NET.busy)&&NET.ok?(NET.busy?'Connecting':'Start or join a room first'):'';
-let busy=false,want=0,failed=false;async function go2(){clearTimeout(soon);const n=++want,mine=()=>n===want,go=$('go');busy=true;failed=false;if(!panel()){go.disabled=true;go.innerHTML='<span>Loading</span>'}await new Promise(r=>setTimeout(r,20));if(!mine())return; // a newer choice replaces this one
-  try{if(!await loadRegion(pick.c,mine))return;reset(true)}catch(e){console.error(e);if(!mine())return;failed=true}busy=false;ui();if(failed&&!panel())go.innerHTML='<span>Could not load. Try again</span>';if(state==='menu'&&!OPEN&&!$('menu').hidden&&!$('menu').contains(document.activeElement))go.focus({preventScroll:true})}
-$('go').onclick=()=>panel()?goBack():failed?go2():NET.on?begin():blocked()?0:start();$('bpause').onclick=()=>state==='pause'?resume():pause();$('bcam').onclick=e=>{camMode=(camMode+1)%3;e.target.blur()};$('bsnd').onclick=e=>{toggleSound();e.target.blur()};
+const blocked=()=>NET.on&&jamJ()?jamJ()+`<small>Room ${NET.code}</small>`:NET.on&&NET.R.length<2?`Waiting for others to join<small>Room ${NET.code}</small>`:NET.on&&lag().length?waitText():!NET.on&&(NET.mode===1||NET.busy)&&NET.ok?(NET.busy?'Connecting':'Start or join a room first'):'';
+let busy=false,want=0,failed=false;async function go2(){clearTimeout(soon);const n=++want,mine=()=>n===want,go=$('go');busy=true;failed=false;if(!panel()){go.disabled=true;go.was='';go.innerHTML='<span>Loading</span>'}await new Promise(r=>setTimeout(r,20));if(!mine())return; // a newer choice replaces this one
+  try{if(!await loadRegion(pick.c,mine))return;reset(true)}catch(e){console.error(e);if(!mine())return;failed=true}busy=false;ui();if(failed&&!panel()){go.was='';go.innerHTML='<span>Could not load. Try again</span>'}if(state==='menu'&&!OPEN&&!$('menu').hidden&&!$('menu').contains(document.activeElement))go.focus({preventScroll:true})}
+$('go').onclick=()=>panel()?goBack():failed?go2():NET.guest()?flip():NET.on?begin():blocked()?0:start();$('bpause').onclick=()=>state==='pause'?resume():pause();$('bcam').onclick=e=>{camMode=(camMode+1)%3;e.target.blur()};$('bsnd').onclick=e=>{toggleSound();e.target.blur()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!NET.on)pause();if(AC)AC.suspend()}else if(AC&&!muted)AC.resume()});addEventListener('pointerdown',()=>{if(AC&&AC.state!=='running'&&!muted)AC.resume()});
 /* phones and tablets: two quick taps, or two thumbs, must steer the boat and never zoom the page */
 for(const e of['touchstart','touchend'])$('hud').addEventListener(e,v=>{if(v.cancelable&&v.target.closest('#touch,.lev'))v.preventDefault()},{passive:false});canvas.addEventListener('touchstart',v=>{if(v.cancelable)v.preventDefault()},{passive:false});

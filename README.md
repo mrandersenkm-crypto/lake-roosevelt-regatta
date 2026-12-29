@@ -27,7 +27,7 @@ Races and goofy races are won on points. A gate is worth 10 points, or 15 throug
 
 ## Racing from different devices
 
-On the Players tab, choose Different devices. One person starts a room and shares the four-letter code or the link, and the others join. The host picks the race and starts it. Everyone needs the same version of the page, so reload if a device is refused.
+On the Players tab, choose Different devices. One person starts a room and shares the four-letter code or the link, and the others join. The host picks the race. Everyone else checks I'm ready, and the host can start once all of them have. Each new race needs a new check. Everyone needs the same version of the page, so reload if a device is refused.
 
 Devices connect directly to each other using PeerJS and its free public server, which introduces them. If no direct connection opens within a few seconds, the race goes through a free public MQTT message relay instead. Only driver and boat choices, boat positions and items are sent, and the game stores none of it. The relays are public, so do not treat a room code as a password. Players' devices can see each other's internet addresses, as with any direct connection. School and office networks may block it: open [check.html](https://mrandersenkm-crypto.github.io/lake-roosevelt-regatta/check.html) on a network to find out.
 

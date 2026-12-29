@@ -63,11 +63,12 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .field{display:grid;gap:calc(var(--r)*0.375)}.field>b{font:700 calc(var(--r)*0.875)/1.1 Barlow,sans-serif;text-transform:uppercase;color:var(--gold)}
 #sketch{height:calc(var(--r)*5.375);background:#0f3f4a;border:1px solid var(--edge);border-radius:5px;overflow:hidden}#sketch svg{width:100%;height:100%;display:block;overflow:visible}[data-view=jail] #body{gap:calc(var(--r)*0.4688)}
 #facts{display:flex;justify-content:space-between;gap:calc(var(--r)*0.5);padding-bottom:calc(var(--r)*0.625);border-bottom:1px solid var(--edge)}#facts span{display:flex;align-items:center;gap:calc(var(--r)*0.5);border:1px solid var(--edge);border-radius:5px;padding:calc(var(--r)*0.4375) calc(var(--r)*0.8125);font:700 calc(var(--r)*1)/1.2 Barlow,sans-serif}#facts .ic{width:calc(var(--r)*1.25);height:calc(var(--r)*1.25);color:var(--gold)}
-@media(hover:hover){.lean:hover,.link:hover,.seg button:hover,#courses button:hover,#spots button:hover,#card button.go:hover{background:var(--teal)}#go:not(:disabled):hover,#card button.p:hover{background:#9e2e13}}
+@media(hover:hover){.lean:hover,.link:hover,.seg button:hover,#courses button:hover,#spots button:hover,#card button.go:hover{background:var(--teal)}#go:not(:disabled):hover,#card button.p:not(:disabled):hover{background:#9e2e13}#go.rdy[aria-pressed=true]:hover,#card button.p.rdy[aria-pressed=true]:hover{background:#1b6270}}
 .lean:focus-visible,.link:focus-visible,.seg button:focus-visible,#cards button:focus-visible,#go:focus-visible,#over button:focus-visible,#pads button:focus-visible,#picks button:focus-visible,#courses button:focus-visible,#spots button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #menu .fine{font:500 calc(var(--r)*1)/1.4 Barlow,sans-serif;color:var(--mist)}#menu .fine a{color:var(--gold)}#menu .lead{font:800 calc(var(--r)*1.5)/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--cream)}
 #menu #sides_ [aria-pressed=true][data-i="0"]{background:#1d3f8a;border-color:var(--cream);color:var(--cream)}#menu #sides_ [aria-pressed=true][data-i="1"]{background:var(--gold);border-color:var(--cream)}
-#go,#card button.p{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:max(46px,calc(var(--r)*3.188));padding:calc(var(--r)*0.4375) calc(var(--r)*1.062);border:0;border-radius:5px;background:var(--red);color:var(--cream);font:800 calc(var(--r)*1.65)/1.1 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;text-align:left}#go .ic{stroke-width:3}#go small{display:block;font:500 15px/1.3 Barlow,sans-serif;margin-top:2px;text-transform:none}#go:disabled{background:var(--teal);color:var(--mist);cursor:default;font-size:calc(var(--r)*1.312)}#go:disabled .ic{display:none}
+#go,#card button.p{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:max(46px,calc(var(--r)*3.188));padding:calc(var(--r)*0.4375) calc(var(--r)*1.062);border:0;border-radius:5px;background:var(--red);color:var(--cream);font:800 calc(var(--r)*1.65)/1.1 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;text-align:left}#go .ic{stroke-width:3}#go small{display:block;font:500 15px/1.3 Barlow,sans-serif;margin-top:2px;text-transform:none}#go:disabled{background:var(--teal);color:var(--mist);cursor:default;font-size:calc(var(--r)*1.312)}#go:disabled .ic{display:none}#card button.p small{display:block;font:500 15px/1.3 Barlow,sans-serif;margin-top:2px;text-transform:none}#card button.p:disabled{background:var(--teal);color:var(--mist);cursor:default;font-size:calc(var(--r)*1.312)}
+.box{flex:none;width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.box.on rect{fill:var(--gold);stroke:var(--gold)}.box.on path{stroke:var(--ink);stroke-width:3.2}#go.rdy,#card button.p.rdy{justify-content:flex-start;gap:calc(var(--r)*0.75)}#go.rdy[aria-pressed=true],#card button.p.rdy[aria-pressed=true]{background:var(--teal)}#room li .tick{margin-left:auto;display:flex;font-size:19px;color:var(--mist)}
 /* room, players */
 #room{display:grid;gap:calc(var(--r)*0.5625)}#room form{display:flex;gap:7px}#room .two2{display:flex;justify-content:space-between;gap:7px}#room input{width:88px;font:800 21px "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;text-align:center;border:1px solid var(--line);border-radius:4px;background:var(--cream);color:var(--ink);min-height:46px;padding:4px;user-select:text;-webkit-user-select:text}#room input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}#room input::placeholder{color:#445a5e;text-transform:none}
 #room .code{display:flex;gap:8px;align-items:center;justify-content:space-between}#room .code b{font:800 36px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--gold);user-select:text;-webkit-user-select:text}#room .code .lean{padding:6px 12px}
@@ -252,25 +253,25 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
   <div id="titlehint" class="plate" aria-hidden="true"></div><p id="titlepress" hidden><b></b><small hidden>For sound, press a key or click the page</small></p><p id="titlewait" hidden>Loading the lake</p></div>
 <div id="load"><b>Lake Roosevelt Regatta</b><span id="loadmsg">Loading the lake</span></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="geo.js?v=20261228i"></script>
-<script src="decode.js?v=20261228i"></script>
-<script src="world.js?v=20261228i"></script>
-<script src="hulls.js?v=20261228i"></script>
-<script src="fleet.js?v=20261228i"></script>
-<script src="boats.js?v=20261228i"></script>
-<script src="chars.js?v=20261228i"></script>
-<script src="game.js?v=20261228i"></script>
-<script src="music.js?v=20261228i"></script>
-<script src="open.js?v=20261228i"></script>
-<script src="items.js?v=20261228i"></script>
-<script src="air.js?v=20261228i"></script>
-<script src="storm.js?v=20261228i"></script>
-<script src="missions.js?v=20261228i"></script>
-<script src="jail.js?v=20261228i"></script>
-<script src="live.js?v=20261228i"></script>
-<script src="lake.js?v=20261228i"></script>
-<script src="wild.js?v=20261228i"></script>
-<script src="relay.js?v=20261228i"></script>
-<script src="net.js?v=20261228i"></script>
-<script src="menu.js?v=20261228i"></script>
+<script src="geo.js?v=20261228j"></script>
+<script src="decode.js?v=20261228j"></script>
+<script src="world.js?v=20261228j"></script>
+<script src="hulls.js?v=20261228j"></script>
+<script src="fleet.js?v=20261228j"></script>
+<script src="boats.js?v=20261228j"></script>
+<script src="chars.js?v=20261228j"></script>
+<script src="game.js?v=20261228j"></script>
+<script src="music.js?v=20261228j"></script>
+<script src="open.js?v=20261228j"></script>
+<script src="items.js?v=20261228j"></script>
+<script src="air.js?v=20261228j"></script>
+<script src="storm.js?v=20261228j"></script>
+<script src="missions.js?v=20261228j"></script>
+<script src="jail.js?v=20261228j"></script>
+<script src="live.js?v=20261228j"></script>
+<script src="lake.js?v=20261228j"></script>
+<script src="wild.js?v=20261228j"></script>
+<script src="relay.js?v=20261228j"></script>
+<script src="net.js?v=20261228j"></script>
+<script src="menu.js?v=20261228j"></script>
 </body></html>
