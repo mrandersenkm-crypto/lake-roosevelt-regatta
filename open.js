@@ -14,7 +14,7 @@ function openSpot_(){const mid=LK?LK.at:leg().a,A=solids.concat(ferries.map(f=>(
       v+=R/230*.5+Math.min(.12,e.reduce((s,q)=>s+q,0)/24)*2;if(!best||v>best.v)best={v,x:c.x,z:c.z,a:a0,R};break}}
   if(!best){const c=along(mid*STEP);best={x:c.x,z:c.z,a:0,R:60,v:-9}}return best}
 const openEnd=OPENS.hold+OPENS.tilt,openK=t=>{const u=clamp((t-OPENS.hold)/OPENS.tilt);return u*u*u*(u*(6*u-15)+10)};
-/* the title appears just before the camera stops. The music has the band come in SONG.BAND seconds after it starts, so the camera starts from here */
+/* the title appears just before the camera stops. The music has the band come in SONGS.title.go seconds after it starts, so the camera starts from here */
 const openShow=(()=>{let t=0;while(openK(t)<.985)t+=.005;return t})(),openFrom=openShow-6;
 function openStart(again){const e=$('title');OPEN={t:0,done:false,shown:false,pad:{}};const p=OPEN.p=openSpot_(),first=!again&&!still;OPEN.a=p.a-(first?openEnd-openFrom:0)*OPENS.v/p.R;setSky(pick.s);
   /* your own driver and boat lead; the others are all different */
@@ -35,7 +35,7 @@ function plume(b,dt,n_){const l=b.t.len*.42;if(OPENS.v&&dt)for(let i=Math.round(
 /* called in place of the menu's camera */
 function openCam(dt){const o=OPEN,p=o.p;
   /* follow the music while it plays, so a slow frame cannot put the picture behind it. Sound takes a moment to start, so give it up to half a second */
-  if(!o.wait&&!o.shown&&songOn())o.t=Math.max(o.t,openFrom+songAt());else if(!o.wait&&!(o.t<=openFrom&&AC&&SONG.buf&&!muted&&performance.now()-o.since<500))o.t+=dt;
+  if(!o.wait&&!o.shown&&songOn())o.t=Math.max(o.t,openFrom+songAt());else if(!o.wait&&!(o.t<=openFrom&&AC&&songReady()&&performance.now()-o.since<500))o.t+=dt;
   const k=openK(o.t),W=innerWidth,H=innerHeight,port=W<H;
   for(const g of gates)g.L.visible=g.R.visible=false;for(const l of logs)l.g.visible=false;for(const r of ramps)r.g.visible=false;for(const w of swells)for(const m of w.m)m.visible=false;
   /* enough light to see the boats and drivers after dark */fill.intensity=Math.max(fill.intensity,lerp(1.05,.55,clamp(LUX.day*1.3)));

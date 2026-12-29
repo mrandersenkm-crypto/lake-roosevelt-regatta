@@ -9,7 +9,7 @@ const MODES=['Race','Time trial','Cruise','Goofy race','Missions','Jailbreak'],b
 /* where the race starts and ends on its line */
 const leg=()=>LK?{a:LK.at,b:PN-13}:({a:REG.k==='jones'?3:6,b:PN-13});
 /* p is the number of players less one; ds and bs hold each player's driver and boat */
-let pick={c:0,m:0,s:0,w:0,p:0,v:1,t:0,z:3,ks:[1,0,1,0],ds:[0,1,2,3],bs:[0,1,2,0],cs:[0,1,2,3],rf:0,lw:0,lh:-1,pc:0,ls:-1,lx:null},best={},sel=0,tab='race';try{const o=JSON.parse(localStorage.lrr||'{}');Object.assign(pick,o);
+let pick={c:0,m:0,s:0,w:0,p:0,v:1,t:0,z:3,ks:[1,0,1,0],ds:[0,1,2,3],bs:[0,1,2,0],cs:[0,1,2,3],rf:0,lw:0,lh:-1,pc:0,ls:-1,lx:null,mu:0},best={},sel=0,tab='race';try{const o=JSON.parse(localStorage.lrr||'{}');Object.assign(pick,o);
   if(!o.ds&&o.d!=null){pick.ds=[...new Set([o.d,o.d2??1,0,1,2,3,4,5])].slice(0,4);pick.bs=[o.b||0,o.b2??1,2,0]}for(const k of['d','d2','b','b2'])delete pick[k];pick.p=Math.min(3,Math.max(0,pick.p|0));best=JSON.parse(localStorage.lrrBest||'{}')}catch(e){}
 /* pc is the race course and rf the race format, kept while another kind of game is chosen */
 if(!COURSES[pick.pc]||pick.pc===LAKEI)pick.pc=0;if(![0,1,3].includes(pick.rf))pick.rf=0;if([0,1,3].includes(pick.m)){pick.rf=pick.m;if(COURSES[pick.c]&&pick.c!==LAKEI)pick.pc=pick.c}
@@ -225,7 +225,7 @@ function ui(){const spot_=spotNow();if(pick.m===4&&!mission()){pick.m=pick.rf;fi
   $('info').innerHTML=bay===1?hd(b.name,jb()||mission()?'':(bt+1)+' / '+BOATS.length)+`<p class="fine">${cop?'Police all drive this boat. Choose Runners to use your own.':mission()?'This mission is played in this boat.':b.note+'.'}</p>`+[['Speed',0],['Turning',1]].map(([t,k])=>`<div class="bar"><span>${t}</span><i><i style="width:${b.bars[k]*100}%"></i></i></div>`).join(''):bay===0?hd(D.name,(pick.ds[sel]+1)+' / '+CHARS.length)+`<p class="fine">Driving the ${b.name.toLowerCase()}.</p>`:hd(HUES[pick.cs[sel]],(pick.cs[sel]+1)+' / '+PAINT.length)+`<p class="fine">${fixedHull(bt)?'The '+b.name.toLowerCase()+' keeps its own paint. This is the color of its number.':'The color of your boat, and of your marker on the map.'}</p>`;
   putLink('tab-boats','boat',many?'Drivers and boats':'Driver and boat',many?n+' players':mission()?D.name:D.name+', '+b.name.toLowerCase());
   /* settings */
-  $('f-throttle').hidden=touch;seg('throttle',THROTTLE,pick.t);seg('sounds',['On','Off'],+muted);$('pads').hidden=touch;
+  $('f-throttle').hidden=touch;seg('throttle',THROTTLE,pick.t);seg('sounds',['On','Off'],+muted);seg('music',MUSIC,pick.mu);$('pads').hidden=touch;
   $('help').textContent=(touch?'Slide the lever to set your speed. In a goofy race, tap a boat to throw at it.':many?humans4(n).map(i=>`Player ${i+1}: ${how(i)}.`).join(' '):'Arrows or WASD to drive, Space to boost. In a goofy race, F throws and Q marks another boat.')+' A gate scores 10, or 15 through the middle, and five in a row add 25. First place adds 150, last adds 30.';
   $('tab-crew').hidden=V!==G;$('tab-crew').innerHTML=icon(NET.on||many?'together':'driver')+`<span>${NET.on?'Room '+NET.code+': '+NET.R.length:many?n+' players':'Solo'}</span>`;
   if(!busy||panel())goText();
@@ -236,11 +236,11 @@ function goText(){const w=panel()?'':blocked();$('go').disabled=!!w;$('go').inne
 /* one way to make any choice, from an arrow, a button or a key */
 const CH={},choose=(id,f)=>{CH[id]=f};
 function apply_(id,i){if(NET.guest()&&HOSTS.test(id))return;CH[id](i);changed();save();ui();if(id==='courses'&&!offShore())loadSoon();else if(!busy)reset()}
-for(const id of['modes','games','sizes','sides_','players','cards','courses','spots','weather','times','hours','speeds','throttle','sounds','parts','picks'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.i;if(id==='parts'){setBay(i);/* chosen with a key or a controller: go to its pictures */if(!e.detail){const p=$('picks').querySelector('[aria-pressed=true]');if(p){p.focus();return}}}else apply_(id==='spots'?'courses':id==='games'?'modes':id==='picks'?['drivers','boats','colors'][bay]:id,i);const c=$(id).querySelector(`[data-i="${i}"]`);if(c)c.focus()});
+for(const id of['modes','games','sizes','sides_','players','cards','courses','spots','weather','times','hours','speeds','throttle','sounds','music','parts','picks'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.i;if(id==='parts'){setBay(i);/* chosen with a key or a controller: go to its pictures */if(!e.detail){const p=$('picks').querySelector('[aria-pressed=true]');if(p){p.focus();return}}}else apply_(id==='spots'?'courses':id==='games'?'modes':id==='picks'?['drivers','boats','colors'][bay]:id,i);const c=$(id).querySelector(`[data-i="${i}"]`);if(c)c.focus()});
 const setBay=i=>{bay=i;ui()};
 choose('sizes',i=>pick.z=i+3);choose('sides_',i=>pick.ks[sel]=i);choose('courses',i=>{if(offShore())return;if(live())return lakePick(i);if(pick.c!==i)pick.s=COURSES[i].sky;pick.c=pick.pc=i});choose('modes',i=>{const c=pick.c;pick.m=i;fixC();if(pick.c!==c)loadSoon()});choose('times',i=>pick.s=i);choose('weather',i=>{if(live())pick.lw=i;else pick.w=i});
 choose('hours',i=>{pick.lh=CLOCKS[i];hourFrom=window.NOW||Date.now();if(live())liveSky()});
-choose('speeds',i=>pick.v=i);choose('throttle',i=>pick.t=i);choose('sounds',i=>{if(!!i!==muted)toggleSound()});choose('players',i=>{if(i>pick.p&&i)sel=i;pick.p=i});choose('cards',i=>sel=i);choose('boats',i=>pick.bs[sel]=i);
+choose('speeds',i=>pick.v=i);choose('throttle',i=>pick.t=i);choose('sounds',i=>{if(!!i!==muted)toggleSound()});choose('music',i=>{pick.mu=i;songLevel()});choose('players',i=>{if(i>pick.p&&i)sel=i;pick.p=i});choose('cards',i=>sel=i);choose('boats',i=>pick.bs[sel]=i);
 choose('drivers',i=>{if(spare('d',CHARS.length).includes(i))pick.ds[sel]=i});choose('colors',i=>{if(spare('c',PAINT.length).includes(i))pick.cs[sel]=i});
 for(const t of['race','course','spot','crew','boats','cond'])$('tab-'+t).onclick=()=>goTo(t);
 /* wait a moment before loading, in case someone is stepping through the courses */
