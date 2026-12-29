@@ -56,7 +56,7 @@ addEventListener('keydown',e=>{const c=inCard();if(OPEN||!c&&(state!=='menu'||$(
 const PADM={};let padAt=0;
 function menuPad(){const c=inCard();if(teach)return;const N={};for(const g of found()){const b=[...g.buttons].map(down),x=g.axes[0]||0,y=g.axes[1]||0;if(b[12]||y<-.6)N.ArrowUp=1;if(b[13]||y>.6)N.ArrowDown=1;if(b[14]||x<-.6)N.ArrowLeft=1;if(b[15]||x>.6)N.ArrowRight=1;if(b[1])N.back=1;if(!(c&&(b[8]||b[9]||readPad(g).p))&&b.some((q,i)=>q&&i!==1&&(i<12||i>15)))N.go=1}
   const now=performance.now();for(const k of['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'])if(N[k]&&PADM.seen&&(!PADM[k]||now-padAt>420)){padAt=PADM[k]?now-270:now;if(!OPEN||OPEN.shown)step_(DIRS[k])}
-  if(PADM.seen&&N.go&&!PADM.go){if(OPEN)openNext();else{const e=document.activeElement;if(e&&$(c?'over':'menu').contains(e))e.click()}}if(PADM.seen&&N.back&&!PADM.back){if(OPEN)openNext();else if(!c&&tab!=='set')goBack()}
+  if(OPEN&&OPEN.wait&&PADM.seen&&Object.keys(N).some(k=>!PADM[k]))openNext();else if(PADM.seen&&N.go&&!PADM.go){if(OPEN)openNext();else{const e=document.activeElement;if(e&&$(c?'over':'menu').contains(e))e.click()}}if(PADM.seen&&N.back&&!PADM.back&&!(OPEN&&OPEN.since>now-60)){if(OPEN)openNext();else if(!c&&tab!=='set')goBack()}
   for(const k in PADM)delete PADM[k];Object.assign(PADM,N,{seen:1})}
 
 /* ---------- each frame while a menu screen is open ---------- */

@@ -1,6 +1,6 @@
 # Lake Roosevelt Regatta
 
-A 3D boat racing game on a life-size Lake Roosevelt, the reservoir behind Grand Coulee Dam in Washington State. It has five courses, ten drivers, three boats, split screen for one to four players on one computer, and races for up to six people on different devices.
+A 3D boat racing game on a life-size Lake Roosevelt, the reservoir behind Grand Coulee Dam in Washington State. It has five courses, ten drivers, six boats, split screen for one to four players on one computer, and races for up to six people on different devices.
 
 Play it at https://mrandersenkm-crypto.github.io/lake-roosevelt-regatta/
 
@@ -44,6 +44,10 @@ Land shape and ground color: USGS. Tree cover: Meta and World Resources Institut
 ## Missions
 
 Missions are for one player and live in `missions.js`. In the first, the police stop you outside Jones Bay with five people and three life jackets on board. Stay out of sight for ten seconds to escape, or find two life jackets in the water and stop so the officer can count them.
+
+## Music
+
+The title and menu music is original and was synthesized in code, so it contains no samples or recordings. It is one file, `music/title.mp3`, and `music.js` plays it. Browsers keep sound off until someone presses something, so the page waits for a press before the camera moves, and the title appears six seconds later, when the band comes in. The menu part repeats until an outing starts.
 
 ## Boats
 

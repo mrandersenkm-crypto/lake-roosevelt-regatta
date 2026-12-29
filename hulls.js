@@ -58,6 +58,11 @@ const planks=()=>{const t=wood();t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
 /* a row of stuffed rolls, like the seats in old boats */
 const bench=(K,m,x,y,z,w,h,d,n,rx=0)=>{const s=w/n;for(let i=0;i<n;i++)K.add(rbox(s*1.03,h,d,.055),m,x-w/2+s*(i+.5),y,z,rx)};
 
+/* a three-bladed propeller. It faces the back of the boat; r is the length of a blade */
+function prop(K,x,y,z,r){const m=alu();K.add(new THREE.CylinderGeometry(r*.2,r*.3,r*.95,12),alu(),x,y,z,Math.PI/2);for(let i=0;i<3;i++){const a=i*2.0944+.5;K.add(surf(steps(.18,1,5),steps(-1,1,4),(u,v)=>{const w=Math.sin(Math.min(1,u*1.05)*2.75+.2)*r*.44*v,t=lerp(1.05,.5,u);return[Math.cos(a)*u*r-Math.sin(a)*w*Math.cos(t),Math.sin(a)*u*r+Math.cos(a)*w*Math.cos(t),w*Math.sin(t)]},[0,0,1]),m,x,y,z+r*.1)}}
+/* painted words that face the back of the boat, w by h metres */
+const words=(K,t,color,w,h,x,y,z)=>K.add(new THREE.PlaneGeometry(w,h),matte('words'+t+color,{color,alphaTest:.45,map:pic('wordsP'+t,1024,Math.round(1024*h/w),(g,W,H)=>{g.font=`800 ${Math.round(H*.92)}px Kurland,"Arial Narrow",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(t,W/2,H*.54,W*.97)})}),x,y,z);
+
 function buildBoat(id,c1,c2,_,num){const K=kit(),bright=c=>'#'+col(c).lerp(col('#fff'),.06).getHexString(),C1=bright(c1),paint=gloss('p'+c1,{color:C1}),trim=gloss('t'+c2,{color:c2}),seat=matte('s'+c2,{color:c2,shininess:30}),ch=chrome(),dk=dark(),gl=glassM(),cyl=(a,b,h,n=14)=>new THREE.CylinderGeometry(a,b,h,n);
   if(MORE[id]){MORE[id](K,c1,num);return K.done()}
   if(id==='runabout'){
@@ -73,6 +78,8 @@ function buildBoat(id,c1,c2,_,num){const K=kit(),bright=c=>'#'+col(c).lerp(col('
     /* engine hatch, vents, cleats, light, exhausts */
     for(const z of[3.12,4.02])K.add(pipe(steps(-.6,.6,6).map(x=>[x,y(z,Math.abs(x))+.004,z]),.013),dk);K.both(k=>{K.add(pipe([3.12,3.57,4.02].map(z=>[k*.6,y(z,.6)+.004,z]),.013),dk);for(const z of[3.3,3.48,3.66])K.add(rbox(.34,.05,.07,.025),ch,k*.32,y(z,.32)+.03,z);K.add(cyl(.075,.075,.2),ch,k*.5,.34,4.42,Math.PI/2);K.add(cyl(.055,.055,.21),dk,k*.5,.34,4.425,Math.PI/2);
       K.add(rbox(.05,.05,.3,.025),ch,k*.72,y(3.9,.72)+.07,3.9);K.add(rbox(.05,.08,.05,.02),ch,k*.72,y(3.9,.72)+.03,3.9)});
+    /* a swim platform of varnished slats in a bright frame, just above the water */
+    for(let i=0;i<5;i++)K.add(rbox(1.78,.05,.105,.02),board,0,.2,4.5+i*.118);K.add(pipe([[-.93,.17,4.4],[-.95,.17,4.95],[-.82,.17,5.06],[.82,.17,5.06],[.95,.17,4.95],[.93,.17,4.4]],.032),ch);K.both(k=>K.add(pipe([[k*.66,.16,4.86],[k*.66,.03,4.64],[k*.66,-.12,4.42]],.026),ch));
     K.add(rbox(.32,.05,.05,.025),ch,0,y(-3.5)+.08,-3.5);K.add(rbox(.06,.09,.06,.02),ch,0,y(-3.5)+.03,-3.5);K.add(new THREE.SphereGeometry(.09,12,8).scale(1,.8,1.7),ch,0,y(-4.15)+.06,-4.15);
     K.add(cyl(.02,.025,1.15,8),ch,0,1.6,4.2,.16);K.add(surf(steps(0,1,10),steps(0,1,4),(u,v)=>[Math.sin(u*6.5)*.09*u,1.72+v*.44*(1-u*.35)+u*.05,4.3+u*.85],[1,0,0]),matte('f'+c1,{color:C1}))}
   else if(id==='hydro'){
@@ -97,7 +104,7 @@ function buildBoat(id,c1,c2,_,num){const K=kit(),bright=c=>'#'+col(c).lerp(col('
     K.add(rbox(.7,.7,.2,.09),seat,0,.92,.12,.2);K.add(surf(steps(-1,1,18),steps(0,1,4),(u,v)=>{const a=u*1.25;return[Math.sin(a)*(.6-v*.07),top(-1.5,.5)-.02+v*(.4-.22*u*u),-1.1-Math.cos(a)*(.95-v*.3)]},[0,0,-1]),gl);K.add(pipe(steps(-1,1,12).map(u=>{const a=u*1.25;return[Math.sin(a)*.53,top(-1.5,.5)-.02+(.4-.22*u*u),-1.1-Math.cos(a)*.65]}),.018),ch)}
   else{const al=alu(),plate=gloss('deckpad',{color:'#4b5356',shininess:20},.02,.12);
     const H=hull(K,[[-4.5,.82,.72,.9,.9,1.34],[-3.7,.2,.98,.42,1.3,1.32],[-1.8,-.16,1.14,.02,1.47,1.22],[1,-.2,1.17,-.05,1.47,1.14],[3.9,-.2,1.16,-.05,1.42,1.12]],
-      {camber:.03,flare:[-.05,.02],bottom:al,side:gloss('side'+id+num+c1+'m',{map:sides(id,C1,c2,num),shininess:60},.06,.45),deck:al,liner:matte('in',{color:'#6d777b',shininess:40}),floor:rubber(),transom:stern(C1,c2,num,0),rail:[al,.055],chineRail:al,blunt:al,holes:[Object.assign(hole(-2.6,3.05,1.14,9),{floor:.34})]}),y=H.deck;
+      {camber:.03,flare:[-.05,.02],bottom:al,side:gloss('side'+id+num+c1+'m',{map:sides(id,C1,c2,num),shininess:60},.06,.45),deck:al,liner:matte('in',{color:'#6d777b',shininess:40}),floor:rubber(),transom:stern(C1,c2,num,1),rail:[al,.055],chineRail:al,blunt:al,holes:[Object.assign(hole(-2.6,3.05,1.14,9),{floor:.34})]}),y=H.deck;
     K.add(surf(steps(-4.2,-2.8,6),steps(-1,1,8),(z,u)=>{const x=u*(H.at(z)[4]-.24);return[x,y(z,Math.abs(x))+.018,z]},[0,1,0]),plate);
     K.both(k=>{K.add(pipe([[k*1.3,1.24,-2.7],[k*1.3,1.62,-2.95],[k*1.12,1.72,-3.7],[k*.62,1.74,-4.25],[0,1.74,-4.36]],.035),al);K.add(cyl(.028,.028,.42,8),al,k*1.0,1.52,-3.85);
       /* two consoles with a gap to walk through, each with its own windshield */
@@ -105,9 +112,12 @@ function buildBoat(id,c1,c2,_,num){const K=kit(),bright=c=>'#'+col(c).lerp(col('
       K.add(cyl(.07,.13,.5),al,k*.5,.56,.42);K.add(rbox(.7,.2,.62,.09),seat,k*.5,.9,.4);K.add(rbox(.68,.66,.18,.085),seat,k*.5,1.3,.76,.14);
       /* canvas top on bent tubes */
       for(const z of[1.0,2.75])K.add(pipe([[k*1.3,1.18,z],[k*1.3,2.6,z],[k*1.2,3.2,z],[k*.85,3.42,z],[0,3.5,z]],.042),al);K.add(pipe([[k*1.3,2.5,1.0],[k*1.3,2.5,2.75]],.03),al);
-      /* motors */
-      const x=k*.46;K.add(rbox(.62,.62,.92,.2),dk,x,1.62,4.3,-.06);K.add(rbox(.635,.16,.93,.075),paint,x,1.44,4.29,-.06);K.add(rbox(.4,.12,.3,.05),trim,x,1.92,4.18,-.06);K.add(rbox(.34,1.1,.4,.1),dk,x,.8,4.3);K.add(rbox(.12,.6,.34,.05),dk,x,.05,4.36);K.add(rbox(.42,.06,.62,.03),dk,x,.22,4.45);K.add(rbox(.3,.45,.3,.06),al,x,1.02,4.0);
+      /* two jet pumps in place of outboards: a mounting plate, a narrowing nozzle, the cup that drops down for reverse, and a step on each side */
+      const x=k*.5;K.add(rbox(.62,.56,.12,.05),al,x,.2,3.95);K.add(cyl(.25,.29,.2,22),dk,x,.2,4.06,Math.PI/2);K.add(cyl(.165,.235,.46,22),ch,x,.2,4.36,Math.PI/2);K.add(new THREE.TorusGeometry(.165,.028,8,22),ch,x,.2,4.59);K.add(cyl(.14,.14,.02,18),matte('hollow',{color:'#070b0c'}),x,.2,4.585,Math.PI/2);
+      K.add(surf(steps(-1,1,10),steps(0,1,4),(u,v)=>[x+Math.sin(u*1.35)*.235,.2+Math.cos(u*1.35)*.235+v*.05,4.42+v*.34],[0,1,0]),al);for(const q of[-1,1])K.add(rbox(.03,.08,.42,.012),al,x+q*.235,.27,4.4);
+      K.add(rbox(.5,.05,.5,.02),plate,k*1.12,.5,4.12);K.add(pipe([[k*.9,.47,3.9],[k*.9,.47,4.34],[k*1.32,.47,4.34],[k*1.32,.47,3.9]],.028),al);K.add(pipe([[k*1.12,.46,4.28],[k*1.12,.24,3.92]],.024),al);
       K.add(cyl(.012,.03,2.5,6),dk,k*1.33,2.2,3.45,.42,0,-k*.22);K.add(cyl(.045,.045,.3,8),al,k*1.32,1.24,3.02)});
+    K.add(rbox(1.5,.3,.62,.09),paint,0,1.27,3.46);for(const i of[-1,0,1])K.add(rbox(.95,.035,.05,.015),dk,0,1.425,3.46+i*.14); // engine cover
     bench(K,seat,0,.72,2.6,1.9,.3,.6,5);bench(K,seat,0,1.1,2.94,1.9,.52,.16,5,.12);K.add(rbox(.7,.42,.46,.07),matte('cool',{color:'#e9ecea',shininess:40}),-.55,.58,1.55);K.add(rbox(.72,.1,.48,.04),paint,-.55,.82,1.55);
     K.add(surf(steps(.7,3.05,6),steps(-1,1,16),(z,u)=>[u*1.34,3.56-.36*Math.pow(Math.abs(u),4)-.05*Math.pow((z-1.87)/1.17,2),z],[0,1,0]),matte('top'+c1,{color:C1,shininess:20}));K.add(surf([.7,3.05],steps(-1,1,16),(z,u)=>[u*1.34,3.5-.36*Math.pow(Math.abs(u),4)-(z<1?.05:.05),z+(z<1?-.001:.001)],[0,-1,0]),matte('under',{color:'#3b4346'}))}
   return K.done()}

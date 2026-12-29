@@ -4,7 +4,8 @@ const FT={side(kind,c1,n,f){return gloss('side'+kind+n+c1+'m',{map:pic('side'+ki
   rear(kind,base,c1,n){return gloss('rear'+kind+n+c1,{map:pic('rearP'+kind+n+c1,512,256,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);if(n<90){g.fillStyle=c1;g.fillRect(0,h*.6,w,16);g.save();g.translate(w*.8,h*.32);numeral(g,n+1,0,0,60,base==='#efe9d6'||base==='#f3f5f4'?'#fff':base,c1);g.restore()}})})},
   /* an outboard motor hung on the back: s is its size, band the color round the cover */
   motor(K,x,y,z,s,cover,band){const cyl=(a,b,h,n=16)=>new THREE.CylinderGeometry(a*s,b*s,h*s,n),dk=dark();K.add(rbox(.74*s,.86*s,.98*s,.2*s),cover,x,y+.62*s,z+.16*s,-.05);K.add(rbox(.76*s,.09*s,1.0*s,.04*s),band,x,y+.42*s,z+.16*s,-.05);K.add(rbox(.76*s,.035*s,1.0*s,.015*s),alu(),x,y+.76*s,z+.16*s,-.05);K.add(rbox(.76*s,.035*s,1.0*s,.015*s),alu(),x,y+.3*s,z+.16*s,-.05);
-    K.add(rbox(.36*s,1.2*s,.42*s,.1*s),dk,x,y-.3*s,z+.14*s);K.add(rbox(.12*s,.7*s,.36*s,.04*s),dk,x,y-1.05*s,z+.2*s);K.add(rbox(.44*s,.06*s,.66*s,.03*s),dk,x,y-.86*s,z+.3*s);K.add(rbox(.3*s,.5*s,.3*s,.05*s),alu(),x,y-.1*s,z-.16*s)}};
+    K.add(rbox(.36*s,1.2*s,.42*s,.1*s),dk,x,y-.3*s,z+.14*s);K.add(rbox(.12*s,.7*s,.36*s,.04*s),dk,x,y-1.05*s,z+.2*s);K.add(rbox(.44*s,.06*s,.66*s,.03*s),dk,x,y-.86*s,z+.3*s);K.add(rbox(.3*s,.5*s,.3*s,.05*s),alu(),x,y-.1*s,z-.16*s);
+    K.add(new THREE.SphereGeometry(.12*s,12,8).scale(1,1,2.7),dk,x,y-1.14*s,z+.26*s);prop(K,x,y-1.14*s,z+.62*s,.3*s)}};
 /* red and blue lamps, brightened and dimmed slowly from missions.js */
 const LAMP=[['#ff3a26','#5c1712'],['#4f86ff','#152a5e']].map(([a,b])=>({m:new THREE.MeshBasicMaterial({color:a,fog:false}),on:col(a),off:col(b)}));
 
@@ -45,6 +46,7 @@ police(K,c1,num){const al=alu(),ch=chrome(),dk=dark(),gl=glassM(),cyl=(a,b,h,n=1
     FT.motor(K,k*.5,1.36,4.6,.92,dk,num<90?gloss('t'+c1,{color:c1}):navy)});
   K.add(rbox(2.42,.62,.09,.04),white,0,1.62,-1.82);K.add(surf([-1.16,1.16],[0,1],(x,v)=>[x*lerp(1,.93,v),lerp(1.92,3.36,v),lerp(-1.82,-1.3,v)],[0,0,-1]),gl);K.add(pipe([[0,1.92,-1.82],[0,2.64,-1.56],[0,3.36,-1.3]],.035),white);
   K.add(rbox(2.2,.4,.5,.08),dk,0,1.62,-1.45);K.add(rbox(2.5,.12,2.75,.06),white,0,3.46,-.12);K.add(rbox(2.52,.05,2.77,.02),navy,0,3.4,-.12);
+  K.add(rbox(1.6,.3,.07,.03),navy,0,3.23,1.2);words(K,'POLICE','#ffffff',1.3,.25,0,3.23,1.24); // sign under the back edge of the roof
   K.add(rbox(1.5,.08,.36,.03),dk,0,3.58,-.1);K.add(rbox(.66,.2,.3,.07),LAMP[0].m,-.38,3.71,-.1);K.add(rbox(.66,.2,.3,.07),LAMP[1].m,.38,3.71,-.1);
   K.add(cyl(.02,.02,.5),al,0,3.76,.9);K.add(rbox(1.1,.09,.16,.04),white,0,4.02,.9);K.add(cyl(.012,.02,1.7,6),dk,-1.0,4.31,1.0,.12);K.add(cyl(.012,.02,1.7,6),dk,1.0,4.31,1.0,.12);
   /* bow rail and a push bumper */
@@ -65,6 +67,11 @@ trawler(K,c1,num){const al=alu(),dk=dark(),gl=glassM(),cyl=(a,b,h,n=14)=>new THR
     K.add(pipe([[0,6.2,.72],[k*.9,4.2,.6],[k*1.75,1.9,.5]],.014),iron)});
   K.add(rbox(2.3,.82,.1,.04),white,0,2.22,-2.47);K.add(surf([-1.06,1.06],[0,1],(x,v)=>[x,lerp(2.62,4.03,v),-2.47],[0,0,-1]),gl);for(const x of[-.37,.37])K.add(rbox(.09,1.44,.1,.03),white,x,3.31,-2.47);
   K.add(rbox(.78,.82,.1,.04),white,.74,2.22,.2);K.add(rbox(.78,.82,.1,.04),white,-.74,2.22,.2);
+  /* a half door, so the skipper still shows from behind */
+  K.add(rbox(.7,.8,.07,.03),rust,0,2.21,.2);for(const q of[-.17,.17])K.add(rbox(.24,.56,.03,.012),matte('trdoor',{color:'#8a6142'}),q,2.21,.24);K.add(rbox(.76,.06,.16,.02),rust,0,2.63,.2);K.add(new THREE.SphereGeometry(.045,10,8),matte('brass',{color:'#d9a441',shininess:120,specular:'#aaa'}),.27,2.32,.28);
+  /* boarding ladder and home port on the stern */
+  for(const q of[-1.32,-.9])K.add(pipe([[q,-.12,5.13],[q,1.1,5.14],[q,1.98,5.14],[q,2.08,5.04],[q,1.98,4.86]],.034),iron);for(let i=0;i<6;i++)K.add(cyl(.026,.026,.42,8),iron,-1.11,.04+i*.33,5.14,0,0,Math.PI/2);for(const q of[-1.32,-.9])K.add(rbox(.05,.05,.14,.015),iron,q,1.3,5.06);
+  words(K,'KETTLE FALLS','#f4efe2',2.0,.34,.2,1.42,5.015);
   K.add(rbox(2.62,.14,3.1,.06),white,0,4.13,-1.12);K.add(rbox(2.66,.07,3.14,.03),paint,0,4.07,-1.12);K.add(rbox(2.0,.36,.45,.05),iron,0,2.46,-2.1);K.add(rbox(.7,.14,.6,.05),iron,0,1.86,-.62);K.add(cyl(.06,.09,.34),iron,0,1.88,-.62);
   K.add(cyl(.13,.13,1.3,14),dk,-.85,4.7,.02);K.add(cyl(.15,.15,.18,14),iron,-.85,5.05,.02);K.add(rbox(1.0,.1,.16,.04),white,.35,4.65,-1.3);K.add(cyl(.03,.03,.4),iron,.35,4.4,-1.3);
   K.add(rbox(.4,2.0,.2,.07),rust,0,2.42,-5.72,-.03);
