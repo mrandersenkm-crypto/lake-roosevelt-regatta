@@ -45,7 +45,7 @@ Land shape and ground color: USGS. Tree cover: Meta and World Resources Institut
 
 Missions are for one player and live in `missions.js`. In the first, the police stop you outside Jones Bay with five people and three life jackets on board. Stay out of sight for ten seconds to escape, or find two life jackets in the water and stop so the officer can count them.
 
-The second, the ice run, is in `ice.js`. The ice in the cooler at Jones Bay is melting, so fetch six bags from the Keller Ferry store and bring them back before the food spoils. Knocks send bags overboard, where they float for a while. On the way back a space pirate tries to lift the ice off the boat: turn sharply to shake off his beam, or jump off a ramp into his ship. The numbers that set the balance are in `IC` at the top. To add a mission, add an entry to `MISSIONS` with its own `set`, `step`, `draw`, `cam`, `hud` and `map`.
+The second, the ice run, is in `ice.js`. The ice in the cooler at Jones Bay is melting, so fetch six bags from the Keller Ferry store and bring them back before the food spoils. Knocks send bags overboard, where they float for a while. Rows of logs, loose tow tubes, houseboats and sturgeon get in the way in both directions. A lake pirate drops powder kegs ahead of you on the way out, and on the way back he comes alongside and hooks bags off the boat: turn sharply away to shake him off, or boost into the side of his boat. The numbers that set the balance are in `IC` at the top. To add a mission, add an entry to `MISSIONS` with its own `set`, `step`, `draw`, `cam`, `hud` and `map`.
 
 ## Music
 
