@@ -122,7 +122,7 @@ function buildWater(){
   for(let a=0;a<A;a++)ix.push(0,1+(a+1)%A,1+a);for(let i=1;i<B;i++)for(let a=0;a<A;a++){const o=1+(i-1)*A,q=o+A,b=(a+1)%A;ix.push(o+a,o+b,q+a,o+b,q+b,q+a)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);
   water=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:waterU,vertexShader:WAVEGL+`varying vec3 vW;uniform float uT;void main(){vec4 w=modelMatrix*vec4(position,1.);float r=length(position.xz);w.y+=wav(w.xz,uT).x*(1.-smoothstep(120.,420.,r))+stm(w.xz,uT).x*(1.-smoothstep(350.,800.,r));vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:SKYGL+WAVEGL+`varying vec3 vW;uniform sampler2D uN;uniform sampler2D uH,uC2;uniform vec4 uE2;uniform vec4 uHb;uniform vec2 uDa,uDb;uniform float uFog,uNo,uRip,uSn;
+  fragmentShader:SKYGL+WAVEGL+`const vec3 TEAL=vec3(.55,1.07,.88);varying vec3 vW;uniform sampler2D uN;uniform sampler2D uH,uC2;uniform vec4 uE2;uniform vec4 uHb;uniform vec2 uDa,uDb;uniform float uFog,uNo,uRip,uSn;
   float sdf(vec2 p){vec2 u=(p-uO.xy)/uO.zw;if(u.x<.004||u.y<.004||u.x>.996||u.y>.996)return -50.;return texture2D(uSD,u).r;}
   void main(){vec2 p=vW.xz;float s=sdf(p);if(s>13.)discard;if(dot(p-uDa,vec2(-.199,-.98))>6.&&p.x<uDb.x-6.+max(0.,uDb.y-p.y)*.37)discard;
     vec3 V=cameraPosition-vW;float D=length(V);V/=D;float far=smoothstep(60.,900.,D);
@@ -136,10 +136,12 @@ function buildWater(){
     for(int i=0;i<10;i++){vec3 q=vec3(p.x,0.,p.y)+Rr*t;float k=sdf(q.xz);float hh=k<2.?-1.:texture2D(uH,(q.xz-uHb.xy)/uHb.zw).r;
       float k2=smoothstep(-2.,14.+t*.05,hh-q.y);if(k2>e){e=k2;te=t;}t*=1.85;}
     if(e>0.){vec3 land=texture2D(uC2,clamp((p+Rr.xz*te*1.15-uE2.xy)/uE2.zw,0.,1.)).rgb*mix(.36,.06,uDusk);land=mix(land,vec3(.30,.32,.35),uSn*.55*(1.-uDusk*.8));land*=mix(vec3(1.),vec3(.7,.95,1.25),uDusk)*max(uDay,.03+.08*uMl);land=mix(land,uHaze,1.-exp(-pow((te+D)*uFog,2.)));rc=mix(rc,land,e*.9);}
-    vec3 deep=mix(vec3(.004,.016,.028),vec3(.004,.02,.024),no),shal=vec3(.035,.085,.075);
+    vec3 deep=mix(vec3(.003,.024,.032),vec3(.003,.024,.027),no),shal=vec3(.028,.094,.084);
     float lit=(.45+.7*max(uSun.y,.2))*max(uDay,.05+.12*uMl);vec3 body=mix(deep,shal,smoothstep(-26.,0.,s))*lit*(uSunC*.5+.5);
     body+=vec3(.006,.026,.03)*max(0.,wav(p,uT).x+.2)*(1.-far)*lit;
     rc=mix(rc,vec3(.5,.43,.45)*uDay*(.6+.55*dot(rc,vec3(.33))),uDusk*.5);vec3 c3=mix(body,rc,F*(1.-.18*uDusk));
+    /* blue water leans toward teal, as in the style guide; sunset light and gray storm water have little blue in them and stay as they are */
+    c3*=mix(vec3(1.),TEAL,clamp((c3.b-c3.r)/max(c3.b,.0001)*1.25,0.,1.));
     vec3 H=normalize(V+uSun);float g=(1.-.8*uDusk)*(1.-.94*uWx)*pow(max(dot(N,H),0.),420.)*5.+pow(max(dot(N,H),0.),60.)*.12;c3+=uSunC*g*(1.-far*.4);
     float fo=texture2D(uN,p/13.+uT*.01).z,ed=smoothstep(-4.5,-.3,s+sin(uT*.9+fo*9.)*1.6);
     c3=mix(c3,vec3(.8,.84,.82)*(lit*.8+.2*max(uDay,.05+.12*uMl)),ed*smoothstep(.3,.8,fo*.6+texture2D(uN,p/3.7-uT*.02).z*.4)*.6);

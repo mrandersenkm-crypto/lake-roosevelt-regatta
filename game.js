@@ -15,6 +15,8 @@ let pick={c:0,m:0,s:0,w:0,p:0,v:1,t:0,z:3,ks:[1,0,1,0],ds:[0,1,2,3],bs:[0,1,2,0]
 if(!COURSES[pick.pc]||pick.pc===LAKEI)pick.pc=0;if(![0,1,3].includes(pick.rf))pick.rf=0;if([0,1,3].includes(pick.m)){pick.rf=pick.m;if(COURSES[pick.c]&&pick.c!==LAKEI)pick.pc=pick.c}
 if(!Array.isArray(pick.cs)||new Set(pick.cs).size!==4||pick.cs.some(c=>!PAINT[c]))pick.cs=[0,1,2,3];
 const fixC=()=>{const c=pick.c;pick.c=pick.m===2?LAKEI:pick.m>3?0:pick.pc;if([0,1,3].includes(pick.m))pick.rf=pick.m;if(pick.c!==c&&(c===0&&pick.c<LAKEI||pick.m>3))pick.s=COURSES[pick.c].sky};fixC();
+/* each time the game opens, player 1 starts as someone new: anyone but the last driver. A player who already has that driver takes the old one */
+if(!window.TEST){const o=pick.ds[0],n=(o+1+Math.floor(Math.random()*9))%10,j=pick.ds.indexOf(n);if(j>0)pick.ds[j]=o;pick.ds[0]=n}
 const save=()=>{try{if(!NET.guest())localStorage.lrr=JSON.stringify(pick);localStorage.lrrBest=JSON.stringify(best)}catch(e){}};
 const fmt=t=>{const m=t/60|0,s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 let OPEN=null,state='load',T=0,clock=0,raceT=0,count=0,gates=[],logs=[],houses=[],camMode=0,you,boats=[],humans=[],placed=-1,finishS=0;
