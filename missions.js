@@ -1,9 +1,10 @@
 /* Missions: one player, the real lake, and something to get done.
    1. Not enough life jackets. The police have stopped you with five people and three life jackets on board. */
-/* the parts every mission has: set puts everything in place, step runs it, draw and cam show it, hud and map are the screen. boat: true if it is played in the player's own boat. The second is in ice.js */
+/* the parts every mission has: set puts everything in place, step runs it, draw and cam show it, hud and map are the screen. boat: true if it is played in the player's own boat. c: the course whose part of the lake it uses, the same as in MISSION_C in game.js. wx: true if it makes its own weather. The second is in ice.js and the third in rescue.js */
 const MISSIONS=[{name:'Not enough life jackets',c:0,note:'The police have stopped you outside Jones Bay with five people on board and three life jackets.',goal:'Stay out of sight for ten seconds, or find two life jackets in the water and stop.',set:()=>setPolice(),step:dt=>policeStep(dt),draw:dt=>drawPolice(dt),cam:q=>policeCam(q),hud:H=>policeHud(H),map:g=>policeMap(g)},
-  {name:'The ice run',c:0,own:true,note:'The ice in the cooler at Jones Bay is melting, and dinner is in there.',goal:'Bring six bags back from the Keller Ferry store before the food spoils. Someone else wants that ice.',set:()=>setIce(),step:dt=>iceStep(dt),draw:dt=>drawIce(dt),cam:q=>iceCam(q),hud:H=>iceHud(H),map:g=>iceMap(g)}];
-const theMission=()=>MISSIONS[pick.mi]||MISSIONS[0],ownBoat=()=>!!theMission().own;
+  {name:'The ice run',c:0,own:true,note:'The ice in the cooler at Jones Bay is melting, and dinner is in there.',goal:'Bring six bags back from the Keller Ferry store before the food spoils. Someone else wants that ice.',set:()=>setIce(),step:dt=>iceStep(dt),draw:dt=>drawIce(dt),cam:q=>iceCam(q),hud:H=>iceHud(H),map:g=>iceMap(g)},
+  {name:'Storm warning',c:2,own:true,wx:true,note:'A storm is coming up the lake, and nine people are stuck in coves between Seven Bays and Fort Spokane.',goal:'You only have so many seats. Choose who to pick up first, and get them to a marina before the waves get too big.',set:()=>setRescue(),step:dt=>rescueStep(dt),draw:dt=>drawRescue(dt),cam:q=>rescueCam(q),hud:H=>rescueHud(H),map:g=>rescueMap(g)}];
+const theMission=()=>MISSIONS[pick.mi]||MISSIONS[0],ownBoat=()=>!!theMission().own,ownWx=()=>mission()&&!!theMission().wx;
 function setMission(){theMission().set()}
 function missionStep(dt){if(M)M.def.step(dt)}
 /* police lamps: a slow change from red to blue, never a rapid flash; steady for anyone whose device asks for less motion. They are on a boat players can choose, so they always move */
@@ -56,7 +57,7 @@ function sees(a,b){const l=Math.hypot(b.x-a.x,b.z-a.z);if(l>(STORM?520:1100))ret
 /* ---------- the mission ---------- */
 const talkE=$('talk');
 function say(who,text,ms=0){talkE.hidden=!text;if(!text)return;talkE.innerHTML='';const b=document.createElement('b');b.textContent=who;talkE.append(b,text);clearTimeout(talkE.tm);if(ms)talkE.tm=setTimeout(()=>talkE.hidden=true,ms)}
-function clearMission(){clearIce();/* take off every life jacket and let the passengers out, so nothing is left behind for the next run or race */if(M&&M.vests){for(const v of M.vests)if(v.parent)v.parent.remove(v);for(const p of M.crew)if(p.g.parent)p.g.parent.remove(p.g)}M=null;say('','');siren(0);for(const g of FLOAT)g.visible=false;$('meter').hidden=true;if(COP&&COP.parent)COP.parent.remove(COP)}
+function clearMission(){clearIce();clearRescue();/* take off every life jacket and let the passengers out, so nothing is left behind for the next run or race */if(M&&M.vests){for(const v of M.vests)if(v.parent)v.parent.remove(v);for(const p of M.crew)if(p.g.parent)p.g.parent.remove(p.g)}M=null;say('','');siren(0);for(const g of FLOAT)g.visible=false;$('meter').hidden=true;if(COP&&COP.parent)COP.parent.remove(COP)}
 function setPolice(){const d=pick.ds[0],r=rng(run*17+3),pool=CHARS.map((_,i)=>[r(),i]).filter(e=>e[1]!==d).sort((a,b)=>a[0]-b[0]).slice(0,4).map(e=>e[1]);
   const c=boats[1];c.driver=null;c.fit(2);if(c.body)c.mesh.remove(c.body);c.body=copBoat();c.mesh.add(c.body);c.t={...BOATS[2],top:50.5,acc:21,turn:1.3,grip:2.6};c.human=c.player=c.remote=c.auto=false;c.active=true;c.mesh.visible=c.wake.m.visible=true;c.cop=true;c.jam=c.back_=0;c.lane=0;
   const s=15*STEP;you.put(s,20);you.track(true);c.put(s,0);const q=8.2;c.x=you.x-you.fz*q;c.z=you.z+you.fx*q;c.h=you.h;c.track(true);you.snap=true;you.boost=.55;

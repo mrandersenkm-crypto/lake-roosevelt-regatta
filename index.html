@@ -201,6 +201,8 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .side{font-size:34px;padding:3px 12px 5px;border-radius:4px;text-shadow:none}.side.s0{background:#1d3f8a}.side.s1{background:var(--red)}
 .jailed .mini{width:min(300px,38vw);height:min(300px,38vw);border-radius:14px}.jailed .boost,.jailed .speed,.jailed .lev{visibility:hidden}.split .jailed .mini,.quad .jailed .mini{width:170px;height:170px}
 @media(max-width:620px){.side{font-size:26px}.jailed .mini{width:210px;height:210px;top:150px}.jailed .clock{max-width:none}}.quad .side,.split .side{font-size:24px}
+#calls{position:absolute;left:18px;top:16px;margin:0;padding:0;list-style:none;font:500 17px/1.25 Barlow,sans-serif;width:330px}#calls li{display:grid;grid-template-columns:18px minmax(0,1fr) 44px 54px;gap:8px;align-items:center;padding:4px 9px;background:#082f38b8;margin-bottom:3px;border-radius:3px}#calls span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#calls b{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}#calls em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}#calls i{width:0;height:0;border:7px solid transparent;border-top:0;border-bottom:15px solid #ffc15a;justify-self:center}#calls .bad{background:#a32814e0}#calls .bad i{border-bottom-color:#fff}#calls .ok i{border-bottom-color:#4fd184}
+@media(max-width:900px){#calls{top:74px;width:270px;font-size:15px}}@media(max-width:620px){#calls{top:122px;width:222px;font-size:14px}#calls li{grid-template-columns:14px minmax(0,1fr) 34px;gap:6px;padding:3px 7px}#calls em{display:none}#calls li:nth-child(n+5){display:none}.calls #talk,.coarse.calls #talk{top:236px}.calls #hud .toast{top:236px}}@media(max-height:540px) and (orientation:landscape){#calls li{padding:2px 8px}#calls li:nth-child(n+5){display:none}}
 .coarse #talk{bottom:16px;font-size:17px;width:min(420px,48vw);padding:9px 13px}
 @media(max-width:620px){#talk,.coarse #talk{bottom:auto;top:176px;width:calc(100% - 36px);font-size:17px}#meter{top:128px;left:18px;transform:none;width:180px;text-align:left}}
 @media(max-height:540px) and (orientation:landscape){.side{font-size:24px;padding:4px 9px}.coarse:not(.split):not(.quad) .toast{top:84px;bottom:auto}}
@@ -224,7 +226,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
   <button class="item" hidden aria-label="Throw your item"></button><div class="lockt"></div>
   <div class="lev" aria-label="Throttle"><i></i><span>Go</span><span>Back</span></div>
   <div class="toast" role="status"></div><div class="big num"></div><div class="note"></div></div>
-  <div id="meter" hidden><span></span><div><i></i></div></div><div id="talk" role="status" hidden></div>
+  <ul id="calls" hidden></ul><div id="meter" hidden><span></span><div><i></i></div></div><div id="talk" role="status" hidden></div>
   <div id="spare" hidden><canvas width="560" height="560"></canvas><ol></ol></div>
   <div id="touch"><button id="tl" aria-label="Steer left">Left</button><button id="tr" aria-label="Steer right">Right</button><button id="tb">Boost</button></div>
 </div>
@@ -260,26 +262,27 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
   <div id="titlehint" class="plate" aria-hidden="true"></div><p id="titlepress" hidden><b></b><small hidden>For sound, press a key or click the page</small></p><p id="titlewait" hidden>Loading the lake</p></div>
 <div id="load"><b>Lake Roosevelt Regatta</b><span id="loadmsg">Loading the lake</span></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="geo.js?v=20261230a"></script>
-<script src="decode.js?v=20261230a"></script>
-<script src="world.js?v=20261230a"></script>
-<script src="hulls.js?v=20261230a"></script>
-<script src="fleet.js?v=20261230a"></script>
-<script src="boats.js?v=20261230a"></script>
-<script src="chars.js?v=20261230a"></script>
-<script src="game.js?v=20261230a"></script>
-<script src="music.js?v=20261230a"></script>
-<script src="open.js?v=20261230a"></script>
-<script src="items.js?v=20261230a"></script>
-<script src="air.js?v=20261230a"></script>
-<script src="storm.js?v=20261230a"></script>
-<script src="missions.js?v=20261230a"></script>
-<script src="ice.js?v=20261230a"></script>
-<script src="jail.js?v=20261230a"></script>
-<script src="live.js?v=20261230a"></script>
-<script src="lake.js?v=20261230a"></script>
-<script src="wild.js?v=20261230a"></script>
-<script src="relay.js?v=20261230a"></script>
-<script src="net.js?v=20261230a"></script>
-<script src="menu.js?v=20261230a"></script>
+<script src="geo.js?v=20261230b"></script>
+<script src="decode.js?v=20261230b"></script>
+<script src="world.js?v=20261230b"></script>
+<script src="hulls.js?v=20261230b"></script>
+<script src="fleet.js?v=20261230b"></script>
+<script src="boats.js?v=20261230b"></script>
+<script src="chars.js?v=20261230b"></script>
+<script src="game.js?v=20261230b"></script>
+<script src="music.js?v=20261230b"></script>
+<script src="open.js?v=20261230b"></script>
+<script src="items.js?v=20261230b"></script>
+<script src="air.js?v=20261230b"></script>
+<script src="storm.js?v=20261230b"></script>
+<script src="missions.js?v=20261230b"></script>
+<script src="ice.js?v=20261230b"></script>
+<script src="rescue.js?v=20261230b"></script>
+<script src="jail.js?v=20261230b"></script>
+<script src="live.js?v=20261230b"></script>
+<script src="lake.js?v=20261230b"></script>
+<script src="wild.js?v=20261230b"></script>
+<script src="relay.js?v=20261230b"></script>
+<script src="net.js?v=20261230b"></script>
+<script src="menu.js?v=20261230b"></script>
 </body></html>
