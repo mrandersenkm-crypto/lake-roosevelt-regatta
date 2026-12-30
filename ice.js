@@ -1,6 +1,6 @@
 /* Mission 2, the ice run. The ice in the cooler at Jones Bay is melting. Fetch bags from the Keller Ferry store, 6 miles each way, before the food goes bad.
    Both ways there are rows of logs, tow tubes that got loose, houseboats that cross the channel, and sturgeon. A lake pirate drops powder kegs in front of you on the way out, and on the way back he comes alongside and hooks the ice. */
-const IC={bags:6,ring:21,slow:9,hold:2.4,/* the pirate: how hard he can turn, how close he has to be to hook a bag, and how far to one side he runs */turn:27,near:14,side:8.5,hunt:15,rest:15,gap:14,/* metres between one set of things to steer around and the next */every:290};
+const IC={bags:6,ring:21,slow:9,hold:3,/* he leaves for good once he has this many */full:2,/* the pirate: how hard he can turn, how close he has to be to hook a bag, and how far to one side he runs */turn:27,near:14,side:8.5,hunt:13,rest:19,gap:14,/* metres between one set of things to steer around and the next */every:290};
 const FOOD=['potato salad','chicken','hamburger','eggs','cheese'];
 /* seconds of ice left at camp. It goes by the boat speed chosen in the menu, so every setting is about as hard */
 const iceTime=()=>19200/(48*SPD)*1.1+34;
@@ -70,7 +70,7 @@ const target=()=>M.leg==='out'?M.store:M.camp;
 /* keep something in the water: move it away from the shore until it is m metres out (m is negative) */
 function afloat(o,m){for(let i=0;i<14;i++){const d=sd(o.x,o.z);if(d<m)return;const nx=sd(o.x+5,o.z)-sd(o.x-5,o.z),nz=sd(o.x,o.z+5)-sd(o.x,o.z-5),l=Math.hypot(nx,nz)||1,e=Math.min(9,d-m+.3);o.x-=nx/l*e;o.z-=nz/l*e}}
 /* a knock sends one bag into the lake, where it floats for a while */
-function dropBag(why){if(!M.bags||M.hurt>T)return;M.hurt=T+4.5;M.bags--;M.lost++;/* it lands behind the boat and to one side, too far away to be picked up by accident */const k=Math.random()<.5?-1:1;loosen(you.x-you.fx*13-you.fz*k*9,you.z-you.fz*13+you.fx*k*9,rnd(3),rnd(3));longNote(why+'. A bag of ice went overboard');beep(210,.3)}
+function dropBag(why){if(!M.bags||M.hurt>T)return;M.hurt=T+7;M.bags--;M.lost++;/* it lands behind the boat and to one side, too far away to be picked up by accident */const k=Math.random()<.5?-1:1;loosen(you.x-you.fx*13-you.fz*k*9,you.z-you.fz*13+you.fx*k*9,rnd(3),rnd(3));longNote(why+'. A bag of ice went overboard');beep(210,.3)}
 function loosen(x,z,vx=0,vz=0){const g=new THREE.Group(),b=iceBag();b.scale.setScalar(2.6);g.add(b,new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,30,8,1,true).translate(0,15,0),IX.beacon));scene.add(g);M.loose.push({g,x,z,vx,vz,t:30,arm:2.2})}
 function iceStep(dt){M.t+=dt;if(M.phase==='end')return;
   if(M.phase==='talk'){raceT=clock=0;while(M&&M.phase==='talk'&&M.step<ICE_SAY.length&&M.t>=ICE_SAY[M.step][0])ICE_SAY[M.step++][1]();if(M.phase==='talk'&&(you.th>.05||Math.abs(you.v)>3))iceGo();return}
@@ -80,8 +80,8 @@ function iceStep(dt){M.t+=dt;if(M.phase==='end')return;
   /* loading and unloading, one bag at a time, while stopped or nearly so */
   if(inn&&v<IC.slow){M.load+=dt;if(M.leg==='out'){if(M.load>.42&&M.bags<IC.bags){M.load=0;M.bags++;beep(520+M.bags*70,.12);if(M.bags===1&&!M.met)say('Clerk','Six bags, coming up. Drive carefully. They slide off if you hit anything.',4200)}}
     else if(M.load>.38&&M.bags){M.load=0;M.bags--;M.got++;beep(520+M.got*70,.12);if(!M.bags)return finishIce('home')}}else{M.load=0;if(inn&&!(M.slowT>T)){M.slowT=T+3;note('Slow down to '+(M.leg==='out'?'load':'unload'))}}
-  if(M.leg==='out'&&(M.bags===IC.bags||M.bags&&d>IC.ring+12)){M.leg='back';M.away=0;toast(M.bags===IC.bags?'Six bags on board':M.bags+(M.bags===1?' bag':' bags')+' on board','Take the ice back to Jones Bay. The dock is at the end of the bay.');turnRamps(false);M.nextS=you.s-300}
-  if(M.leg==='back'&&!M.bags&&!M.loose.length&&!M.got){M.leg='out';longNote('No ice left. Go back to the store for more',3200);turnRamps(true);M.nextS=you.s+300}
+  if(M.leg==='out'&&(M.bags===IC.bags||M.bags&&d>IC.ring+12)){M.leg='back';M.away=0;toast(M.bags===IC.bags?'Six bags on board':M.bags+(M.bags===1?' bag':' bags')+' on board','Take the ice back to Jones Bay. The dock is at the end of the bay.');turnRamps(false);clearWay();M.nextS=you.s-300}
+  if(M.leg==='back'&&!M.bags&&!M.loose.length&&!M.got){M.leg='out';longNote('No ice left. Go back to the store for more',3200);turnRamps(true);clearWay();M.nextS=you.s+300}
   /* what costs you a bag */
   {const j=Math.hypot(you.vx-M.pv[0],you.vz-M.pv[1]);if(you.touch>1.4&&j>5||you.bump>8)dropBag(sd(you.x,you.z)>-6?'Hit the shore':'Hard knock');M.pv=[you.vx,you.vz]}for(const l of logs)if(l.hit&&!l.ice){l.ice=1;dropBag('Hit a log')}
   for(const l of M.loose){l.t-=dt;l.arm-=dt;l.x+=l.vx*dt;l.z+=l.vz*dt;const k=Math.exp(-dt*1.4);l.vx*=k;l.vz*=k;afloat(l,-9);if(l.arm<0&&l.t>0&&M.bags<IC.bags&&Math.hypot(l.x-you.x,l.z-you.z)<8&&you.y<4){l.t=-1;M.bags++;M.lost--;note('Got a bag back, '+M.bags+' on board');beep(880,.15)}}
@@ -89,17 +89,19 @@ function iceStep(dt){M.t+=dt;if(M.phase==='end')return;
   for(const c of M.cross){const o=Math.sin(raceT*7.5/c.w+c.k)*c.w,e=along(c.s,o);c.h.o.x=c.h.g.position.x=e.x;c.h.o.z=c.h.g.position.z=e.z;c.h.g.rotation.y=e.h+(Math.cos(raceT*7.5/c.w+c.k)>0?-1:1)*Math.PI/2}
   hazards(dt);sturgeon(dt,v);pirate(dt)}
 /* new things to steer around are put in the water about 650 m ahead, near the line the boat is on, so there is always something coming wherever it goes */
-function hazards(dt){const f=M.leg==='out'?1:-1;if((you.s-M.nextS)*f>0){M.nextS=you.s+f*IC.every*(f<0?1.35:1)*(.8+Math.random()*.45);const s=you.s+f*650,ok=q=>sd(q.x,q.z)<-14&&!solids.some(o=>Math.hypot(o.x-q.x,o.z-q.z)<o.r+9)&&!ramps.some(o=>Math.hypot(o.x-q.x,o.z-q.z)<26)&&[M.store,M.camp].every(o=>Math.hypot(o.x-q.x,o.z-q.z)>210);if(s>10*STEP&&s<(PN-30)*STEP){let mid=you.lat*.8;while(Math.abs(mid)>8&&!ok(along(s,mid)))mid*=.75;const n=M.sets++;
+function hazards(dt){const f=M.leg==='out'?1:-1;if((you.s-M.nextS)*f>0){M.nextS=you.s+f*IC.every*(f<0?1.6:1)*(.8+Math.random()*.45);const s=you.s+f*650,ok=q=>sd(q.x,q.z)<-14&&!solids.some(o=>Math.hypot(o.x-q.x,o.z-q.z)<o.r+9)&&!ramps.some(o=>Math.hypot(o.x-q.x,o.z-q.z)<26)&&[M.store,M.camp].every(o=>Math.hypot(o.x-q.x,o.z-q.z)>210);if(s>10*STEP&&s<(PN-30)*STEP){let mid=you.lat*.8;while(Math.abs(mid)>8&&!ok(along(s,mid)))mid*=.75;const n=M.sets++;
     if(n%3<2){/* a row of logs across the way, with one wide gap */const gap=1+(Math.random()*4|0);for(let i=0;i<6;i++){if(i===gap)continue;const q=along(s+rnd(9),mid+(i-2.5)*17+rnd(3));if(ok(q))addLog(q,7+Math.random()*4,q.h+rnd(.5))}}
     else for(let i=0;i<4;i++){const q=along(s+rnd(45),mid+(i-1.5)*15+rnd(4));if(!ok(q))continue;const g=MAKE.tube();g.scale.setScalar(1.15);scene.add(g);M.tubes.push({g,x:q.x,z:q.z,a:Math.random()*6})}}}
-  for(const q of M.tubes)if(!q.hit&&Math.hypot(q.x-you.x,q.z-you.z)<4.4&&you.y<3){q.hit=1;q.g.visible=false;you.vy=11;you.air=true;you.y+=.5;you.vx*=.8;you.vz*=.8;you.shake=.6;boing();if(M.bags)dropBag('Bounced off a tube');else note('Bounced off a tube')}}
-function addLog(q,L,a){const g=new THREE.Group(),m=new THREE.Mesh(new THREE.CylinderGeometry(.6,.8,L,8),lam('#8d7458'));m.rotation.z=Math.PI/2;g.add(m);g.position.set(q.x,0,q.z);g.rotation.y=a;scene.add(g);logs.push({g,x:q.x,z:q.z,L:L/2,a,hit:0})}
+  for(const q of M.tubes)if(!q.hit&&Math.hypot(q.x-you.x,q.z-you.z)<4.4&&you.y<3){q.hit=1;q.g.visible=false;you.vy=11;you.air=true;you.y+=.5;you.vx*=.8;you.vz*=.8;you.shake=.6;boing();note('Bounced off a tube')}}
+/* take out what was put in the water for the last trip, so the next one does not have twice as much */
+function clearWay(){for(let i=logs.length-1;i>=0;i--){const l=logs[i];if(l.made&&Math.hypot(l.x-you.x,l.z-you.z)>300){scene.remove(l.g);logs.splice(i,1)}}M.tubes=M.tubes.filter(q=>Math.hypot(q.x-you.x,q.z-you.z)<300||(scene.remove(q.g),false))}
+function addLog(q,L,a){const g=new THREE.Group(),m=new THREE.Mesh(new THREE.CylinderGeometry(.6,.8,L,8),lam('#8d7458'));m.rotation.z=Math.PI/2;g.add(m);g.position.set(q.x,0,q.z);g.rotation.y=a;scene.add(g);logs.push({g,x:q.x,z:q.z,L:L/2,a,hit:0,made:1})}
 /* the ramps face the way the boat is going */
 function turnRamps(out){if(M.turned===!out)return;M.turned=!out;for(const r of ramps){r.h+=Math.PI;r.fx*=-1;r.fz*=-1;r.g.rotation.y=r.h}}
 /* a sturgeon: bubbles show where it will come up, about two seconds ahead of the boat, and then it leaps across */
 function sturgeon(dt,v){const F=M.fish;if(!F){if(v<24||M.pir&&M.pir.mode==='hunt')return;M.fishT-=dt;if(M.fishT>0)return;const x=you.x+you.vx*2.3+rnd(5),z=you.z+you.vz*2.3+rnd(5);if(sd(x,z)>-22||Math.hypot(M.store.x-x,M.store.z-z)<250){M.fishT=3;return}const g=MAKE.fish();g.scale.setScalar(1.35);g.visible=false;scene.add(g);const k=Math.random()<.5?-1:1;M.fish={g,x,z,ux:-you.vz/v*k,uz:you.vx/v*k,t:0};return}
   F.t+=dt;if(F.t<1.35){if(Math.random()<dt*46)puff(F.x+rnd(4),.2,F.z+rnd(4),rnd(1.5),3+Math.random()*3,rnd(1.5),1.1);return}
-  const u=(F.t-1.35)/1.7;if(u>=1){splash(F.x+F.ux*11,F.z+F.uz*11,30);scene.remove(F.g);M.fish=null;M.fishT=8+Math.random()*6;return}
+  const u=(F.t-1.35)/1.7;if(u>=1){splash(F.x+F.ux*11,F.z+F.uz*11,30);scene.remove(F.g);M.fish=null;M.fishT=(M.leg==='out'?8:16)+Math.random()*6;return}
   if(!F.g.visible){F.g.visible=true;splash(F.x-F.ux*11,F.z-F.uz*11,36,1.2)}const s=u*2-1,x=F.x+F.ux*11*s,z=F.z+F.uz*11*s,y=(1-s*s)*6.5-.8;F.g.position.set(x,y,z);F.g.rotation.set(-s*.95,Math.atan2(-F.ux,-F.uz),Math.sin(T*18)*.2,'YXZ');
   if(!F.hit&&Math.hypot(x-you.x,z-you.z)<4.6&&Math.abs(y-you.y)<4.4){F.hit=1;you.vx*=.5;you.vz*=.5;you.spin=you.spin0=.9;you.turns=1;you.shake=.9;thud(26);splash(you.x,you.z,34);if(M.bags)dropBag('A sturgeon jumped into you');else longNote('A sturgeon jumped into you')}}
 
@@ -108,14 +110,14 @@ function sturgeon(dt,v){const F=M.fish;if(!F){if(v<24||M.pir&&M.pir.mode==='hunt
 const HE='Captain Driftwood';
 function setPirate(mode,ahead){const f=M.leg==='out'?1:-1,q=along(clamp(you.s+f*ahead,30,(PN-8)*STEP),you.lat*.5+(Math.random()<.5?-70:70)),p={x:q.x,z:q.z,vx:you.vx*.8,vz:you.vz*.8,mode,t:0,held:0,h:you.h,loot:0,hits:M.beaten,laid:0,roll:0,side:1,spin:0};afloat(p,-14);IX.wake.clear();M.phase='chase';songStop(1);tone('sawtooth',150,90,.9,.2);return M.pir=p}
 function pirate(dt){let p=M.pir;kegs(dt);
-  if(!p){if(M.beaten>1)return;const sh=Math.hypot(M.store.x-you.x,M.store.z-you.z);
+  if(!p){if(M.beaten>1||M.paid)return;const sh=Math.hypot(M.store.x-you.x,M.store.z-you.z);
     if(M.leg==='out'){if(M.scouts>1||you.s<[900,5000][M.scouts]||sh<1500)return;setPirate('scout',260);say('Lake pirate',M.scouts?'No ice yet? Then hurry up. Here are some kegs to keep you awake.':'I am '+HE+'. My fish are getting warm. You are going for ice? Good. I will wait.',5200);M.scouts++;return}
     if(!M.bags||sh<350||Math.hypot(M.camp.x-you.x,M.camp.z-you.z)<1100)return;setPirate('in',190);say(HE,'There is my ice! Hold still, small boat. My fish need it more than you do.',5000);return}
   p.t+=dt;const f=v_(you),dx=you.x-p.x,dz=you.z-p.z,d=Math.hypot(dx,dz),home=M.leg==='back'&&Math.hypot(M.camp.x-you.x,M.camp.z-you.z)<430,rx=-you.fz,rz=you.fx;let gx=you.x,gz=you.z,A=IC.turn*SPD,K=1.2,wx,wz;
   if(p.mode==='in'||p.mode==='hunt'){const q=-dx*rx-dz*rz;if(Math.abs(q)>3)p.side=q>0?1:-1;gx+=rx*p.side*IC.side;gz+=rz*p.side*IC.side;K=1.6}
   if(p.mode==='in'){A*=2.2;if(p.t>5.2&&d<70||p.t>9){p.mode='hunt';p.t=0;toast('Lake pirate','Turn sharply away to shake off his hook. Or boost into the side of his boat.')}}
   else if(p.mode==='hunt'){p.on=d<IC.near&&!home&&M.bags>0;if(p.on)p.held+=dt/IC.hold;else p.held=Math.max(0,p.held-dt*.6);
-    if(p.held>=1&&M.bags){M.bags--;M.lost++;p.loot++;p.held=0;p.mode='rest';p.t=0;p.laid=0;p.on=false;M.rise.push({g:null,k:0});longNote('The pirate took a bag of ice');tone('triangle',620,240,.4,.2);if(p.loot===1)say(HE,'Cold. Lovely. I will take another.',3000)}
+    if(p.held>=1&&M.bags){M.bags--;M.lost++;p.loot++;p.held=0;p.mode='rest';p.t=0;p.laid=0;p.on=false;M.rise.push({g:null,k:0});longNote('The pirate took a bag of ice');tone('triangle',620,240,.4,.2);if(p.loot>=IC.full){M.paid=1;sendOff(p,'Two bags. That will do for my fish. Safe travels!')}else say(HE,'Cold. Lovely. One more and I will leave you alone.',3400)}
     else if(p.t>IC.hunt){p.mode='rest';p.t=0;p.laid=0;p.held=0;p.on=false;longNote('He missed. Watch for kegs')}
     /* rammed: you have to be boosting, and moving into him */
     else if(d<6.2){const c=((you.vx-p.vx)*-dx+(you.vz-p.vz)*-dz)/(d||1);if(you.on&&c>4){p.hits++;M.beaten=p.hits;p.on=false;p.held=0;you.shake=.8;thud(34);splash(p.x,p.z,46,1.3);p.vx+=-dx/d*24;p.vz+=-dz/d*24;const n=p.loot;for(let i=0;i<n;i++){const u=1.7+i*.5;loosen(you.x+you.vx*u+rnd(8),you.z+you.vz*u+rnd(8));const l=M.loose[M.loose.length-1];l.arm=.3;afloat(l,-9)}p.loot=0;
