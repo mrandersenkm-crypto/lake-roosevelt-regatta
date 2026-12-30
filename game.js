@@ -15,8 +15,9 @@ let pick={c:0,m:0,s:0,w:0,p:0,v:1,t:0,z:3,ks:[1,0,1,0],ds:[0,1,2,3],bs:[0,1,2,0]
 if(!COURSES[pick.pc]||pick.pc===LAKEI)pick.pc=0;if(![0,1].includes(pick.mi))pick.mi=0;if(![0,1,3].includes(pick.rf))pick.rf=0;if([0,1,3].includes(pick.m)){pick.rf=pick.m;if(COURSES[pick.c]&&pick.c!==LAKEI)pick.pc=pick.c}
 if(!Array.isArray(pick.cs)||new Set(pick.cs).size!==4||pick.cs.some(c=>!PAINT[c]))pick.cs=[0,1,2,3];
 const fixC=()=>{const c=pick.c;pick.c=pick.m===2?LAKEI:pick.m>3?0:pick.pc;if([0,1,3].includes(pick.m))pick.rf=pick.m;if(pick.c!==c&&(c===0&&pick.c<LAKEI||pick.m>3))pick.s=COURSES[pick.c].sky};fixC();
-/* each time the game opens, player 1 starts as someone new: anyone but the last driver. A player who already has that driver takes the old one */
-if(!window.TEST){const o=pick.ds[0],n=(o+1+Math.floor(Math.random()*9))%10,j=pick.ds.indexOf(n);if(j>0)pick.ds[j]=o;pick.ds[0]=n}
+/* the driver player 1 has chosen stays from one visit to the next. Until someone chooses, each visit starts with a new one: anyone but the last. It is kept apart from the other choices, because a room can give a player another driver for a while. A player who already has that driver takes the old one */
+const mine_=i=>{try{localStorage.lrrDriver=i}catch(e){}};
+if(!window.TEST){let n=-1;try{n=parseInt(localStorage.lrrDriver??-1)}catch(e){}const o=pick.ds[0];if(!(n>=0&&n<10))n=(o+1+Math.floor(Math.random()*9))%10;const j=pick.ds.indexOf(n);if(j>0)pick.ds[j]=o;pick.ds[0]=n}
 const save=()=>{try{if(!NET.guest())localStorage.lrr=JSON.stringify(pick);localStorage.lrrBest=JSON.stringify(best)}catch(e){}};
 const fmt=t=>{const m=t/60|0,s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 let OPEN=null,state='load',T=0,clock=0,raceT=0,count=0,gates=[],logs=[],houses=[],camMode=0,you,boats=[],humans=[],placed=-1,finishS=0;
@@ -243,7 +244,7 @@ const setBay=i=>{bay=i;ui()};
 choose('mlist',i=>pick.mi=i);choose('sizes',i=>pick.z=i+3);choose('sides_',i=>pick.ks[sel]=i);choose('courses',i=>{if(offShore())return;if(live())return lakePick(i);if(pick.c!==i)pick.s=COURSES[i].sky;pick.c=pick.pc=i});choose('modes',i=>{const c=pick.c;pick.m=i;fixC();if(pick.c!==c)loadSoon()});choose('times',i=>pick.s=i);choose('weather',i=>{if(live())pick.lw=i;else pick.w=i});
 choose('hours',i=>{pick.lh=CLOCKS[i];hourFrom=window.NOW||Date.now();if(live())liveSky()});
 choose('speeds',i=>pick.v=i);choose('throttle',i=>pick.t=i);choose('sounds',i=>{if(!!i!==muted)toggleSound()});choose('music',i=>{pick.mu=i;songLevel()});choose('players',i=>{if(i>pick.p&&i)sel=i;pick.p=i});choose('cards',i=>sel=i);choose('boats',i=>pick.bs[sel]=i);
-choose('drivers',i=>{if(spare('d',CHARS.length).includes(i))pick.ds[sel]=i});choose('colors',i=>{if(spare('c',PAINT.length).includes(i))pick.cs[sel]=i});
+choose('drivers',i=>{if(spare('d',CHARS.length).includes(i)){pick.ds[sel]=i;if(!sel)mine_(i)}});choose('colors',i=>{if(spare('c',PAINT.length).includes(i))pick.cs[sel]=i});
 for(const t of['race','course','spot','crew','boats','cond'])$('tab-'+t).onclick=()=>goTo(t);
 /* wait a moment before loading, in case someone is stepping through the courses */
 let soon=0;function loadSoon(){want++;busy=true;failed=false;if(!panel()){$('go').disabled=true;$('go').was='';$('go').innerHTML='<span>Loading</span>'}clearTimeout(soon);soon=setTimeout(go2,320)}
