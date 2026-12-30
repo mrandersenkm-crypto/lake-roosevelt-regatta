@@ -39,7 +39,7 @@ function layCrates(){const S=[];let p=leg().a*STEP+60;for(const g of gates){S.pu
   S.forEach((s,i)=>{if(!i)s+=30;for(const k of[-1,0,1]){const q=along(s,lineOff(s)+k*13);if(sd(q.x,q.z)>-7)continue;const m=new THREE.Mesh(crateG,qTex);scene.add(m);G.crates.push({m,x:q.x,z:q.z,s,off:0})}})}
 
 /* ---------- getting hit ---------- */
-function say(b,by,what){b.streak=0;if(b.human)withYou(b,()=>{you.taken++;note(by&&by!==b?name(by)+' got you with '+what:'You hit '+what);you.shake=.9;you.streak=0});if(by&&by.human&&by!==b)withYou(by,()=>{you.hits++;note('You got '+name(b)+' with '+what)})}
+function struck(b,by,what){b.streak=0;if(b.human)withYou(b,()=>{you.taken++;note(by&&by!==b?name(by)+' got you with '+what:'You hit '+what);you.shake=.9;you.streak=0});if(by&&by.human&&by!==b)withYou(by,()=>{you.hits++;note('You got '+name(b)+' with '+what)})}
 const tell=(b,m)=>{if(b&&b.human)withYou(b,()=>note(m))};
 function strike(b,kind,by,dir=1,id=null,told=false){if(!b.active||b.remote&&!told||!told&&(b.inv>T||b.surge>0))return false;if(!told)tellAll({k:'hit',i:b.n,w:kind,by:by?by.n:-1,d:dir,id});const near=nearH(b.x,b.z,200);let dur=1.5;
   if(kind==='apples'){dur=.6;const k=dir*15;b.vx+=-b.fz*k-b.vx*.3;b.vz+=b.fx*k-b.vz*.3;b.spin=b.spin0=.6;b.turns=1;bits(b.x,b.y,b.z,'#e8492f',7);if(near)splat()}
@@ -48,7 +48,7 @@ function strike(b,kind,by,dir=1,id=null,told=false){if(!b.active||b.remote&&!tol
   if(kind==='tube'){b.vy=13;b.air=true;b.y+=.5;dur=1.4;if(near)boing()}
   if(kind==='fish'){dur=2.6;b.fish=2.6;if(b.fishM)b.mesh.remove(b.fishM);b.vx*=.35;b.vz*=.35;b.vy-=5;const f=b.fishM=MAKE.fish();f.position.set(0,1.9,.3);f.rotation.y=Math.PI/2;b.mesh.add(f);splash(b.x,b.z,50,1.4);if(near){thud(30);splat()}}
   if(kind==='wave'){dur=.8;const k=dir*20;b.vx+=-b.fz*k;b.vz+=b.fx*k;b.vy+=6;b.spin=b.spin0=.8;b.turns=1}
-  b.inv=T+dur+(b.human?5:2.2);say(b,by,ITEMS[kind].by);return true}
+  b.inv=T+dur+(b.human?5:2.2);struck(b,by,ITEMS[kind].by);return true}
 
 /* tell the other devices what was thrown, and show what they threw */
 function sent(b,k,tgt){if(!NET.on)return;const s=G.shots[G.shots.length-1];s.id=NET.slot+'-'+(++NET.seq);tellAll({k:'use',i:b.n,w:k,id:s.id,g:tgt?tgt.n:-1,p:[s.x,s.y,s.z,s.vx||0,s.vy||0,s.vz||0].map(r2)})}

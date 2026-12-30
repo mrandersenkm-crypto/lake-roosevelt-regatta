@@ -45,6 +45,8 @@ Land shape and ground color: USGS. Tree cover: Meta and World Resources Institut
 
 Missions are for one player and live in `missions.js`. In the first, the police stop you outside Jones Bay with five people and three life jackets on board. Stay out of sight for ten seconds to escape, or find two life jackets in the water and stop so the officer can count them.
 
+The second, the ice run, is in `ice.js`. The ice in the cooler at Jones Bay is melting, so fetch six bags from the Keller Ferry store and bring them back before the food spoils. Knocks send bags overboard, where they float for a while. On the way back a space pirate tries to lift the ice off the boat: turn sharply to shake off his beam, or jump off a ramp into his ship. The numbers that set the balance are in `IC` at the top. To add a mission, add an entry to `MISSIONS` with its own `set`, `step`, `draw`, `cam`, `hud` and `map`.
+
 ## Music
 
 Every track is an arrangement of Red Haired Boy, a traditional fiddle tune printed in O'Neill's Music of Ireland (1903, no. 1748) and in the public domain. The first bar and one bar of the second half are varied. The recordings were synthesized in code, so they contain no samples. They are in `music/`, and `music.js` decides what plays. The table `SONGS` at the top holds each file's volume and the times where it repeats and ends.

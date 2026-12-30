@@ -28,7 +28,7 @@ function songPlay(k,from,fade,tail){songStop(tail?.12:.06);const S=SONGS[k],s=PL
 function songStop(over){const s=PLAY.src,g=PLAY.g;if(!s)return;PLAY.src=PLAY.g=null;const t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+over);s.stop(t+over+.05)}
 /* which piece goes with what is on the screen, or null for none */
 /* police chases have their own piece, whatever the boat */
-const chasing=()=>pick.m===4||pick.m===5,raceSong=id=>chasing()?'funk':id==='skiff'?'bluegrass':'surf';
+const chasing=()=>pick.m===5||pick.m===4&&(!ownBoat()||!!M&&M.phase==='chase'),raceSong=id=>chasing()?'funk':id==='skiff'?'bluegrass':'surf';
 const cruising=()=>pick.m===2,cruiseSong=()=>LUX.el<-3?'night':'day';
 const songDone=()=>M?M.phase==='end':J?J.end!==null:humans.length>0&&humans.every(b=>b.done);
 /* called each frame */

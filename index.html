@@ -59,12 +59,12 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .lean,.link,.seg button,#card button{position:relative;min-height:44px;color:var(--cream);background:var(--row);border:1px solid var(--edge);border-radius:5px;outline:0}
 .lean{display:inline-flex;align-items:center;gap:calc(var(--r)*0.5625);padding:calc(var(--r)*0.375) calc(var(--r)*0.875);font:700 calc(var(--r)*1)/1.2 Barlow,sans-serif;text-align:left;background:var(--panel)}.lean .ic{color:var(--gold);width:calc(var(--r)*1.312);height:calc(var(--r)*1.312)}.lean small{display:block;font:500 15px/1.3 Barlow,sans-serif;color:var(--mist)}#body .lean{background:var(--row)}
 .link,#card button.go{display:flex;align-items:center;gap:calc(var(--r)*0.6875);width:100%;min-height:max(44px,calc(var(--r)*2.812));padding:calc(var(--r)*0.375) calc(var(--r)*0.5625) calc(var(--r)*0.375) calc(var(--r)*0.8125);font:700 calc(var(--r)*1)/1.2 Barlow,sans-serif;text-align:left}.link span{min-width:0}.link .ic,#card .go .ic{width:calc(var(--r)*1.312);height:calc(var(--r)*1.312);color:var(--gold)}.link em{margin-left:auto;font:500 calc(var(--r)*1)/1.2 Barlow,sans-serif;color:var(--mist);text-align:right;white-space:nowrap}.link .to,#card .go .to{width:calc(var(--r)*1.125);height:calc(var(--r)*1.125);margin-left:-calc(var(--r)*0.1875);transform:rotate(-90deg)}#card .go .to{margin-left:auto}.link.cur{outline:3px solid var(--gold);outline-offset:0;border-color:var(--gold)}
-.seg{display:flex;gap:calc(var(--r)*0.375)}.seg button{flex:1 1 0;min-height:max(44px,calc(var(--r)*2.688));padding:calc(var(--r)*0.3125) calc(var(--r)*0.375);font:700 calc(var(--r)*1)/1.15 Barlow,sans-serif;text-align:center}.seg.wrap{display:grid;grid-template-columns:repeat(var(--n,3),1fr)}#menu .seg [aria-pressed=true],#cards [aria-pressed=true],#menu #courses [aria-pressed=true],#menu #spots [aria-pressed=true]{background:var(--cream);border-color:var(--cream);color:var(--ink)}
+.seg{display:flex;gap:calc(var(--r)*0.375)}.seg button{flex:1 1 0;min-height:max(44px,calc(var(--r)*2.688));padding:calc(var(--r)*0.3125) calc(var(--r)*0.375);font:700 calc(var(--r)*1)/1.15 Barlow,sans-serif;text-align:center}.seg.wrap{display:grid;grid-template-columns:repeat(var(--n,3),1fr)}#menu .seg [aria-pressed=true],#cards [aria-pressed=true],#menu #courses [aria-pressed=true],#menu #mlist [aria-pressed=true],#menu #spots [aria-pressed=true]{background:var(--cream);border-color:var(--cream);color:var(--ink)}
 .field{display:grid;gap:calc(var(--r)*0.375)}.field>b{font:700 calc(var(--r)*0.875)/1.1 Barlow,sans-serif;text-transform:uppercase;color:var(--gold)}
 #sketch{height:calc(var(--r)*5.375);background:#0f3f4a;border:1px solid var(--edge);border-radius:5px;overflow:hidden}#sketch svg{width:100%;height:100%;display:block;overflow:visible}[data-view=jail] #body{gap:calc(var(--r)*0.4688)}
 #facts{display:flex;justify-content:space-between;gap:calc(var(--r)*0.5);padding-bottom:calc(var(--r)*0.625);border-bottom:1px solid var(--edge)}#facts span{display:flex;align-items:center;gap:calc(var(--r)*0.5);border:1px solid var(--edge);border-radius:5px;padding:calc(var(--r)*0.4375) calc(var(--r)*0.8125);font:700 calc(var(--r)*1)/1.2 Barlow,sans-serif}#facts .ic{width:calc(var(--r)*1.25);height:calc(var(--r)*1.25);color:var(--gold)}
-@media(hover:hover){.lean:hover,.link:hover,.seg button:hover,#courses button:hover,#spots button:hover,#card button.go:hover{background:var(--teal)}#go:not(:disabled):hover,#card button.p:not(:disabled):hover{background:#9e2e13}#go.rdy[aria-pressed=true]:hover,#card button.p.rdy[aria-pressed=true]:hover{background:#1b6270}}
-.lean:focus-visible,.link:focus-visible,.seg button:focus-visible,#cards button:focus-visible,#go:focus-visible,#over button:focus-visible,#pads button:focus-visible,#picks button:focus-visible,#courses button:focus-visible,#spots button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(hover:hover){.lean:hover,.link:hover,.seg button:hover,#courses button:hover,#mlist button:hover,#spots button:hover,#card button.go:hover{background:var(--teal)}#go:not(:disabled):hover,#card button.p:not(:disabled):hover{background:#9e2e13}#go.rdy[aria-pressed=true]:hover,#card button.p.rdy[aria-pressed=true]:hover{background:#1b6270}}
+.lean:focus-visible,.link:focus-visible,.seg button:focus-visible,#cards button:focus-visible,#go:focus-visible,#over button:focus-visible,#pads button:focus-visible,#picks button:focus-visible,#courses button:focus-visible,#mlist button:focus-visible,#spots button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #menu .fine{font:500 calc(var(--r)*1)/1.4 Barlow,sans-serif;color:var(--mist)}#menu .fine a{color:var(--gold)}#menu .lead{font:800 calc(var(--r)*1.5)/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--cream)}
 #menu #sides_ [aria-pressed=true][data-i="0"]{background:#1d3f8a;border-color:var(--cream);color:var(--cream)}#menu #sides_ [aria-pressed=true][data-i="1"]{background:var(--gold);border-color:var(--cream)}
 #go,#card button.p{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:max(46px,calc(var(--r)*3.188));padding:calc(var(--r)*0.4375) calc(var(--r)*1.062);border:0;border-radius:5px;background:var(--red);color:var(--cream);font:800 calc(var(--r)*1.65)/1.1 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;text-align:left}#go .ic{stroke-width:3}#go small{display:block;font:500 15px/1.3 Barlow,sans-serif;margin-top:2px;text-transform:none}#go:disabled{background:var(--teal);color:var(--mist);cursor:default;font-size:calc(var(--r)*1.312)}#go:disabled .ic{display:none}#card button.p small{display:block;font:500 15px/1.3 Barlow,sans-serif;margin-top:2px;text-transform:none}#card button.p:disabled{background:var(--teal);color:var(--mist);cursor:default;font-size:calc(var(--r)*1.312)}
@@ -79,7 +79,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 #picks{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:calc(var(--r)*0.5);background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:calc(var(--r)*0.5625)}#picks:empty{display:none}#picks button{padding:0 0 3px;font:700 calc(var(--r)*0.9375)/1.15 Barlow,sans-serif;color:var(--cream);text-align:center;border-radius:5px;outline:0;align-self:start}#picks i{position:relative;display:block;height:clamp(50px,9.4vh,96px);margin-bottom:4px;border:2px solid var(--edge);border-radius:5px;overflow:hidden;background:#0e3d47}#picks.p2 i{height:clamp(40px,6vh,60px)}#picks img,#picks u{display:block;width:100%;height:100%;object-fit:cover}
 #menu #picks [aria-pressed=true] i{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}#menu #picks [aria-pressed=true]{color:var(--gold)}#picks :disabled{cursor:default;color:var(--mist)}#picks :disabled img,#picks :disabled u{opacity:.4}#picks em{position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--cream);color:var(--ink);font:700 14px/1 Barlow,sans-serif}@media(hover:hover){#picks button:not(:disabled):hover i{border-color:var(--gold)}}
 #pads{display:grid;gap:9px;font:500 16px/1.4 Barlow,sans-serif}.pad{display:flex;gap:14px;align-items:center;justify-content:space-between}.pad small{display:block;font-size:15px;color:var(--mist)}.pad b{font-weight:700}
-#courses{display:grid;gap:calc(var(--r)*0.375)}#courses button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:max(44px,calc(var(--r)*2.812));padding:calc(var(--r)*0.3125) calc(var(--r)*0.75);font:700 calc(var(--r)*1)/1.2 Barlow,sans-serif;text-align:left;color:var(--cream);border:1px solid var(--edge);border-radius:5px;background:var(--row);outline:0}#courses small{font:500 calc(var(--r)*1)/1.2 Barlow,sans-serif;color:var(--mist);white-space:nowrap}#courses [aria-pressed=true] small{color:var(--muted)}
+#courses,#mlist{display:grid;gap:calc(var(--r)*0.375)}#courses button,#mlist button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:max(44px,calc(var(--r)*2.812));padding:calc(var(--r)*0.3125) calc(var(--r)*0.75);font:700 calc(var(--r)*1)/1.2 Barlow,sans-serif;text-align:left;color:var(--cream);border:1px solid var(--edge);border-radius:5px;background:var(--row);outline:0}#courses small{font:500 calc(var(--r)*1)/1.2 Barlow,sans-serif;color:var(--mist);white-space:nowrap}#courses [aria-pressed=true] small{color:var(--muted)}
 #spots{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--r)*0.375)}#spots button{min-height:44px;padding:calc(var(--r)*0.3125) calc(var(--r)*0.625);font:700 calc(var(--r)*0.9688)/1.2 Barlow,sans-serif;text-align:left;color:var(--cream);border:1px solid var(--edge);border-radius:5px;background:var(--row);outline:0}
 #spots{grid-template-columns:repeat(3,1fr)}#spots button{padding:calc(var(--r)*0.3125) calc(var(--r)*0.5);font-size:calc(var(--r)*0.9375);text-align:center}
 [data-view=crew] #games{--n:5;gap:calc(var(--r)*0.3125)}[data-view=crew] #games button{padding:calc(var(--r)*0.3125) calc(var(--r)*0.125);font-size:calc(var(--r)*0.9375)}[data-view=crew] #prow{grid-template-columns:auto 1fr;align-items:center;gap:calc(var(--r)*0.875)}[data-view=crew] #cards button{min-height:44px;padding:2px 7px}#links{display:grid;gap:calc(var(--r)*0.5625)}[data-view=crew] #links{grid-template-columns:1fr 1fr}[data-view=crew] #links em{display:none}[data-view=crew] #links .to{margin-left:auto}
@@ -119,7 +119,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
       <div class="field" data-v="crew"><b>Game</b><div class="seg wrap" id="games"></div></div>
       <div class="seg" id="modes" data-v="race"></div>
       <div id="facts" data-v="jail"><span><svg class="ic " aria-hidden="true"><use href="#i-pin"/></svg>Jones Bay</span><span><svg class="ic " aria-hidden="true"><use href="#i-clock"/></svg>3 minutes</span></div>
-      <p class="lead" id="mname" data-v="mission"></p><p class="fine" id="mtext" data-v="mission"></p>
+      <div id="mlist" data-v="mission"></div><p class="fine" id="mtext" data-v="mission"></p>
       <button id="tab-course" class="link" data-v="race"></button>
       <button id="tab-spot" class="link" data-v="cruise"></button>
       <div id="sketch" data-v="race" aria-hidden="true"></div>
@@ -260,25 +260,26 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
   <div id="titlehint" class="plate" aria-hidden="true"></div><p id="titlepress" hidden><b></b><small hidden>For sound, press a key or click the page</small></p><p id="titlewait" hidden>Loading the lake</p></div>
 <div id="load"><b>Lake Roosevelt Regatta</b><span id="loadmsg">Loading the lake</span></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="geo.js?v=20261229t"></script>
-<script src="decode.js?v=20261229t"></script>
-<script src="world.js?v=20261229t"></script>
-<script src="hulls.js?v=20261229t"></script>
-<script src="fleet.js?v=20261229t"></script>
-<script src="boats.js?v=20261229t"></script>
-<script src="chars.js?v=20261229t"></script>
-<script src="game.js?v=20261229t"></script>
-<script src="music.js?v=20261229t"></script>
-<script src="open.js?v=20261229t"></script>
-<script src="items.js?v=20261229t"></script>
-<script src="air.js?v=20261229t"></script>
-<script src="storm.js?v=20261229t"></script>
-<script src="missions.js?v=20261229t"></script>
-<script src="jail.js?v=20261229t"></script>
-<script src="live.js?v=20261229t"></script>
-<script src="lake.js?v=20261229t"></script>
-<script src="wild.js?v=20261229t"></script>
-<script src="relay.js?v=20261229t"></script>
-<script src="net.js?v=20261229t"></script>
-<script src="menu.js?v=20261229t"></script>
+<script src="geo.js?v=20261229u"></script>
+<script src="decode.js?v=20261229u"></script>
+<script src="world.js?v=20261229u"></script>
+<script src="hulls.js?v=20261229u"></script>
+<script src="fleet.js?v=20261229u"></script>
+<script src="boats.js?v=20261229u"></script>
+<script src="chars.js?v=20261229u"></script>
+<script src="game.js?v=20261229u"></script>
+<script src="music.js?v=20261229u"></script>
+<script src="open.js?v=20261229u"></script>
+<script src="items.js?v=20261229u"></script>
+<script src="air.js?v=20261229u"></script>
+<script src="storm.js?v=20261229u"></script>
+<script src="missions.js?v=20261229u"></script>
+<script src="ice.js?v=20261229u"></script>
+<script src="jail.js?v=20261229u"></script>
+<script src="live.js?v=20261229u"></script>
+<script src="lake.js?v=20261229u"></script>
+<script src="wild.js?v=20261229u"></script>
+<script src="relay.js?v=20261229u"></script>
+<script src="net.js?v=20261229u"></script>
+<script src="menu.js?v=20261229u"></script>
 </body></html>

@@ -1,6 +1,14 @@
 /* Missions: one player, the real lake, and something to get done.
    1. Not enough life jackets. The police have stopped you with five people and three life jackets on board. */
-const MISSIONS=[{name:'Not enough life jackets',c:0,note:'The police have stopped you outside Jones Bay with five people on board and three life jackets.'}];
+/* the parts every mission has: set puts everything in place, step runs it, draw and cam show it, hud and map are the screen. boat: true if it is played in the player's own boat. The second is in ice.js */
+const MISSIONS=[{name:'Not enough life jackets',c:0,note:'The police have stopped you outside Jones Bay with five people on board and three life jackets.',goal:'Stay out of sight for ten seconds, or find two life jackets in the water and stop.',set:()=>setPolice(),step:dt=>policeStep(dt),draw:dt=>drawPolice(dt),cam:q=>policeCam(q),hud:H=>policeHud(H),map:g=>policeMap(g)},
+  {name:'The ice run',c:0,own:true,note:'The ice in the cooler at Jones Bay is melting, and dinner is in there.',goal:'Bring six bags back from the Keller Ferry store before the food spoils. Someone else wants that ice.',set:()=>setIce(),step:dt=>iceStep(dt),draw:dt=>drawIce(dt),cam:q=>iceCam(q),hud:H=>iceHud(H),map:g=>iceMap(g)}];
+const theMission=()=>MISSIONS[pick.mi]||MISSIONS[0],ownBoat=()=>!!theMission().own;
+function setMission(){theMission().set()}
+function missionStep(dt){if(M)M.def.step(dt)}
+/* police lamps: a slow change from red to blue, never a rapid flash; steady for anyone whose device asks for less motion. They are on a boat players can choose, so they always move */
+function drawMission(dt){{const f=still?.5:.5+.5*Math.sin(T*5.2);LAMP.forEach((l,i)=>l.m.color.copy(l.off).lerp(l.on,i?f:1-f))}if(M)M.def.draw(dt)}
+const missionCam=q=>M?M.def.cam(q):q,missionHud=H=>M.def.hud(H),missionMap=g=>M.def.map(g);
 const mission=()=>pick.m===4&&!NET.on&&!NET.mode,roam=()=>pick.m===2||pick.m===5||mission();
 const JACKETS=3,HIDE=10,HOLD=3,SHY=24; // jackets at the start, seconds out of sight to escape, seconds beside you to be caught, how far the police keep from shore
 let M=null;
@@ -12,7 +20,7 @@ function vestOn(c){const g=new THREE.Group(),[BW,BD]=c.build,s=mold((x,y,z)=>{co
   for(const y of[.36,.6])part(g,new THREE.TorusGeometry(1,.035,6,30),'#23292c',0,y,0,BW*.97+.05,BD*.97+.07,1).rotation.x=Math.PI/2;part(g,rbox(.05,.5,.03,.01),'#23292c',0,.48,-(BD+.075));return g}
 function crewman(i){const g=MEN[i+'r']||(MEN[i+'r']=buildChar(CHARS[i],true));if(g.parent)g.parent.remove(g);const w=g.userData.wheel;if(w){g.remove(w.parent);g.userData.wheel=null}g.rotation.set(0,0,0);return g}
 /* where four passengers sit, for each boat with room for five: x, y, z, and 1 for facing back */
-const SEATS={2:[[.5,1.02,.36],[-.62,.9,2.46],[0,.9,2.46],[.62,.9,2.46]],3:[[-.6,.86,.36],[-.6,.86,1.36,1],[0,.88,2.62],[.6,.86,1.36,1]]},missionBoat=()=>SEATS[pick.bs[0]]?pick.bs[0]:3;
+const SEATS={2:[[.5,1.02,.36],[-.62,.9,2.46],[0,.9,2.46],[.62,.9,2.46]],3:[[-.6,.86,.36],[-.6,.86,1.36,1],[0,.88,2.62],[.6,.86,1.36,1]]},missionBoat=()=>ownBoat()?pick.bs[0]:SEATS[pick.bs[0]]?pick.bs[0]:3;
 let COP=null,OFF=null,PEN=null;
 function copBoat(){if(COP)return COP;const g=COP=buildBoat('police','#1d3f8a','#fff','#fff',99);
   OFF=buildChar(OFFICER,true);OFF.position.set(-.5,1.1,.24);OFF.scale.setScalar(.98);g.add(OFF);PEN=new THREE.Group();PEN.add(bx(.34,.44,.03,'#d8c9a0'),bx(.28,.34,.02,'#fffdf4',0,-.01,.025));PEN.position.set(0,.62,-.55);PEN.rotation.x=-.9;OFF.add(PEN);return g}
@@ -48,14 +56,14 @@ function sees(a,b){const l=Math.hypot(b.x-a.x,b.z-a.z);if(l>(STORM?520:1100))ret
 /* ---------- the mission ---------- */
 const talkE=$('talk');
 function say(who,text,ms=0){talkE.hidden=!text;if(!text)return;talkE.innerHTML='';const b=document.createElement('b');b.textContent=who;talkE.append(b,text);clearTimeout(talkE.tm);if(ms)talkE.tm=setTimeout(()=>talkE.hidden=true,ms)}
-function clearMission(){/* take off every life jacket and let the passengers out, so nothing is left behind for the next run or race */if(M){for(const v of M.vests)if(v.parent)v.parent.remove(v);for(const p of M.crew)if(p.g.parent)p.g.parent.remove(p.g)}M=null;say('','');siren(0);for(const g of FLOAT)g.visible=false;$('meter').hidden=true;if(COP&&COP.parent)COP.parent.remove(COP)}
-function setMission(){const d=pick.ds[0],r=rng(run*17+3),pool=CHARS.map((_,i)=>[r(),i]).filter(e=>e[1]!==d).sort((a,b)=>a[0]-b[0]).slice(0,4).map(e=>e[1]);
+function clearMission(){clearIce();/* take off every life jacket and let the passengers out, so nothing is left behind for the next run or race */if(M&&M.vests){for(const v of M.vests)if(v.parent)v.parent.remove(v);for(const p of M.crew)if(p.g.parent)p.g.parent.remove(p.g)}M=null;say('','');siren(0);for(const g of FLOAT)g.visible=false;$('meter').hidden=true;if(COP&&COP.parent)COP.parent.remove(COP)}
+function setPolice(){const d=pick.ds[0],r=rng(run*17+3),pool=CHARS.map((_,i)=>[r(),i]).filter(e=>e[1]!==d).sort((a,b)=>a[0]-b[0]).slice(0,4).map(e=>e[1]);
   const c=boats[1];c.driver=null;c.fit(2);if(c.body)c.mesh.remove(c.body);c.body=copBoat();c.mesh.add(c.body);c.t={...BOATS[2],top:50.5,acc:21,turn:1.3,grip:2.6};c.human=c.player=c.remote=c.auto=false;c.active=true;c.mesh.visible=c.wake.m.visible=true;c.cop=true;c.jam=c.back_=0;c.lane=0;
   const s=15*STEP;you.put(s,20);you.track(true);c.put(s,0);const q=8.2;c.x=you.x-you.fz*q;c.z=you.z+you.fx*q;c.h=you.h;c.track(true);you.snap=true;you.boost=.55;
   const crew=pool.map((i,k)=>{const g=crewman(i),S=SEATS[missionBoat()][k];g.position.set(S[0],S[1],S[2]);g.rotation.y=S[3]?Math.PI:0;g.scale.setScalar(.94*(CHARS[i].size||1));you.body.add(g);return{i,g}});
   const all=[{i:d,g:you.man},...crew],bare=[1+(r()*2|0),3+(r()*2|0)],vests=all.map((p,k)=>{const v=vestOn(CHARS[p.i]);p.g.userData.body.add(v);v.visible=!bare.includes(k);return v});
   const pairs=DRIFT.flatMap((a,i)=>DRIFT.slice(i+1).filter(b=>Math.hypot(a[0]-b[0],a[1]-b[1])>900).map(b=>[a,b])),J=pairs[r()*pairs.length|0].map(([x,z])=>({x,z,got:false}));
-  navGrid();M={run,phase:'talk',t:0,step:0,watch:true,fled:0,alert:0,hid:0,held:0,seen:true,lost:0,look:0,known:null,path:null,think:0,crew,all,bare,vests,J,cam:true,late:false,who:CHARS[pool[bare[0]-1]].name,end:''};
+  navGrid();M={def:MISSIONS[0],run,phase:'talk',t:0,step:0,watch:true,fled:0,alert:0,hid:0,held:0,seen:true,lost:0,look:0,known:null,path:null,think:0,crew,all,bare,vests,J,cam:true,late:false,who:CHARS[pool[bare[0]-1]].name,end:''};
   state='race';raceT=clock=0;say('Officer','Afternoon. Please leave the engine off for a minute.')}
 const LINES=[[3.4,()=>say('Officer','I count five people on this boat and three life jackets.')],[7.4,()=>say(name1(),'The other two were here this morning.')],[10.6,()=>say('Officer','Everyone needs one. Stay here while I write this up.')],
   [13.6,()=>{M.phase='write';M.watch=false;M.turned=M.t;say('','');note(touch?'Slide the lever up to leave':'Go whenever you like')}],
@@ -64,7 +72,7 @@ const LINES=[[3.4,()=>say('Officer','I count five people on this boat and three 
 const name1=()=>CHARS[pick.ds[0]].name;
 /* how long the officer takes to react, from when you go */
 const headStart=()=>M.watch?1.2:Math.max(2,5.5-(M.t-M.turned)*.3);
-function missionStep(dt){if(!M)return;const c=boats[1];M.t+=dt;if(M.phase==='end')return;
+function policeStep(dt){const c=boats[1];M.t+=dt;if(M.phase==='end')return;
   if(!M.fled){while(M.step<LINES.length&&M.t>=LINES[M.step][0]){LINES[M.step++][1]();if(!M||M.phase==='end')return}
     if(M.cam&&(you.th>.05||Math.abs(you.v)>3)){M.cam=false;you.snap=true}
     if(you.v>4){M.fled=M.t;M.notice=headStart();M.phase='run';say('','');raceT=clock=0}return}
@@ -106,21 +114,20 @@ function chase(b,dt,t){const stay=()=>b.step(dt,0,0,false,t);if(!M)return stay()
 function pushOff(){const p=(()=>{for(let r=6;r<200;r+=5)for(let i=0;i<16;i++){const a=i/16*6.283,x=you.x+Math.cos(a)*r,z=you.z+Math.sin(a)*r;if(sd(x,z)<-9&&!solids.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+5))return{x,z}}return{x:you.x,z:you.z}})();Object.assign(you,{x:p.x,z:p.z,vx:0,vz:0,vy:0,air:false,spin:0,stuck:0,pin:0,touch:0});let bh=you.h,bd=1;for(let i=0;i<16;i++){const h=i/16*6.283;let q=0;while(q<90&&sd(p.x-Math.sin(h)*q,p.z-Math.cos(h)*q)<-6)q+=6;if(q>bd){bd=q;bh=h}}you.h=bh;you.wake.clear();note('Off the shore')}
 
 /* ---------- drawn each frame ---------- */
-/* police lamps: a slow change from red to blue, never a rapid flash; steady for anyone whose device asks for less motion */
-function drawMission(dt){{const f=still?.5:.5+.5*Math.sin(T*5.2);LAMP.forEach((l,i)=>l.m.color.copy(l.off).lerp(l.on,i?f:1-f))}if(!M)return;const c=boats[1],go=M.phase==='chase';
+function drawPolice(dt){const c=boats[1],go=M.phase==='chase';
   M.crew.forEach((p,i)=>{poseChar(p.g,{st:you.st,air:you.air,airT:you.airT,vx:you.vx,vz:you.vz,done:M.end==='away'||M.end==='warning',cheer:M.end==='away'||M.end==='warning'},dt);const U=p.g.userData;if(U.pose.up<.3)for(const a of U.arms){a.rotation.x=.5+.06*Math.sin(T*1.7+i);a.rotation.z=a.userData.k*.1}});
   poseChar(OFF,{st:M.alert?c.st:0},dt);const w=M.fled?0:M.watch||M.phase==='talk'?1.35:-.9;OFF.rotation.y+=(w-OFF.rotation.y)*Math.min(1,dt*4);PEN.visible=!M.alert;if(!M.alert&&!M.watch)for(const a of OFF.userData.arms)a.rotation.x=1.05+(a.userData.k>0?.07*Math.sin(T*11):0);
   M.J.forEach((j,i)=>{const g=FLOAT[i];g.visible=!j.got&&nearH(j.x,j.z,2600);if(g.visible){/* half under water, lying along the slope of the surface */const w=(x,z)=>wave(j.x+x,j.z+z,T),e=1.3,sx=(w(e,0)-w(-e,0))/(2*e),sz=(w(0,e)-w(0,-e))/(2*e);g.position.set(j.x,(w(e,0)+w(-e,0)+w(0,e)+w(0,-e))/4-.14,j.z);const f=g.children[0];f.quaternion.setFromUnitVectors(UP,skV.set(-sx,1,-sz).normalize());f.rotateY(T*.12+i);f.rotateX(Math.sin(T*1.4+i)*.04);const d=Math.hypot(j.x-you.x,j.z-you.z);g.children[1].material.opacity=.34*clamp((d-14)/50)}});
   siren(go&&state==='race'?1/(1+(Math.hypot(c.x-you.x,c.z-you.z)/110)**2):0)}
 /* the opening view: both boats from the front */
-function missionCam(q){if(!M||!M.cam||camMode===2)return q;const b=you,fx=b.fx,fz=b.fz,rx=-fz,rz=fx,V=pane(0),k=V.w<V.h?2.5:1,s=Math.sin(M.t*.12)*1.2,F=9.6*k,Q=1.2+s;return[b.x+fx*F+rx*Q,3.5*Math.sqrt(k),b.z+fz*F+rz*Q,b.x+rx*4.1,2,b.z+rz*4.1]}
+function policeCam(q){if(!M.cam||camMode===2)return q;const b=you,fx=b.fx,fz=b.fz,rx=-fz,rz=fx,V=pane(0),k=V.w<V.h?2.5:1,s=Math.sin(M.t*.12)*1.2,F=9.6*k,Q=1.2+s;return[b.x+fx*F+rx*Q,3.5*Math.sqrt(k),b.z+fz*F+rz*Q,b.x+rx*4.1,2,b.z+rz*4.1]}
 /* siren: one tone that rises and falls */
 let SI=null;function siren(v){if(!AC||!E.m)return;if(!SI){if(!v)return;const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter(),l=AC.createOscillator(),d=AC.createGain();o.type='triangle';o.frequency.value=780;l.type='triangle';l.frequency.value=.32;d.gain.value=260;l.connect(d).connect(o.frequency);f.type='lowpass';f.frequency.value=1500;g.gain.value=0;o.connect(f).connect(g).connect(E.m);o.start();l.start();SI=g}SI.gain.setTargetAtTime(v*.13,AC.currentTime,.15)}
 
 /* ---------- on screen ---------- */
 const far_=d=>d*3.281<1000?Math.max(20,Math.round(d*.3281)*10)+' feet':(d/MILE).toFixed(1)+' miles';
-function missionHud(H){const c=boats[1],d=Math.hypot(c.x-you.x,c.z-you.z);H.pos.innerHTML='';const n=JACKETS+M.J.filter(j=>j.got).length;
+function policeHud(H){const c=boats[1],d=Math.hypot(c.x-you.x,c.z-you.z);H.pos.innerHTML='';const n=JACKETS+M.J.filter(j=>j.got).length;
   H.clock.innerHTML=(M.fled?fmt(M.end?M.time:raceT):'')+`<small>${n} of 5 life jackets${M.alert&&!M.end?', police '+far_(d)+' away':''}</small>`;
   const e=$('meter'),hold=M.held>.15,hide=!hold&&M.hid>.05,on=M.phase==='chase'&&(hold||hide);e.hidden=!on;if(on){e.classList.toggle('bad',hold);e.firstElementChild.textContent=hold?'Police beside you':M.seen?'They can see you':'Out of sight';e.lastElementChild.firstElementChild.style.transform=`scaleX(${hold?M.held/HOLD:M.hid/HIDE})`}}
-function missionMap(g){for(const j of M.J)if(!j.got){let x=j.x-you.x,z=j.z-you.z;const l=Math.hypot(x,z),k=Math.min(1,1190/l);g.fillStyle=VEST;g.strokeStyle='#fff';g.lineWidth=12;g.beginPath();g.arc(you.x+x*k,you.z+z*k,l>1190?44:52,0,7);g.fill();g.stroke()}
+function policeMap(g){for(const j of M.J)if(!j.got){let x=j.x-you.x,z=j.z-you.z;const l=Math.hypot(x,z),k=Math.min(1,1190/l);g.fillStyle=VEST;g.strokeStyle='#fff';g.lineWidth=12;g.beginPath();g.arc(you.x+x*k,you.z+z*k,l>1190?44:52,0,7);g.fill();g.stroke()}
   const c=boats[1];let x=c.x-you.x,z=c.z-you.z,k=Math.min(1,1190/(Math.hypot(x,z)||1));g.fillStyle=Math.sin(T*5.2)>0?'#ff3a26':'#4f86ff';g.strokeStyle='#fff';g.lineWidth=14;g.beginPath();g.arc(you.x+x*k,you.z+z*k,58,0,7);g.fill();g.stroke()}
