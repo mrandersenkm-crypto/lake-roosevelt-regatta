@@ -43,7 +43,7 @@ const rnd=(a=1)=>(Math.random()-.5)*2*a;
 /* ---------- a boat in the water ---------- */
 class Boat{
   constructor(n){this.n=n;this.wake=new Wake();this.mesh=new THREE.Group();scene.add(this.mesh)}
-  fit(type){this.t=BOATS[type];if(this.body){this.mesh.remove(this.body);if(this.man)this.body.remove(this.man)}const c=this.c??this.n,k=this.t.id+this.n+'c'+c;this.body=BODIES[k];if(!this.body){spareBodies();this.body=BODIES[k]=buildBoat(this.t.id,...(c===5&&/skiff|police/.test(this.t.id)?['#d8602a','#f1efe6','#f1efe6']:PAINT[c]),this.n)}this.mesh.add(this.body);
+  fit(type){this.t=BOATS[type];if(this.body){this.mesh.remove(this.body);if(this.man)this.body.remove(this.man)}const c=this.c??this.n,k=this.t.id+this.n+'c'+c+'v'+SEE.cv;this.body=BODIES[k];if(!this.body){spareBodies();this.body=BODIES[k]=buildBoat(this.t.id,...(c===5&&/skiff|police/.test(this.t.id)?['#d8602a','#f1efe6','#f1efe6']:PAINT[c]),this.n)}this.mesh.add(this.body);
     if(!this.shade){this.shade=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),shadeM());scene.add(this.shade)}{const q=this.t.shade||(type===1?[6.4,13]:[4.6,11.4]);this.shade.scale.set(q[0],1,q[1])}}
   put(s,off){const p=along(s,off);Object.assign(this,{x:p.x,z:p.z,h:p.h,vx:0,vz:0,y:0,vy:0,st:0,idx:Math.round(s/STEP),s,boost:.4,on:false,air:false,roll:0,pitch:0,gate:0,done:0,hit:0,streak:0,pts:0,got:0,won:0,wide:0,wideAt:-1,lev:0,th:0,airT:0,fly:0,onR:null,hopW:0,lock:null,pickT:null,skill:1,off:0,stuck:0});this.wake.clear();this.draw(0)}
   get fx(){return-Math.sin(this.h)} get fz(){return-Math.cos(this.h)}

@@ -163,6 +163,10 @@ body:not(.split):not(.quad) .mini{pointer-events:auto;cursor:pointer}
       <div class="field" id="f-throttle" data-v="set"><b>Throttle</b><div class="seg" id="throttle"></div></div>
       <div class="field" data-v="set"><b>Sound</b><div class="seg" id="sounds"></div></div>
       <div class="field" data-v="set"><b>Music</b><div class="seg" id="music"></div></div>
+      <div class="field" data-v="set"><b>Color vision</b><div class="seg" id="vision"></div></div>
+      <div class="field" data-v="set"><b>Outlines</b><div class="seg" id="lines"></div></div>
+      <div class="field" id="f-rumble" data-v="set"><b>Controller rumble</b><div class="seg" id="rumble"></div></div>
+      <p class="fine" id="seep" data-v="set"></p>
       <p class="fine" id="help" data-v="set"></p>
       <div id="pads" data-v="set" aria-label="Game controllers"></div>
       <p class="fine" id="thanks" data-v="set">Land and photos: USGS. Trees: Meta and WRI. Weather by Open-Meteo.com. Docks and campgrounds: OpenStreetMap contributors. Fonts: Kurland by GGBotNet and Barlow by Jeremy Tribby.</p>
@@ -218,11 +222,11 @@ body:not(.split):not(.quad) .mini{pointer-events:auto;cursor:pointer}
 .quad .item{left:10px;top:48px;width:76px;min-height:68px;padding:4px;font-size:14px;line-height:1;border-width:2px}.quad .item svg{width:38px;height:38px}
 .clock small+small{margin-top:1px}
 #talk{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(520px,62vw);background:var(--paper);color:var(--ink);text-shadow:none;padding:12px 16px;border-radius:4px;font-size:19px;line-height:1.35}#talk b{display:block;font:800 20px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--red);margin-bottom:3px}
-#meter{position:absolute;left:50%;top:84px;transform:translateX(-50%);width:220px;text-align:center;font:700 21px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}#meter div{height:14px;border:2px solid #fff;border-radius:8px;background:#0007;overflow:hidden;margin-top:3px}#meter i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:#4fd184}#meter.bad i{background:#ff4a30}
+#meter{position:absolute;left:50%;top:84px;transform:translateX(-50%);width:220px;text-align:center;font:700 21px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}#meter div{height:14px;border:2px solid #fff;border-radius:8px;background:#0007;overflow:hidden;margin-top:3px}#meter i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:var(--ok,#4fd184)}/* danger is striped as well as red */#meter.bad i{background:repeating-linear-gradient(90deg,#ff4a30 0 9px,#7d170b 9px 14px)}
 .side{font-size:34px;padding:3px 12px 5px;border-radius:4px;text-shadow:none}.side.s0{background:#1d3f8a}.side.s1{background:var(--red)}
 .jailed .mini{width:min(300px,38vw);height:min(300px,38vw);border-radius:14px}.jailed .boost,.jailed .speed,.jailed .lev{visibility:hidden}.split .jailed .mini,.quad .jailed .mini{width:170px;height:170px}
 @media(max-width:620px){.side{font-size:26px}.jailed .mini{width:210px;height:210px;top:150px}.jailed .clock{max-width:none}}.quad .side,.split .side{font-size:24px}
-#calls{position:absolute;left:18px;top:16px;margin:0;padding:0;list-style:none;font:500 17px/1.25 Barlow,sans-serif;width:330px}#calls li{display:grid;grid-template-columns:18px minmax(0,1fr) 44px 54px;gap:8px;align-items:center;padding:4px 9px;background:#082f38b8;margin-bottom:3px;border-radius:3px}#calls span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#calls b{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}#calls em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}#calls i{width:0;height:0;border:7px solid transparent;border-top:0;border-bottom:15px solid #ffc15a;justify-self:center}#calls .bad{background:#a32814e0}#calls .bad i{border-bottom-color:#fff}#calls .ok i{border-bottom-color:#4fd184}
+#calls{position:absolute;left:18px;top:16px;margin:0;padding:0;list-style:none;font:500 17px/1.25 Barlow,sans-serif;width:330px}#calls li{display:grid;grid-template-columns:18px minmax(0,1fr) 44px 54px;gap:8px;align-items:center;padding:4px 9px;background:#082f38b8;margin-bottom:3px;border-radius:3px}#calls span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#calls b{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}#calls em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}#calls i{width:0;height:0;border:7px solid transparent;border-top:0;border-bottom:15px solid #ffc15a;justify-self:center}#calls .bad{background:#a32814e0}#calls .bad i{border-bottom-color:#fff}#calls .ok i{border-bottom-color:var(--ok,#4fd184)}
 @media(max-width:900px){#calls{top:74px;width:270px;font-size:15px}}@media(max-width:620px){#calls{top:122px;width:222px;font-size:14px}#calls li{grid-template-columns:14px minmax(0,1fr) 34px;gap:6px;padding:3px 7px}#calls em{display:none}#calls li:nth-child(n+5){display:none}.calls #talk,.coarse.calls #talk{top:236px}.calls #hud .toast{top:236px}}@media(max-height:540px) and (orientation:landscape){#calls li{padding:2px 8px}#calls li:nth-child(n+5){display:none}}
 .coarse #talk{bottom:16px;font-size:17px;width:min(420px,48vw);padding:9px 13px}
 @media(max-width:620px){#talk,.coarse #talk{bottom:auto;top:176px;width:calc(100% - 36px);font-size:17px}#meter{top:128px;left:18px;transform:none;width:180px;text-align:left}}
@@ -285,28 +289,29 @@ body:not(.split):not(.quad) .mini{pointer-events:auto;cursor:pointer}
   <div id="titlehint" class="plate" aria-hidden="true"></div><p id="titlepress" hidden><b></b><small hidden>For sound, press a key or click the page</small></p><p id="titlewait" hidden>Loading the lake</p></div>
 <div id="load"><b>Lake Roosevelt Regatta</b><span id="loadmsg">Loading the lake</span></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="geo.js?v=20270101f"></script>
-<script src="decode.js?v=20270101f"></script>
-<script src="world.js?v=20270101f"></script>
-<script src="hulls.js?v=20270101f"></script>
-<script src="fleet.js?v=20270101f"></script>
-<script src="boats.js?v=20270101f"></script>
-<script src="chars.js?v=20270101f"></script>
-<script src="game.js?v=20270101f"></script>
-<script src="music.js?v=20270101f"></script>
-<script src="open.js?v=20270101f"></script>
-<script src="items.js?v=20270101f"></script>
-<script src="air.js?v=20270101f"></script>
-<script src="storm.js?v=20270101f"></script>
-<script src="missions.js?v=20270101f"></script>
-<script src="ice.js?v=20270101f"></script>
-<script src="rescue.js?v=20270101f"></script>
-<script src="jail.js?v=20270101f"></script>
-<script src="live.js?v=20270101f"></script>
-<script src="lake.js?v=20270101f"></script>
-<script src="wild.js?v=20270101f"></script>
-<script src="relay.js?v=20270101f"></script>
-<script src="net.js?v=20270101f"></script>
-<script src="menu.js?v=20270101f"></script>
-<script src="chart.js?v=20270101f"></script>
+<script src="geo.js?v=20270102a"></script>
+<script src="decode.js?v=20270102a"></script>
+<script src="world.js?v=20270102a"></script>
+<script src="hulls.js?v=20270102a"></script>
+<script src="fleet.js?v=20270102a"></script>
+<script src="boats.js?v=20270102a"></script>
+<script src="see.js?v=20270102a"></script>
+<script src="chars.js?v=20270102a"></script>
+<script src="game.js?v=20270102a"></script>
+<script src="music.js?v=20270102a"></script>
+<script src="open.js?v=20270102a"></script>
+<script src="items.js?v=20270102a"></script>
+<script src="air.js?v=20270102a"></script>
+<script src="storm.js?v=20270102a"></script>
+<script src="missions.js?v=20270102a"></script>
+<script src="ice.js?v=20270102a"></script>
+<script src="rescue.js?v=20270102a"></script>
+<script src="jail.js?v=20270102a"></script>
+<script src="live.js?v=20270102a"></script>
+<script src="lake.js?v=20270102a"></script>
+<script src="wild.js?v=20270102a"></script>
+<script src="relay.js?v=20270102a"></script>
+<script src="net.js?v=20270102a"></script>
+<script src="menu.js?v=20270102a"></script>
+<script src="chart.js?v=20270102a"></script>
 </body></html>
