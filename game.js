@@ -70,7 +70,20 @@ const act={f:p=>fire(p),q:p=>nextTarget(p),x:p=>{if(state==='race'&&humans[p]&&!
 addEventListener('keydown',e=>{const k=keyOf(e.code);if(state==='menu'||state==='over'||state==='pause'&&e.code==='Enter')return;if(k){e.preventDefault();if(!act[k[1]])K[k[0]][k[1]]=1;else if(!e.repeat)act[k[1]](k[0])}if(e.repeat)return;if(e.code==='KeyC')camMode=(camMode+1)%3;if(e.code==='KeyM')toggleSound();
   if(e.code==='KeyP'||e.code==='Escape')state==='pause'?resume():pause()});
 addEventListener('keyup',e=>{const k=keyOf(e.code);if(k)K[k[0]][k[1]]=0});addEventListener('blur',()=>{for(const o of K)for(const k in o)o[k]=0});
-for(const[id,k]of[['tl','l'],['tr','r'],['tb','b']]){const e=$(id);e.addEventListener('pointerdown',v=>{v.preventDefault();e.setPointerCapture(v.pointerId);pad[k]=1});for(const n of['pointerup','pointercancel','lostpointercapture'])e.addEventListener(n,()=>pad[k]=0)}
+/* ---------- buttons on the screen ----------
+   Left, Right and Boost are worked out again from every finger on the glass whenever one lands, moves or lifts, so a late message about one finger can never cancel another.
+   The areas are larger than the buttons. A steering finger can slide between Left and Right; with a finger on each, the newer one counts. */
+const TIPS=new Map(),BTN={l:$('tl'),r:$('tr'),b:$('tb')};
+function zoneAt(x,y,t){if(state!=='race'&&state!=='count'||!$('over').hidden||t&&t.closest&&t.closest('.lev,.item,#tools'))return'';const L=BTN.l.getBoundingClientRect(),R_=BTN.r.getBoundingClientRect(),B=BTN.b.getBoundingClientRect();if(!L.width)return'';
+  if(x<R_.right+18&&y>L.top-26)return's';return x>B.left-14&&x<B.right+14&&y>B.top-18?'b':''}
+function setPad(){let st='',b=0;const L=BTN.l.getBoundingClientRect(),R_=BTN.r.getBoundingClientRect(),mid=(L.right+R_.left)/2;for(const q of TIPS.values())if(q.z==='b')b=1;else st=q.x<mid?'l':'r';pad.l=st==='l'?1:0;pad.r=st==='r'?1:0;pad.b=b;for(const k in BTN)BTN[k].classList.toggle('on',!!pad[k])}
+function fingers(e){let own=false;const now=new Set();for(const q of e.touches){now.add(q.identifier);const o=TIPS.get(q.identifier);if(o)o.x=q.clientX}for(const k of[...TIPS.keys()])if(typeof k==='number'&&!now.has(k))TIPS.delete(k);
+  for(const q of e.changedTouches){if(e.type==='touchstart'){const z=zoneAt(q.clientX,q.clientY,q.target);if(z)TIPS.set(q.identifier,{z,x:q.clientX})}if(TIPS.has(q.identifier))own=true}if(own&&e.cancelable)e.preventDefault();setPad()}
+for(const n of['touchstart','touchmove','touchend','touchcancel'])addEventListener(n,fingers,{capture:true,passive:false});
+/* a mouse or pen on the same buttons; a finger here only needs to be kept from also throwing at what is behind */
+addEventListener('pointerdown',v=>{const z=touch&&zoneAt(v.clientX,v.clientY,v.target);if(!z)return;if(v.target===canvas)v.stopPropagation();if(v.pointerType!=='touch'){TIPS.set('p'+v.pointerId,{z,x:v.clientX});setPad()}},true);
+addEventListener('pointermove',v=>{const o=TIPS.get('p'+v.pointerId);if(o){o.x=v.clientX;setPad()}},true);for(const n of['pointerup','pointercancel'])addEventListener(n,v=>{if(TIPS.delete('p'+v.pointerId))setPad()},true);
+const letGo=()=>{TIPS.clear();setPad()};addEventListener('blur',letGo);document.addEventListener('visibilitychange',()=>{if(document.hidden)letGo()});
 addEventListener('contextmenu',e=>e.preventDefault());
 /* ---------- controllers ----------
    A controller counts once one of its buttons has been pressed, so devices that only look like controllers are ignored.
