@@ -22,6 +22,10 @@ button{font-weight:600;font-size:19px;line-height:1.1;color:inherit;background:n
 button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Cruise, one player: no race position, so the time sits in the top corner, level with the buttons, and the rest goes under it */
+#hud#hud .ph.cru .clock{left:18px;right:auto;top:10px;max-width:none;text-align:left;line-height:44px}#hud#hud .ph.cru .clock small{margin-top:0;line-height:20px}
+@media(max-width:620px){#hud#hud .ph.cru .clock small{max-width:calc(100vw - 142px)}#hud#hud .ph.cru .toast{top:150px}}
+@media(max-height:540px) and (orientation:landscape){#hud#hud .ph.cru .toast{top:120px;padding:5px 12px;max-width:min(410px,58vw);font-size:14px}}
 </style></head><body>
 <canvas id="view" aria-label="3D view of the lake"></canvas>
 
@@ -262,27 +266,27 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
   <div id="titlehint" class="plate" aria-hidden="true"></div><p id="titlepress" hidden><b></b><small hidden>For sound, press a key or click the page</small></p><p id="titlewait" hidden>Loading the lake</p></div>
 <div id="load"><b>Lake Roosevelt Regatta</b><span id="loadmsg">Loading the lake</span></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="geo.js?v=20270101b"></script>
-<script src="decode.js?v=20270101b"></script>
-<script src="world.js?v=20270101b"></script>
-<script src="hulls.js?v=20270101b"></script>
-<script src="fleet.js?v=20270101b"></script>
-<script src="boats.js?v=20270101b"></script>
-<script src="chars.js?v=20270101b"></script>
-<script src="game.js?v=20270101b"></script>
-<script src="music.js?v=20270101b"></script>
-<script src="open.js?v=20270101b"></script>
-<script src="items.js?v=20270101b"></script>
-<script src="air.js?v=20270101b"></script>
-<script src="storm.js?v=20270101b"></script>
-<script src="missions.js?v=20270101b"></script>
-<script src="ice.js?v=20270101b"></script>
-<script src="rescue.js?v=20270101b"></script>
-<script src="jail.js?v=20270101b"></script>
-<script src="live.js?v=20270101b"></script>
-<script src="lake.js?v=20270101b"></script>
-<script src="wild.js?v=20270101b"></script>
-<script src="relay.js?v=20270101b"></script>
-<script src="net.js?v=20270101b"></script>
-<script src="menu.js?v=20270101b"></script>
+<script src="geo.js?v=20270101c"></script>
+<script src="decode.js?v=20270101c"></script>
+<script src="world.js?v=20270101c"></script>
+<script src="hulls.js?v=20270101c"></script>
+<script src="fleet.js?v=20270101c"></script>
+<script src="boats.js?v=20270101c"></script>
+<script src="chars.js?v=20270101c"></script>
+<script src="game.js?v=20270101c"></script>
+<script src="music.js?v=20270101c"></script>
+<script src="open.js?v=20270101c"></script>
+<script src="items.js?v=20270101c"></script>
+<script src="air.js?v=20270101c"></script>
+<script src="storm.js?v=20270101c"></script>
+<script src="missions.js?v=20270101c"></script>
+<script src="ice.js?v=20270101c"></script>
+<script src="rescue.js?v=20270101c"></script>
+<script src="jail.js?v=20270101c"></script>
+<script src="live.js?v=20270101c"></script>
+<script src="lake.js?v=20270101c"></script>
+<script src="wild.js?v=20270101c"></script>
+<script src="relay.js?v=20270101c"></script>
+<script src="net.js?v=20270101c"></script>
+<script src="menu.js?v=20270101c"></script>
 </body></html>
