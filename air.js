@@ -44,7 +44,7 @@ function aim(b){if(!goofy()||!throwable(b)||b.roll_>0||b.auto){b.lock=null;b.pic
   const down=K[b.hi].d,L=down?targets(b,1):targets(b);if(!L.length&&!down)L.push(...targets(b,1));if(b.pickT){b.lock=b.pickT;return}
   const cur=L.find(t=>t.o===b.lock);b.lock=cur&&L[0].d*1.25>cur.d?b.lock:L[0]?L[0].o:null}
 /* Q (or each player's own key) moves the mark to the next boat */
-function nextTarget(p){const b=humans[p];if(!b||!b.lock)return;const L=[...targets(b),...targets(b,1)].map(t=>t.o);if(L.length<2)return;b.pickT=L[(L.indexOf(b.lock)+1)%L.length];beep(1100,.05)}
+function nextTarget(p){if(M&&M.rescue)return rescueNext();const b=humans[p];if(!b||!b.lock)return;const L=[...targets(b),...targets(b,1)].map(t=>t.o);if(L.length<2)return;b.pickT=L[(L.indexOf(b.lock)+1)%L.length];beep(1100,.05)}
 function drawLock(b){const t=b.lock,on=t&&state==='race';lockS.visible=!!on;if(!on)return;const d=Math.hypot(t.x-cam.position.x,t.z-cam.position.z),s=Math.max(6,d*.085)*(1+Math.sin(T*9)*.07);lockS.position.set(t.x,t.y+1.6,t.z);lockS.scale.set(s,s,1);lockS.material.rotation=T*1.6}
 /* tap or click a boat to throw at it */
 const PJ=new THREE.Vector3();
