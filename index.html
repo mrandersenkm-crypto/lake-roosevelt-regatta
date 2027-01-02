@@ -32,12 +32,16 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 @media(max-height:540px) and (max-width:760px) and (orientation:landscape){#hud#hud .ph.resc .mini{width:138px;height:138px}}
 @media(max-width:620px) and (orientation:portrait){#hud#hud .ph.resc .mini{width:128px;height:128px}}
 @media(max-width:380px) and (orientation:portrait){#hud#hud .ph.resc .mini{width:92px;height:92px}}
+#hud#hud .ph.cru .clock small.crs{display:table;margin-top:3px;padding:1px 9px 1px 6px;border-radius:3px;background:#082f38d9;color:var(--gold);font-weight:700;text-shadow:none}.crs i{display:inline-block;width:0;height:0;border:6px solid transparent;border-top:0;border-bottom:13px solid var(--gold);margin-right:7px;vertical-align:-1px}
+#bcrs{position:absolute;z-index:3;left:18px;pointer-events:auto;min-height:36px;padding:5px 12px;background:#082f38cc;color:#fff;font-size:17px;text-shadow:none}body.oncourse #hud#hud .ph.cru .toast{top:auto}
+@media(max-width:620px){body.oncourse #hud#hud .ph.cru .toast{top:192px;bottom:auto}}
+@media(max-height:540px) and (orientation:landscape){body.oncourse #hud#hud .ph.cru .toast{top:70px;bottom:auto;left:250px;max-width:calc(100vw - 480px)}}
 /* the big chart */
 body:not(.split):not(.quad) .mini{pointer-events:auto;cursor:pointer}
 #chart{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--deep);padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));gap:8px}
 #cbar{display:flex;align-items:center;gap:6px;color:var(--cream)}#cbar h2{font-weight:800;font-size:28px;line-height:1;text-transform:uppercase;white-space:nowrap}#cbar p{flex:1;font-size:15px;line-height:1.25;color:var(--mist);padding:0 10px}#cbar button{background:var(--teal);color:#fff;text-align:center;white-space:nowrap}#cin,#cout{width:46px;font-size:26px;line-height:1;padding:4px}#cbar #cclose{background:var(--gold);color:var(--ink);font-weight:700}
 #cmap{flex:1;min-height:0;width:100%;height:0;border:3px solid var(--cream);touch-action:none;cursor:grab;-webkit-touch-callout:none}#chart button:focus-visible{outline-color:#fff}
-@media(max-width:620px){#cbar{display:grid;grid-template-columns:1fr 1fr 1.6fr 2fr}#cbar h2{grid-column:1/4;grid-row:1}#cbar #cclose{grid-column:4;grid-row:1}#cbar p{grid-column:1/-1;grid-row:2;padding:0}#cbar button{padding:8px 4px}#cin,#cout{width:auto}}
+@media(max-width:620px){#cbar{display:grid;grid-template-columns:1fr 1fr 1.6fr 2fr}#cbar h2{grid-column:1/3;grid-row:1}#cbar #cclr{grid-column:3;grid-row:1;font-size:16px;white-space:normal;line-height:1}#cbar #cclose{grid-column:4;grid-row:1}#cbar p{grid-column:1/-1;grid-row:2;padding:0}#cbar button{padding:8px 4px}#cin,#cout{width:auto}}
 @media(max-width:900px) and (min-width:621px){#cbar h2{font-size:22px}#cbar p{font-size:13.5px;padding:0 4px}#cbar button{font-size:16px;padding:8px 9px}}
 </style></head><body>
 <canvas id="view" aria-label="3D view of the lake"></canvas>
@@ -235,7 +239,7 @@ body:not(.split):not(.quad) .mini{pointer-events:auto;cursor:pointer}
 @media(max-height:540px) and (max-width:760px) and (orientation:landscape){#menu #games button{font-size:13.5px;padding-left:1px;padding-right:1px}}
 .split .item{top:62px;width:92px;min-height:84px;padding:5px;font-size:16px}.split .item svg{width:46px;height:46px}
 </style>
-<section id="chart" role="dialog" aria-label="Chart of the lake" hidden><div id="cbar"><h2>Lake chart</h2><p id="ckey"></p><button id="cout" aria-label="Zoom out">&minus;</button><button id="cin" aria-label="Zoom in">+</button><button id="cme">My boat</button><button id="call">Whole area</button><button id="cclose">Close</button></div><canvas id="cmap"></canvas></section>
+<section id="chart" role="dialog" aria-label="Chart of the lake" hidden><div id="cbar"><h2>Lake chart</h2><p id="ckey"></p><button id="cout" aria-label="Zoom out">&minus;</button><button id="cin" aria-label="Zoom in">+</button><button id="cme">My boat</button><button id="call">Whole area</button><button id="cclr" hidden>Abandon course</button><button id="cclose">Close</button></div><canvas id="cmap"></canvas></section>
 <div id="hud" hidden>
   <div id="tools"><button id="bcam">Camera</button><button id="bsnd">Sound on</button><button id="bpause">Pause</button></div>
   <div class="ph"><div class="pos num"></div><div class="clock num"></div>
@@ -246,6 +250,7 @@ body:not(.split):not(.quad) .mini{pointer-events:auto;cursor:pointer}
   <div class="toast" role="status"></div><div class="big num"></div><div class="note"></div></div>
   <ul id="calls" hidden></ul><div id="meter" hidden><span></span><div><i></i></div></div><div id="talk" role="status" hidden></div>
   <div id="spare" hidden><canvas width="560" height="560"></canvas><ol></ol></div>
+  <button id="bcrs" hidden>Abandon course</button>
   <div id="touch"><button id="tl" aria-label="Steer left">Left</button><button id="tr" aria-label="Steer right">Right</button><button id="tb">Boost</button></div>
 </div>
 <div id="over" hidden><div class="top"><button id="oback" class="lean"><svg class="ic " aria-hidden="true"><use href="#i-back"/></svg><span>Back</span></button><div class="wm" aria-hidden="true"><svg viewBox="0 0 46 16"><path d="M6 0h8L8 16H0zM21 0h8l-6 16h-8zM36 0h8l-6 16h-8z" fill="#ffc15a"/></svg><span>Lake Roosevelt Regatta</span></div><span></span></div><div id="card"></div><div class="low" aria-hidden="true"><div class="tag" id="ochip"></div><div class="tag keys"><kbd>Arrows</kbd><span>Move</span><kbd>Enter</kbd><span>Select</span><kbd>Esc</kbd><span>Back</span></div></div></div>
@@ -280,28 +285,28 @@ body:not(.split):not(.quad) .mini{pointer-events:auto;cursor:pointer}
   <div id="titlehint" class="plate" aria-hidden="true"></div><p id="titlepress" hidden><b></b><small hidden>For sound, press a key or click the page</small></p><p id="titlewait" hidden>Loading the lake</p></div>
 <div id="load"><b>Lake Roosevelt Regatta</b><span id="loadmsg">Loading the lake</span></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="geo.js?v=20270101e"></script>
-<script src="decode.js?v=20270101e"></script>
-<script src="world.js?v=20270101e"></script>
-<script src="hulls.js?v=20270101e"></script>
-<script src="fleet.js?v=20270101e"></script>
-<script src="boats.js?v=20270101e"></script>
-<script src="chars.js?v=20270101e"></script>
-<script src="game.js?v=20270101e"></script>
-<script src="music.js?v=20270101e"></script>
-<script src="open.js?v=20270101e"></script>
-<script src="items.js?v=20270101e"></script>
-<script src="air.js?v=20270101e"></script>
-<script src="storm.js?v=20270101e"></script>
-<script src="missions.js?v=20270101e"></script>
-<script src="ice.js?v=20270101e"></script>
-<script src="rescue.js?v=20270101e"></script>
-<script src="jail.js?v=20270101e"></script>
-<script src="live.js?v=20270101e"></script>
-<script src="lake.js?v=20270101e"></script>
-<script src="wild.js?v=20270101e"></script>
-<script src="relay.js?v=20270101e"></script>
-<script src="net.js?v=20270101e"></script>
-<script src="menu.js?v=20270101e"></script>
-<script src="chart.js?v=20270101e"></script>
+<script src="geo.js?v=20270101f"></script>
+<script src="decode.js?v=20270101f"></script>
+<script src="world.js?v=20270101f"></script>
+<script src="hulls.js?v=20270101f"></script>
+<script src="fleet.js?v=20270101f"></script>
+<script src="boats.js?v=20270101f"></script>
+<script src="chars.js?v=20270101f"></script>
+<script src="game.js?v=20270101f"></script>
+<script src="music.js?v=20270101f"></script>
+<script src="open.js?v=20270101f"></script>
+<script src="items.js?v=20270101f"></script>
+<script src="air.js?v=20270101f"></script>
+<script src="storm.js?v=20270101f"></script>
+<script src="missions.js?v=20270101f"></script>
+<script src="ice.js?v=20270101f"></script>
+<script src="rescue.js?v=20270101f"></script>
+<script src="jail.js?v=20270101f"></script>
+<script src="live.js?v=20270101f"></script>
+<script src="lake.js?v=20270101f"></script>
+<script src="wild.js?v=20270101f"></script>
+<script src="relay.js?v=20270101f"></script>
+<script src="net.js?v=20270101f"></script>
+<script src="menu.js?v=20270101f"></script>
+<script src="chart.js?v=20270101f"></script>
 </body></html>
