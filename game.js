@@ -317,6 +317,7 @@ function hud(){const H=you.el,mini=H.g;const mph=Math.round(Math.max(0,you.v)*2.
   if(G.fish){mini.fillStyle='#ffe14d';mini.beginPath();mini.arc(G.fish.x||0,G.fish.z||0,46,0,7);mini.fill()}
   if(goofy())for(const c of G.crates)if(c.off<=0&&Math.abs(c.s-you.s)<900){mini.fillStyle='#f0b050';mini.fillRect(c.x-20,c.z-20,40,40)}
   if(M)missionMap(mini);if(J)jailMap(mini,k);if(far_J)return;
+  if(humans.length===1){/* says that the map opens */mini.setTransform(Z,0,0,Z,0,0);mini.fillStyle='#082f38e0';mini.beginPath();mini.roundRect?mini.roundRect(94,246,112,34,17):mini.rect(94,246,112,34);mini.fill();mini.fillStyle='#fff';mini.font='700 27px "Barlow Condensed","Arial Narrow",sans-serif';mini.textAlign='center';mini.textBaseline='middle';mini.fillText('Chart',150,264)}
   mini.setTransform(Z,0,0,Z,150*Z,150*Z);mini.rotate(-you.h);mini.fillStyle='#fff';mini.strokeStyle='#152a2e';mini.lineWidth=3;mini.beginPath();mini.moveTo(0,-15);mini.lineTo(10,12);mini.lineTo(0,6);mini.lineTo(-10,12);mini.closePath();mini.fill();mini.stroke()}
 
 /* with three players the fourth corner shows the whole course and who is where */

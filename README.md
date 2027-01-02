@@ -47,7 +47,7 @@ Missions are for one player and live in `missions.js`. In the first, the police 
 
 The second, the ice run, is in `ice.js`. The ice in the cooler at Jones Bay is melting, so fetch six bags from the Keller Ferry store and bring them back before the food spoils. Knocks send bags overboard, where they float for a while. Rows of logs, loose tow tubes, houseboats and sturgeon get in the way in both directions. A lake pirate drops powder kegs ahead of you on the way out, and on the way back he comes alongside and hooks bags off the boat: turn sharply away to shake him off, or boost into the side of his boat. The numbers that set the balance are in `IC` at the top. 
 
-The third, storm warning, is in `rescue.js`. Nine people are stuck in coves between Seven Bays and Fort Spokane while a storm builds, and each boat has a different number of seats. The groups, their coves and how long they wait change every time. The numbers are in `RS` at the top, and `gale()` sets the sky, wind and waves for any strength of storm.
+The third, storm warning, is in `rescue.js`. Four people are stuck along the shore between Seven Bays and Fort Spokane while a storm builds, and each boat has a different number of seats. The people, where they are and how long they wait change every time. The numbers are in `RS` at the top, and `gale()` sets the sky, wind and waves for any strength of storm.
 
 To add a mission, add an entry to `MISSIONS` with its own `set`, `step`, `draw`, `cam`, `hud` and `map`, and its part of the lake to `MISSION_C` in `game.js`.
 
