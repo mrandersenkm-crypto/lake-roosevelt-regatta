@@ -25,7 +25,7 @@ function rescueKit(){if(RX)return RX;RX={};
   /* a cove: a log to sit on, a campfire that has gone out, and a tarp */
   RX.site=[0,1,2,3].map(()=>{const g=new THREE.Group(),l=new THREE.Mesh(new THREE.CylinderGeometry(.34,.4,4.6,10).rotateZ(Math.PI/2),lam('#7a6148'));l.position.y=.34;g.add(l);const t=new THREE.Mesh(new THREE.ConeGeometry(2.1,1.9,4,1),lam('#e2661f'));t.position.set(3.9,.85,2.2);t.rotation.y=.7;g.add(t);for(let i=0;i<7;i++){const a=i/7*6.283,s=new THREE.Mesh(new THREE.IcosahedronGeometry(.2,0),lam('#7d7a74'));s.position.set(-3.2+Math.cos(a)*.6,.1,.6+Math.sin(a)*.6);g.add(s)}g.visible=false;scene.add(g);return{g,l:light(RS.r,70,'#ffc15a')}});
   RX.haven=HAVENS.map(([n,x,z,at])=>{const p=afloat_({x,z},-27),q=at||toShore({x,z},9)||p,h=at?at.h:Math.atan2(-(p.x-q.x),-(p.z-q.z)),g=new THREE.Group();g.position.set(q.x,0,q.z);g.rotation.y=h;g.add(bx(15,.6,7,'#a99a80',0,.6,0),bx(15.6,.3,7.6,'#2f5f4a',0,5.1,.4),bx(15,3.9,.2,'#8a5a3a',0,2.9,3.2));for(const X of[-7.1,7.1])for(const Z of[-3,3])g.add(bx(.24,4.4,.24,'#f1ede0',X,2.9,Z));g.add(bx(13,.5,.8,'#6d4a3a',0,1.2,1.6));
-    const s=new THREE.Mesh(new THREE.PlaneGeometry(10.5,1.5),textMat(n.toUpperCase()+' SHELTER','#14505c','#fff6e0',1024,146));s.position.set(0,6.1,-3.1);s.rotation.y=Math.PI;g.add(s);g.visible=false;scene.add(g);return{n,x:p.x,z:p.z,g,l:light(RS.hr,150,'#4fd184')}});
+    const s=new THREE.Mesh(new THREE.PlaneGeometry(10.5,1.5),textMat(n.toUpperCase()+' SHELTER','#14505c','#fff6e0',1024,146));s.position.set(0,6.1,-3.1);s.rotation.y=Math.PI;g.add(s);g.visible=false;scene.add(g);return{n,x:p.x,z:p.z,g,l:light(RS.hr,150,seeC('ok'))}});
   return RX}
 const afloat_=(o,m)=>{for(let i=0;i<6;i++)afloat(o,m);return o};
 
@@ -50,7 +50,7 @@ function setRescue(){const K=rescueKit(),r=rng(1+Math.floor((window.LUCK??Math.r
 const RADIO='Marina radio';
 const RES_SAY=[[.5,()=>say(RADIO,'Storm warning for Lake Roosevelt. High winds and big waves are coming up from the south.')],[5,()=>say(RADIO,'Four people are still out along the shore between here and Fort Spokane, and nobody else can go.')],
   [9.6,()=>say(name1(),'I have '+M.cap+(M.cap===1?' seat':' seats')+(M.cap<RS.folk?'. I will have to make more than one trip.':'. That is enough for everyone.'))],[13,()=>rescueGo()]];
-function rescueGo(){if(M.phase!=='talk')return;M.phase='run';M.cam=false;you.snap=true;say('','');raceT=clock=0;toast('Bring them in','Follow the dotted line on the map, or head for the numbered signs. Stop in a gold ring to pick people up, and in a green ring to let them off. '+(touch?'Tap a name':'Click a name or press Q')+' to go to someone else. '+(touch?'Tap':'Click')+' the map for a big chart.')}
+function rescueGo(){if(M.phase!=='talk')return;M.phase='run';M.cam=false;you.snap=true;say('','');raceT=clock=0;toast('Bring them in','Follow the dotted line on the map, or head for the numbered signs. Stop in a gold ring to pick people up, and in a '+seeC('okName')+' ring at a marina to let them off. '+(touch?'Tap a name':'Click a name or press Q')+' to go to someone else. '+(touch?'Tap':'Click')+' the map for a big chart.')}
 
 /* ---------- each step ---------- */
 const waiting=()=>M.sites.filter(s=>!s.done);
@@ -90,7 +90,7 @@ function finishRescue(){if(!M||M.end)return;const mine=M,n=M.safe.length,all=n==
 const urgent=s=>clamp((s.left-15*M.k)/(70*M.k));
 function drawRescue(dt){const b=you,far=(o,r)=>Math.hypot(o.x-b.x,o.z-b.z)<r,go=M.phase==='run';M.sites.forEach(s=>{const V=far(s,1600);s.s.g.visible=V;const l=s.s.l;l.g.visible=go&&!s.done;if(l.g.visible){l.g.position.set(s.x,wave(s.x,s.z,T)*.5+.2,s.z);const u=urgent(s);l.m.color.set('#ff3a22').lerp(col('#ffc15a'),u);l.w.color.copy(l.m.color);l.b.color.copy(l.m.color);l.w.opacity=.17+.07*Math.sin(T*(u<.5?6:3));l.b.opacity=(M.goal===s?.72:.45)*clamp((Math.hypot(s.x-b.x,s.z-b.z)-30)/120)+.03}signAt(s.s,s,s.no,go&&!s.done,M.goal===s,urgent(s)<.35?'#ff3a22':'#ffc15a')
     if(V)for(const p of s.who)poseChar(p.g,{st:0,done:true,cheer:true},dt)});
-  for(const h of RX.haven){const V=far(h,2200);h.g.visible=V;h.g.position.y=wave(h.g.position.x,h.g.position.z,T)*.25;h.l.g.visible=go&&M.aboard.length>0;if(h.l.g.visible){h.l.g.position.set(h.x,wave(h.x,h.z,T)*.5+.2,h.z);h.l.b.opacity=(M.goal===h?.72:.45)*clamp((Math.hypot(h.x-b.x,h.z-b.z)-40)/140)+.03}signAt(h,h,0,h.l.g.visible,M.goal===h,'#4fd184')}
+  for(const h of RX.haven){const V=far(h,2200);h.g.visible=V;h.g.position.y=wave(h.g.position.x,h.g.position.z,T)*.25;h.l.g.visible=go&&M.aboard.length>0;if(h.l.g.visible){h.l.g.position.set(h.x,wave(h.x,h.z,T)*.5+.2,h.z);h.l.b.opacity=(M.goal===h?.72:.45)*clamp((Math.hypot(h.x-b.x,h.z-b.z)-40)/140)+.03}signAt(h,h,0,h.l.g.visible,M.goal===h,seeC('ok'))}
   for(const p of M.folk){if(p.at==='boat'){poseChar(p.g,{st:b.st,air:b.air,airT:b.airT,vx:b.vx,vz:b.vz},dt)}else if(p.at==='safe')poseChar(p.g,{st:0,done:!!M.end,cheer:!!M.end},dt)}
   for(const w of M.swim){poseChar(w.p.g,{st:0,done:true,cheer:true},dt);w.p.g.position.set(w.x,wave(w.x,w.z,T)-.55,w.z);w.p.g.rotation.set(Math.sin(T*1.7+w.x)*.12,Math.atan2(-(b.x-w.x),-(b.z-w.z)),Math.sin(T*1.3)*.12)}}
 /* the opening view: the boat, with the marina behind it */
@@ -135,5 +135,5 @@ function rescueMap(g){const k=M.mk,u=1/k,o=M.goal,W=o&&o.way,far=W?Math.max(...W
   for(const l of logs)if(l.made&&Math.hypot(l.x-you.x,l.z-you.z)*k<150){g.fillStyle='#5b3f28';g.beginPath();g.arc(l.x,l.z,3.4*u,0,7);g.fill()}
   if(W&&!M.end&&M.phase==='run'){const line=(c,w,d)=>{g.strokeStyle=c;g.lineWidth=w*u;g.setLineDash(d.map(v=>v*u));g.beginPath();W.P.forEach((p,i)=>g[i?'lineTo':'moveTo'](i?p[0]:you.x,i?p[1]:you.z));g.stroke();g.setLineDash([])};line('#0b2f38',9,[]);line('#fff',4.6,[1,9])}
   const put=(q,c,r,no,ring)=>{let x=q.x-you.x,z=q.z-you.z;const l=Math.hypot(x,z)||1,f=Math.min(1,126*u/l);badge(g,you.x+x*f,you.z+z*f,r*u,c,no,ring);return f===1};
-  for(const h of RX.haven){const sel=h===o;if(put(h,'#4fd184',sel?19:14,0,sel)&&!sel){g.font=`700 ${17*u}px "Barlow Condensed","Arial Narrow",sans-serif`;g.textAlign='center';g.textBaseline='top';g.lineWidth=4*u;g.strokeStyle='#0b2f38';g.strokeText(h.n,h.x,h.z+17*u);g.fillStyle='#fff';g.fillText(h.n,h.x,h.z+17*u)}}
+  for(const h of RX.haven){const sel=h===o;if(put(h,seeC('ok'),sel?19:14,0,sel)&&!sel){g.font=`700 ${17*u}px "Barlow Condensed","Arial Narrow",sans-serif`;g.textAlign='center';g.textBaseline='top';g.lineWidth=4*u;g.strokeStyle='#0b2f38';g.strokeText(h.n,h.x,h.z+17*u);g.fillStyle='#fff';g.fillText(h.n,h.x,h.z+17*u)}}
   if(M.end)return;for(const s of waiting().reverse())if(s!==o)put(s,urgent(s)<.35?'#ff3a22':'#ffc15a',15,s.no);if(o&&o.no&&!o.done)put(o,urgent(o)<.35?'#ff3a22':'#ffc15a',20,o.no,1);for(const w of M.swim)put(w,VEST,w===o?19:13,'!',1)}
